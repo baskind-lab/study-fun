@@ -1,8 +1,9 @@
-"""Films the friends of the cabin and its visitors (src/images/friends, src/images/visitors) with Blender: python friends.py <folder> <name>... [quick]
+"""Films the friends of the cabin and its visitors (src/images/friends, src/images/visitors) with Blender: python friends.py <folder> <name>... [only=<film>,...] [quick]
 
 Needs `pip install bpy pillow numpy`. <folder> holds what tools/films.ts wrote (films/<name>.json) and, from Poly Haven (CC0), tex/<name>_{Diffuse,Displacement}.jpg
-and photos/evening_meadow.jpg, whose light they stand in. Every hair is modelled. A friend is seen whole (-standing) and from the chest up; a film is
-a moving picture (AVIF), and the still ones (WebP) are its first moment; `quick` takes only these, to <folder>/try.
+and photos/evening_meadow.jpg, whose light they stand in. Every hair is modelled. A friend is seen from the chest up and whole (-standing); a film is
+a moving picture (AVIF), and the still ones (WebP) are the first moment of the friend at rest. `only` takes some of the films; `quick` only the first moment
+of each, to <folder>/try.
 """
 
 import json
@@ -20,7 +21,8 @@ from mathutils import Matrix, Vector  # isort: skip
 
 FOLDER = Path(sys.argv[1]).resolve()
 QUICK = "quick" in sys.argv
-NAMES = [a for a in sys.argv[2:] if a != "quick"]
+ONLY = next((a[5:].split(",") for a in sys.argv if a.startswith("only=")), None)
+NAMES = [a for a in sys.argv[2:] if a != "quick" and not a.startswith("only=")]
 IMAGES = Path(__file__).resolve().parent.parent / "src/images" if not QUICK else FOLDER / "try"
 WIDE, HIGH = 400, 500
 
@@ -99,7 +101,9 @@ def woven(name, photo, size, checked=False):
     n = Nodes(name)
     colour = n.own
     if checked:
-        x, _, z = n("SeparateXYZ", n.place).node.outputs
+        x, y, z = n("SeparateXYZ", n.place).node.outputs
+        # around the body, nine checks in all, so that they meet at the back
+        x = n.math("MULTIPLY", n.math("ARCTAN2", x, n.math("MULTIPLY", y, -1.0)), 9 / math.tau / 4.4)
         stripe = lambda v, a, b: n.math("MULTIPLY", n.math("GREATER_THAN", n.math("FRACT", n.math("MULTIPLY_ADD", v, 4.4, 0.27)), a), n.math("LESS_THAN", n.math("FRACT", n.math("MULTIPLY_ADD", v, 4.4, 0.27)), b))
         for v in (x, z):
             colour = n.mix(stripe(v, -1.0, 0.46), colour, (0.3, 0.26, 0.26), "MULTIPLY")
@@ -330,50 +334,54 @@ def studio(mid, high):
     r.image_settings.file_format = "PNG"
 
 
-def shoot(told, name):
-    """Every picture that the films need."""
-    things, out = model(told), []
-    for i, shot in enumerate(told["shots"][: 1 if QUICK else None]):
+def shoot(told, name, films):
+    """Every picture that the films need, by its number."""
+    things, out = model(told), {}
+    for i in sorted({i for film in films.values() for i in film["shots"]}):
+        shot = told["shots"][i]
         places = {k: UP @ Matrix([m[r::4] for r in range(4)]) @ UP.inverted() for k, m in shot["places"].items()}
         for x, on, seen, shut in things:
             x.matrix_world = places[on] @ (shut if shot["shut"] else seen)
         bpy.context.scene.render.filepath = str(FOLDER / f"films/{name}-{i}.png")
         bpy.ops.render.render(write_still=True)
         file = Path(bpy.context.scene.render.filepath)
-        out.append(Image.open(file).copy())
+        out[i] = Image.open(file).copy()
         file.unlink()
     return out
 
 
-def save(name, pictures, size, film=None):
-    """A still picture, or a film of them."""
-    file = IMAGES / f"{name}.{'avif' if film else 'webp'}"
+def save(name, pictures, ms=None):
+    """A film of these pictures, or a still of the first."""
+    file = IMAGES / f"{name}.{'avif' if ms else 'webp'}"
     file.parent.mkdir(parents=True, exist_ok=True)
-    first, *more = [pictures[i].resize(size, Image.LANCZOS) for i in (film["shots"] if film else [0])]
-    how = {"quality": 50, "speed": 3, "save_all": True, "append_images": more, "duration": film["ms"]} if film else {"quality": 78, "method": 6}
-    first.save(file, **how)
+    first, *more = pictures
+    first.save(file, **({"quality": 50, "speed": 3, "save_all": True, "append_images": more, "duration": ms} if ms else {"quality": 78, "method": 6}))
 
 
 def main(name):
     told = json.loads((FOLDER / f"films/{name}.json").read_text())
-    view, films = told["view"], {} if QUICK else told["films"]
+    view = told["view"]
+    films = {film: f for film, f in told["films"].items() if not ONLY or film in ONLY}
+    if QUICK:
+        films = {film: {"shots": f["shots"][:1]} for film, f in films.items()}
     studio(**view)
-    whole = shoot(told, name)
-    if "fly" in told["films"]:
-        save(f"visitors/{name}", whole, (320, 400), told["films"]["fly"] if films else None)
-        return
+    whole = shoot(told, name, films)
     # from the chest up: a square, from just above the belt to over the hat
     side = BUST / view["high"] * HIGH
     top = (view["mid"] + view["high"] / 2 - BUST_TOP) / view["high"] * HIGH
-    crop = tuple(round(v) for v in ((WIDE - side) / 2, top, (WIDE + side) / 2, top + side))
-    kinds = {"": ([p.crop(crop) for p in whole], (288, 288)), "-standing": (whole, (320, 400))}
-    if "standing-rest" not in told["films"]:  # the genie is only seen from the chest up
-        del kinds["-standing"]
-    for kind, (pictures, size) in kinds.items():
-        save(f"friends/{name}{kind}", pictures, size)
+    bust = ((WIDE - side) / 2, top, (WIDE + side) / 2, top + side)
     for film, f in films.items():
         kind, _, act = film.rpartition("-")
-        save(f"friends/{name}{kind and '-' + kind}-{act}", *kinds[kind and "-" + kind], f)
+        flies = act == "fly"
+        how = {"size": (WIDE, HIGH)} if kind or flies else {"size": (288, 288), "box": bust}
+        pictures = [whole[i].resize(resample=Image.LANCZOS, **how) for i in f["shots"]]
+        file = f"visitors/{name}" if flies else "friends/" + "-".join(filter(None, (name, kind)))
+        if QUICK:
+            save(f"{file}-{act}", pictures)
+            continue
+        save(file if flies else f"{file}-{act}", pictures, f["ms"])
+        if act == "rest":
+            save(file, pictures)
 
 
 for name in NAMES:

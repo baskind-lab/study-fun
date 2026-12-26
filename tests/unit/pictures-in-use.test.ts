@@ -15,7 +15,7 @@ const USED = {
   friends: [
     ...HEROES.flatMap(({ id }) => [
       ...each(id, ['.webp', '-rest.avif', '-cheer.avif', '-sad.avif']),
-      ...each(`${id}-standing`, ['.webp', '-rest.avif', '-cheer.avif', '-walk.avif']),
+      ...each(`${id}-standing`, ['.webp', '-rest.avif', '-cheer.avif', '-walk.avif', '-away.avif']),
     ]),
     ...each(GENIE.id, ['.webp', '-rest.avif']),
   ],

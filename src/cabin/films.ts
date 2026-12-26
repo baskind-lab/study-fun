@@ -1,7 +1,7 @@
 /** The friends and the visitors move: films of them, taken by tools/friends.py, in place of their still pictures. */
 import { still } from '../core.ts';
 
-export type Doing = 'rest' | 'cheer' | 'sad' | 'walk';
+export type Doing = 'rest' | 'cheer' | 'sad' | 'walk' | 'away';
 const FILMS = import.meta.glob<string>('../images/{friends,visitors}/*.avif', { eager: true, import: 'default' });
 
 /** The film called `name` (friends/bear-cheer), once it can be shown; none when motion is off or it did not come. */

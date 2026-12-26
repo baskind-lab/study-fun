@@ -102,3 +102,18 @@ test('a place of the journey that was seen before is there at once, and does not
   await site.go('journey');
   await expect.poll(() => page.evaluate(() => globalThis.first)).toBe('1');
 });
+test('once a part is built the hero walks on to the next, and turns to it', async ({ page, site }) => {
+  await page.evaluate(() => (me().trip = { build: 'mill', season: 'summer', n: 3 }));
+  await site.go('journey');
+  const hero = page.locator('.walker'),
+    doing = (what) => expect(hero.locator('img').last()).toHaveAttribute('src', new RegExp(`-standing-${what}-.*avif`));
+  await doing('rest');
+  const left = () => hero.evaluate((x) => x.offsetLeft),
+    from = await left();
+  await expect(hero, 'the mill is on the right').toHaveClass(/mirrored/);
+  await task(page, 'math', 6);
+  await doing('walk');
+  await doing('rest');
+  expect(await left()).toBeGreaterThan(from + 50);
+  await expect(hero, 'and now on the left').not.toHaveClass(/mirrored/);
+});

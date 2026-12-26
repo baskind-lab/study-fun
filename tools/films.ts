@@ -35,30 +35,36 @@ const round = (n: number, shot: (t: number) => Shot, ms: number): Film => ({
 });
 /** A friend at rest looks to one side, blinks, and looks back. */
 const REST_SHOTS = 7;
-function rest(): Film {
+function rest(whole?: Pose): Film {
   const shots = Array.from({ length: REST_SHOTS }, (_, i): Shot => {
       const t = i / (REST_SHOTS - 1);
-      return { poses: poses(t / 2, { look: -Math.cos(t * Math.PI) }) };
+      return { poses: poses(t / 2, { look: -Math.cos(t * Math.PI) }), whole };
     }),
     blink: Shot = { ...shots.at(-1)!, shut: true },
     there = [...shots, blink, shots.at(-1)!],
     back = shots.slice(1, -1).reverse();
   return { shots: [...there, ...back], ms: [900, ...back.map(() => 90), 900, 130, 700, ...back.map(() => 90)] };
 }
-const act = (n: number, ms: number, does: Act): Film => round(n, (t) => ({ poses: poses(t, does) }), ms);
+const act = (n: number, ms: number, does: Act, whole?: Pose): Film =>
+  round(n, (t) => ({ poses: poses(t, does), whole }), ms);
+/** Whoever stands outside is on the way: never turned to the child, but into the picture and to its left; the page mirrors who goes right. */
+const WAY = {
+  inward: { turn: [0, -2.3, 0] },
+  along: { turn: [0, -1.45, 0] },
+  work: { turn: [0, -2, 0] },
+} satisfies Record<string, Pose>;
 
-/** What a friend does from the chest up, and standing. */
+/** What a friend does from the chest up, and standing outside. */
 function filmsOf(id: string): Scene['films'] {
-  const resting = rest(),
-    cheering = act(8, 80, { cheer: 1 });
-  if (id === 'genie') return { rest: resting };
+  if (id === 'genie') return { rest: rest() };
   return {
-    rest: resting,
-    cheer: cheering,
+    rest: rest(),
+    cheer: act(8, 80, { cheer: 1 }),
     sad: act(8, 90, { sad: 1 }),
-    'standing-rest': resting,
-    'standing-cheer': cheering,
-    'standing-walk': act(8, 90, { step: 1 }),
+    'standing-rest': rest(WAY.work),
+    'standing-cheer': act(8, 80, { cheer: 1 }, WAY.work),
+    'standing-walk': act(12, 65, { step: 1 }, WAY.along),
+    'standing-away': act(12, 65, { step: 1 }, WAY.inward),
   };
 }
 const FRIEND_VIEW = { mid: 0.46, high: 2.72 };
@@ -77,7 +83,7 @@ const flight = (id: string, on: Pieces, view: Scene['view'], legs: Pose, whole: 
     fly: round(
       12,
       (t) => ({
-        poses: { ...poses(t, { wave: 1 }), legs },
+        poses: { ...poses(t, { wave: 1 }), legL: legs, legR: { ...legs, mirror: true } },
         whole: { ...whole, turn: [whole.turn![0], whole.turn![1], 0.05 * Math.sin(t * 2 * Math.PI)] },
       }),
       90,

@@ -35,7 +35,8 @@
           ]);
           const { left, top, width, height } = scene.getBoundingClientRect();
           void burst(left + width / 2, top + height * 0.6);
-          if (done) celebrate(text, `+${REWARD} 🪙`);
+          // the hero goes there first
+          if (done) setTimeout(() => scene.isConnected && celebrate(text, `+${REWARD} 🪙`), still() ? 0 : 4000);
         } else if (news === 'failed') {
           broke = true;
           sNo();

@@ -13,7 +13,7 @@ it.each(HEROES)('$id is photographed and filmed by tools/friends.py', ({ id, n }
   for (const kind of [id, `${id}-standing`])
     for (const file of ['.webp', '-rest.avif', '-cheer.avif']) expect(taken(kind + file), kind + file).toBe(true);
   expect(taken(`${id}-sad.avif`)).toBe(true);
-  expect(taken(`${id}-standing-walk.avif`)).toBe(true);
+  for (const walk of ['walk', 'away']) expect(taken(`${id}-standing-${walk}.avif`), walk).toBe(true);
   expect(avHTML(`h:${id}`)).toContain(`alt="${n}"`);
 });
 it.each([...HEROES, GENIE])('every piece of $id has its place, and a film ends where it began', ({ id }) => {

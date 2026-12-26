@@ -13,9 +13,10 @@
     "types": "tsc --noEmit --runExternalCode && svelte-check --tsconfig ./tsconfig.json --threshold warning --fail-on-warnings",
     "lint": "oxlint src tests tools && stylelint 'src/css/*.css' && prettier --check src tests tools *.mjs *.ts README.md",
     "unused": "knip",
+    "copies": "jscpd src tests tools",
     "nikud": "python3 -m doctest tools/nikud_sounds.py",
     "test": "vitest run",
-    "quick": "run-p --print-label --aggregate-output build types lint unused nikud test",
+    "quick": "run-p --print-label --aggregate-output build types lint unused copies nikud test",
     "browser": "playwright test",
     "check": "npm run quick && COVER_MIN=80 npm run browser --",
     "weekly": "playwright test -c playwright.weekly.config.mjs",
@@ -38,6 +39,7 @@
     "canvas-confetti": "^1.9.4",
     "fast-check": "^4.11.0",
     "happy-dom": "^21.0.4",
+    "jscpd": "^5.4.3",
     "knip": "^6.57.0",
     "matter-js": "0.20.0",
     "monocart-coverage-reports": "^3.3.3",
@@ -80,6 +82,18 @@
       "tests/{browser,weekly}/*.mjs",
       "tools/*.{mjs,ts}",
       "playwright.weekly.config.mjs"
+    ]
+  },
+  "jscpd": {
+    "threshold": 0,
+    "minTokens": 60,
+    "minLines": 5,
+    "ignore": [
+      "**/*.json",
+      "src/css/fonts.css"
+    ],
+    "reporters": [
+      "console"
     ]
   },
   "stylelint": {

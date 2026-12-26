@@ -24,11 +24,17 @@
     n: number;
     /** the next part came and did not hold */
     broke?: boolean;
-    /** the part to be earned now glimmers in its place */
+    /** the part to be earned now is seen through, in its place */
     next?: boolean;
   } = $props();
   /** The parts that stand here already; only one that comes later falls into its place. */
   const stood = untrack(() => n);
+  /** Once a part has settled in its place, the hero goes on to the next. */
+  let goes = $state(untrack(() => n));
+  $effect(() => {
+    const id = setTimeout((to: number) => (goes = to), 900, n);
+    return () => clearTimeout(id);
+  });
   /** News of the weather waits for the next visit: the view never changes before the child's eyes. */
   const season = $derived.by(() => {
       const here = trip;
@@ -38,7 +44,7 @@
     pic = $derived((part: string | number) => pictureOf(season, `${trip.build}-${part}`)),
     done = $derived(n === TASKS),
     /** the grass or the snow in front of the hero says little: most of it stays below the frame */
-    ground = $derived(Math.max(0, 95 - view.hero[1])),
+    ground = $derived(Math.max(0, 95 - Math.max(...view.stops.map(([, feet]) => feet)))),
     /** the mill starts small: the view is close at first, and moves away as it grows */
     near = $derived(trip.build === 'mill' ? 1 + 0.6 * Math.max(0, 1 - n / 7) : 1),
     before = $derived(view.parts.slice(0, n + +broke)),
@@ -77,7 +83,7 @@
       {const [x, y, w] = $derived(view.sails)}
       <img class="sails" src={pic('sails')} alt="" style="left:{x}%;top:{y}%;width:{w}%" />
     {/if}
-    <Walker at={done ? view.end : view.hero} walks={false} cheer={done} />
+    <Walker at={goes === TASKS ? view.end : view.stops[goes % view.stops.length]!} shadow={view.shadow} cheer={done} />
     {#if done && view.front}<img class="part" src={pic('front')} alt="" style={at(view.front)} />{/if}
   </Landscape>
 </div>

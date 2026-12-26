@@ -2,7 +2,7 @@
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity';
   import { creak } from '../cabin/door-creak.ts';
-  import { WIDE, at, cabinScene, pictureOf, viewOf, type CabinView } from '../cabin/outdoors.ts';
+  import { WIDE, at, cabinScene, pictureOf, viewOf, walkTo, type CabinView } from '../cabin/outdoors.ts';
   import { goOut } from '../cabin/rooms.ts';
   import { outside } from '../cabin/weather.svelte.ts';
   import { still } from '../core.ts';
@@ -25,7 +25,7 @@
     if (to) return;
     to = where;
     const { hash } = e.currentTarget as HTMLAnchorElement;
-    setTimeout(() => location.hash === '#outside' && (location.hash = hash), 1300);
+    setTimeout(() => location.hash === '#outside' && (location.hash = hash), walkTo(view.hero, view[where]).ms);
   }
 </script>
 
@@ -39,7 +39,7 @@
           {#each { length: 7 } as _, i (i)}<i style:animation-delay="{-i * 1.3}s"></i>{/each}
         </span>
       {/if}
-      <Walker at={to ? view[to] : view.hero} walks={!!to} />
+      <Walker at={view[to ?? 'hero']} shadow={view.shadow} toRight={wide.current} />
     </Landscape>
     <a class="way in" href={'#'} style={at(view.enter)} aria-label="נכנסים לבקתה" onclick={(e) => walk(e, 'door')}></a>
     <a class="way" href="#journey" style={at(view.leave)} aria-label="יוצאים למסע" onclick={(e) => walk(e, 'away')}></a>

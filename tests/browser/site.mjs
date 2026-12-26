@@ -191,3 +191,12 @@ export const faults = async (page) => [
   })),
   ...(await spills(page)),
 ];
+/** The first topic that has memory pairs, as [subject, topic]. */
+export const withPairs = (page) =>
+  page.evaluate(() =>
+    SUBJECTS.flatMap((s) =>
+      topicsFor(s)
+        .filter((t) => t.pairs && !t.mix)
+        .map((t) => [s.id, t.id]),
+    ).at(0),
+  );

@@ -1,5 +1,5 @@
 // A practice round from its first question to what it leaves behind, the three bonus games, and what is drawn in lessons.
-import { draw, endRound, expect, inRound, openBonus, play, test, today } from './site.mjs';
+import { draw, endRound, expect, inRound, openBonus, play, test, today, withPairs } from './site.mjs';
 
 test('ten right answers: coins, a higher level, a day streak, and one line in the history', async ({ page, site }) => {
   await site.go('math-addsub-play');
@@ -32,13 +32,7 @@ test('what a right answer sends flying is there, and gone again', async ({ page,
 test.describe('the bonus games', () => {
   test.beforeEach(async ({ page, site }) => {
     await site.set({ quest: today(), gr: 1 });
-    const [s, t] = await page.evaluate(() =>
-      SUBJECTS.flatMap((s) =>
-        topicsFor(s)
-          .filter((t) => t.pairs && !t.mix)
-          .map((t) => [s.id, t.id]),
-      ).at(0),
-    );
+    const [s, t] = await withPairs(page);
     await site.go(`${s}-${t}-play`);
     await inRound(page);
   });

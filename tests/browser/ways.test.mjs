@@ -1,6 +1,6 @@
 // Every way into practice and back out: from the board, a schoolbook, the daily path and a learn page,
 // into a round, its finish screen, each game it opens, and back again – by the ✕, the back arrow and the phone's back button.
-import { endRound, expect, openBonus, startRound, test, today } from './site.mjs';
+import { endRound, expect, openBonus, startRound, test, today, withPairs } from './site.mjs';
 
 /** From page `from`, the link `link` starts a round; ✕, each of the `games` its finish screen may offer, and both ways back lead to `from`. */
 async function flow({ page, site }, from, link, games) {
@@ -45,13 +45,7 @@ for (const [name, way] of Object.entries(WAYS))
   });
 test('in from a topic with memory pairs, and back', async ({ page, site }) => {
   await site.set({ quest: today(), gr: 1 });
-  const [s, t] = await page.evaluate(() =>
-    SUBJECTS.flatMap((s) =>
-      topicsFor(s)
-        .filter((t) => t.pairs && !t.mix)
-        .map((t) => [s.id, t.id]),
-    ).at(0),
-  );
+  const [s, t] = await withPairs(page);
   await flow({ page, site }, s, `a.play[href="#${s}-${t}-play"]`, ['speed', 'memory']);
 });
 test('every topic offers "learn" and "practise"; mixed practice only practises', async ({ page, site }) => {

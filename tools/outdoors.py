@@ -1,4 +1,4 @@
-"""Takes the pictures of the world outside the cabin (src/images/outdoors) with Blender: python outdoors.py <folder> <season> <scene> [quick]
+"""Takes the pictures of the world outside the cabin (src/images/outdoors) with Blender: python outdoors.py <folder> <season> <scene> [quick | places]
 
 Needs `pip install bpy pillow openexr`. <folder> holds, from Poly Haven (CC0), models/<name>/<name>.gltf (1k), tex/<name>_{Diffuse,Displacement,Rough}.jpg (2k)
 and photos/<name>.jpg, the photographs all around ("tonemapped" HDRIs). The place is such a photograph; what is built is modelled, and stands in its light.
@@ -6,7 +6,8 @@ One unit is a metre; x goes right, y away from the child, z up.
 <season>-<scene>.webp is the whole view with nothing built yet; -<n> is what the n-th part changes in it, and clear elsewhere; -front is what stands in
 front of the hero at the end, -sails the sails of the mill. -night and, when all is built, -lit is the light to be added to it in the dark: stars, the moon, and
 whatever shines. -depth says of every place how near it is (red), how much the wind moves it (green) and whether it is
-running water (blue): with it the picture moves (src/cabin/living-view.ts). src/cabin/outdoors.json says where each belongs, in percents of the view.
+running water (blue): with it the picture moves (src/cabin/living-view.ts). src/cabin/outdoors.json says where each belongs, in percents of the view;
+`places` takes no picture, and only says again where the hero stands.
 """
 
 import json
@@ -23,7 +24,7 @@ from mathutils.geometry import interpolate_bezier
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 FOLDER, SEASON, SCENE = Path(sys.argv[1]).resolve(), *sys.argv[2:4]
-QUICK = "quick" in sys.argv
+QUICK, NO_PICTURES = ("quick" in sys.argv, "places" in sys.argv)
 HERE = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[5]) if len(sys.argv) > 5 else HERE / "src/images/outdoors"
 PLACES = HERE / "src/cabin/outdoors.json"
@@ -773,7 +774,7 @@ def bridge():
         ],
         front=front,
         wait=[(-3.4, -1.9, lambda: logs((0, 0, 0), 6, 1.2)), (3.7, 1.4, lambda: thing("wooden_crate_02", 1.3, (0, 0, 0), 0.5))],
-        hero=(2.9, -1.7),
+        stops=[(2.9, -1.7), (3.8, -0.2)],
         end=(0, 0, top(0)),
     )
 
@@ -1009,8 +1010,8 @@ def mill():
         ],
         until={8: 10},  # with all four they turn, in a picture of their own
         wait=[(2.4, -0.8, lambda: logs((0, 0, 0), 6)), (-2.5, -0.9, lambda: thing("wooden_crate_02", 1.3, (0, 0, 0), 0.4))],
-        hero=(1.35, -3.6),
-        end=(1.35, -3.0),
+        stops=[(1.6, -3.6), (-1.9, -3.4)],
+        end=(0.2, -2.3),
         hub=hub,
     )
 
@@ -1105,7 +1106,7 @@ def boat():
         until={0: 10},
         front=front,
         wait=[(3.0, -0.4, lambda: logs((0, 0, 0), 6, 0.3)), (-3.1, -0.9, lambda: thing("wooden_crate_02", 1.3, (0, 0, 0), 0.5))],
-        hero=(1.6, -2.6),
+        stops=[(1.6, -2.6), (-1.4, -2.7)],
         end=(0.95, 0, 0.35),
     )
 
@@ -1161,7 +1162,7 @@ def sled():
             [rod((-1.45, 0.6, 0.9), (-1.45, 0.6, 2.05), 0.05, DARK), rod((-1.4, 0.6, 2.0), (-1.95, 0.6, 2.0), 0.04, DARK), *lantern((-1.85, 0.6, 1.45), 0.5)],
         ],
         wait=[(2.9, 1.2, lambda: logs((0, 0, 0), 6)), (-2.4, 1.6, lambda: thing("wooden_crate_02", 1.3, (0, 0, 0), 0.3))],
-        hero=(-1.25, -4.0),
+        stops=[(-1.25, -4.0), (1.4, -4.1)],
         end=(0.45, -0.1, 1.15),
     )
 
@@ -1318,6 +1319,15 @@ def on_ground(x, y):
     return (x, y, ground(x, y))
 
 
+def shadow(p, tall=2.0, longest=1.7):
+    """Where the sun throws the shadow of whoever stands there: how far to the right and down, for every step from the feet up to the head."""
+    way = Vector(RAYS) / -RAYS[2] * tall
+    way = Vector((way.x, way.y, 0))
+    way *= min(1, longest * tall / way.length)
+    (x, y), (dx, dy), high = seen(p), seen(Vector(p) + way), person(p, tall)[2] / 100 * H
+    return [round((dx - x) / 100 * W / high, 3), round((dy - y) / 100 * H / high, 3)]
+
+
 def share_of(points):
     ps = [seen(p) for p in points]
     left, top, right, low = (f(p[i] for p in ps) for f, i in ((min, 0), (min, 1), (max, 0), (max, 1)))
@@ -1338,7 +1348,10 @@ def main():
         places = signs(home) | {"hero": person(on_ground(*((0.95, -9.3) if TALL else (-1.6, -7.4))))}
         places["door"] = person(home.matrix_world @ Vector((0, -1.2, 0)))
         places["away"] = person(on_ground(-7.0, 4))
+        places["shadow"] = shadow(on_ground(*((0.95, -9.3) if TALL else (-1.6, -7.4))))
         places["smoke"] = [round(v, 2) for v in seen(home.matrix_world @ Vector((1.45, 2.2, 6.35)))]
+        if NO_PICTURES:
+            return places
         shot("")
         fall_dark()
         shot("-night", quality=75)
@@ -1362,6 +1375,8 @@ def main():
         with at_place(on_ground(home[0] + x, home[1] + y)):
             waiting += things()
     bpy.context.view_layer.update()
+    end = it["end"]
+    stops = [on_ground(home[0] + x, home[1] + y) for x, y in it["stops"]]
     until = it.get("until", {})
     ashore = spot.matrix_world.copy()
 
@@ -1375,6 +1390,17 @@ def main():
             at, turn = it["launch"]
             spot.matrix_world = Matrix.Translation(at) @ Matrix.Rotation(turn, 4, "Z") if n >= len(parts) else ashore
         bpy.context.view_layer.update()
+
+    def people():
+        build(len(parts))
+        return {
+            "stops": [person(p) for p in stops],
+            "end": person(spot.matrix_world @ Vector(end)) if len(end) == 3 else person(on_ground(home[0] + end[0], home[1] + end[1])),
+            "shadow": shadow(stops[0]),
+        }
+
+    if NO_PICTURES:
+        return people()
 
     def changed(things):
         """The piece of the picture that these change: themselves, their shadows, and what is seen of them in the water."""
@@ -1405,9 +1431,7 @@ def main():
         before = now
         if not QUICK or n == len(parts):
             shot(f"-{n}", share=shares[-1], before=stands)
-    end = it["end"]
-    places = {"parts": shares, "hero": person(on_ground(home[0] + it["hero"][0], home[1] + it["hero"][1]))}
-    places["end"] = person(spot.matrix_world @ Vector(end)) if len(end) == 3 else person(on_ground(home[0] + end[0], home[1] + end[1]))
+    places = {"parts": shares} | people()
     if it.get("front"):
         front = set(it["front"])
         for o in bpy.data.objects:
@@ -1449,7 +1473,7 @@ def main():
 
 places = main()
 if not QUICK:
-    known = json.loads(PLACES.read_text())
-    PLACES.write_text(json.dumps(known | {f"{SEASON}-{SCENE}": places}))
+    known, name = json.loads(PLACES.read_text()), f"{SEASON}-{SCENE}"
+    PLACES.write_text(json.dumps(known | {name: (known[name] if NO_PICTURES else {}) | places}))
 else:
     (OUT / f"{SCENE}.json").write_text(json.dumps(places))

@@ -535,6 +535,16 @@ const sleeve = (f: Friend): Piece => ({
   step: 0.028,
   made: 'checks',
 });
+const legOf = (f: Friend): Piece => ({
+  lumps: [
+    stick(f.skin ? '#3a4152' : f.c, [0.17, -0.28, 0], [0.19, -0.5, 0.03], 0.15, 0.13),
+    ball(f.skin ? '#4a2c1a' : f.c, [0.2, -0.58, 0.12], [0.14, 0.1, 0.2], { k: 0.06 }),
+  ],
+  pivot: [0.17, -0.2, 0],
+  on: 'body',
+  step: 0.03,
+  made: f.skin ? 'wool' : 'fur',
+});
 /** The front of a friend's head: the right eye (the left is its mirror) and its colour. */
 export const eyeOf = (id: string) => ({ at: onFace(skullOf(FRIENDS[id]!), 0.2, 0.82), c: FRIENDS[id]!.eye });
 /** Everything a friend is made of, but the eyes. */
@@ -554,6 +564,7 @@ export function pieces(id: string): Pieces {
       return [x, y, z + above] as Vec;
     }),
     arm = sleeve(f),
+    leg = legOf(f),
     hand: Piece = { lumps: [ball(f.c, [0.485, -0.12, 0.2], 0.105)], on: 'armL', step: 0.026, made };
   return {
     body: {
@@ -573,16 +584,8 @@ export function pieces(id: string): Pieces {
       step: 0.012,
       made: 'leather',
     },
-    legs: {
-      lumps: [
-        stick(f.skin ? '#3a4152' : f.c, [0.17, -0.28, 0], [0.19, -0.5, 0.03], 0.15, 0.13, TWIN),
-        ball(f.skin ? '#4a2c1a' : f.c, [0.2, -0.58, 0.12], [0.14, 0.1, 0.2], { k: 0.06, ...TWIN }),
-      ],
-      pivot: [0, -0.24, 0],
-      on: 'body',
-      step: 0.03,
-      made: f.skin ? 'wool' : 'fur',
-    },
+    legL: leg,
+    legR: leg,
     scarf: {
       lumps: ring(f.scarf, [0, 0.36, 0.02], 0.27, 0.24, 0.1, { k: 0.015 }, 13),
       on: 'body',
@@ -667,16 +670,27 @@ export function poses(t: number, { look = 0, wave = 0, cheer = 0, sad = 0, step 
     arm = (up: number, back = 0) => ({
       turn: [-0.35 * up - back, 0, up * (2.1 + 0.3 * swing(2)) + 0.04 * swing(1)] as Vec,
     }),
-    walk = step * swing(1);
+    walk = step * swing(1),
+    /** A foot comes forward in the air, and goes back on the ground. */
+    leg = (side: number) => ({
+      turn: [side * 0.62 * walk, 0, 0] as Vec,
+      move: [0, 0.09 * step * Math.max(0, -side * Math.cos(t * 2 * Math.PI)), 0] as Vec,
+    });
   return {
-    body: { move: [0, 0.012 * swing(1) + 0.06 * Math.abs(walk), 0], turn: [0, 0.16 + 0.05 * look, 0.09 * walk] },
+    // lowest when the feet are far apart; the shoulders turn against the hips
+    body: {
+      move: [0, 0.012 * swing(1) * (1 - step) - 0.05 * Math.abs(walk), 0],
+      turn: [0.07 * step, 0.16 * (1 - step) + 0.05 * look - 0.12 * walk, 0.05 * walk],
+    },
     head: {
       turn: [sad * 0.35, look * 0.45 + sad * 0.25 * swing(2), 0.04 * look + cheer * 0.1 * swing(2)],
       scale: [0.84, 0.84, 0.84],
     },
     end: { turn: [0.08, 0, 0.1 * swing(1)] },
     tail: { turn: [0, 0, 0.12 * swing(1)] },
-    armL: arm(Math.max(wave, cheer), 0.4 * walk),
-    armR: { ...arm(cheer, -0.4 * walk), mirror: true },
+    armL: arm(Math.max(wave, cheer), 0.7 * walk),
+    armR: { ...arm(cheer, -0.7 * walk), mirror: true },
+    legL: leg(1),
+    legR: { ...leg(-1), mirror: true },
   };
 }
