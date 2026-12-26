@@ -506,6 +506,31 @@
     0 4px 6px rgba(40, 15, 0, 0.5);
   font-size: 1.5rem;
 }
+.stock .held {
+  outline: 4px solid #ffd54a;
+}
+/* building: the meadow and the tower; a finger across it turns the view, and up and down it scrolls the page */
+.yard {
+  position: relative;
+}
+.yard .btn2 {
+  position: absolute;
+  inset: auto 0 10px;
+  margin: 0 auto;
+  width: fit-content;
+}
+.yard .btn2:disabled {
+  visibility: hidden;
+}
+.tower {
+  display: block;
+  width: 100%;
+  height: min(48vh, 460px);
+  border-radius: 16px;
+  background: #7fa6cf;
+  touch-action: pan-y;
+  cursor: grab;
+}
 /* it is on the pan now: only its place is left */
 .stock [aria-pressed='true'] {
   opacity: 0.45;

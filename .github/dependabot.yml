@@ -1,0 +1,15 @@
+# Once a week GitHub offers, in one pull request, the new versions of the packages and of the workflows' actions; the checks of deploy.yml run on it.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 14 } # as in .npmrc: a version is taken only after two weeks in the open
+    groups:
+      packages: { patterns: ['*'] }
+  - package-ecosystem: github-actions
+    directories: [/, /.github/actions/*]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 14 }
+    groups:
+      actions: { patterns: ['*'] }

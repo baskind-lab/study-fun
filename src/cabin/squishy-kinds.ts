@@ -1,4 +1,4 @@
-/** 🧸 Every kind of squishy, and what each can look like. A new kind: a line here, a model in tools/squishy-models.ts, then node tools/render-models.mjs. */
+/** 🧸 Every kind of squishy, and what each can look like. A new kind: a line here, a model in tools/squishy-models.ts, then node tools/squishies.mjs. */
 const SQ_COLORS = ['#ffb3d1', '#b5e8ff', '#c9f7c1', '#fff0a8', '#e2c9ff', '#ffd2a8', '#ffc4c4', '#a8f0e6'];
 /** The kinds of squishies, modelled in tools/squishy-models.ts: name, colours, where the face sits (right, up, its size), price in the shop. */
 export const KINDS: Record<

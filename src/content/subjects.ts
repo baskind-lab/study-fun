@@ -19,6 +19,7 @@ import { TOPICS as pencil } from './letter-tracing.ts';
 import { TOPICS as extra } from './word-problems.ts';
 import { TOPICS as quick } from './mental-math.ts';
 import { TOPICS as weighing } from './scales.ts';
+import { TOPICS as building } from './tower.ts';
 import { TOPICS as money } from './money.ts';
 import { TOPICS as mathPlus } from './shvilim-math.ts';
 import { TOPICS as math34 } from './grades34-math.ts';
@@ -34,7 +35,7 @@ import { TOPICS as books } from './books.ts';
 const TOC: [Omit<Subject, 'topics'>, order: string][] = [
   [
     { id: 'math', t: 'מתמטיקה', ic: '🔢', c: '#3fa7ff' },
-    'kcount kmore kten kadd kscale kshape where addsub numbers balance quick mul story shapes meas frac big muldiv divr unknown scalemul mul2 frac2 dec neg area units word2 angles data cubes vol prime gem',
+    'kcount kmore kten kadd kscale ktower kshape where addsub numbers balance tower quick mul story shapes meas frac big muldiv divr unknown scalemul towermul mul2 frac2 dec neg area units word2 angles data cubes vol prime gem',
   ],
   [{ id: 'time', t: 'זמן', ic: '⏰', c: '#0ea5e9' }, 'clock cal'],
   [{ id: 'fin', t: 'חינוך פיננסי', ic: '💰', c: '#eab308' }, 'money smart'],
@@ -83,6 +84,7 @@ const POOL: TopicsBy[] = [
   torah,
   mathMore,
   weighing,
+  building,
   grammar,
 ];
 

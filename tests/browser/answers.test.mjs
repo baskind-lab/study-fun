@@ -187,8 +187,33 @@ test('weighing, until the scales are level', async ({ page, site }) => {
   if (most === ans) await page.locator('.stock [aria-pressed="false"]').first().click();
   await expect(fb(page)).toContainText('כָּבֵד');
   expect(await wrong(page)).toBe(1);
-  for (const on of await page.locator('.stock [aria-pressed="true"]').all()) await on.click();
+  const on = page.locator('.stock [aria-pressed="true"]');
+  while (await on.count()) await on.first().click();
   await weight(ans).click();
+  await accepted(page);
+});
+test('a tower that is too high, and then as high as the flag', async ({ page, site }) => {
+  await site.set({ lv: { 'math-tower': 1 } });
+  await open({ page, site }, 'math-tower', () => {
+    const { goal, stock } = G.q?.tower ?? { stock: [] };
+    return stock.some((v) => v + Math.max(...stock) > goal && stock.includes(goal - v) && goal !== 2 * v);
+  });
+  const block = (n) => page.locator('.stock').getByText(String(n), { exact: true }),
+    put = async (n) => {
+      await block(n).click();
+      await page.click('#drop');
+    },
+    { goal, stock } = await page.evaluate(() => G.q.tower),
+    most = Math.max(...stock),
+    first = stock.find((v) => v !== most && v + most > goal);
+  await put(most);
+  await put(first);
+  await expect(fb(page)).toContainText('גָּבוֹהַּ');
+  expect(await wrong(page)).toBe(1);
+  for (const n of [most, first]) await block(n).click();
+  const part = stock.find((v) => stock.includes(goal - v) && goal !== 2 * v);
+  await put(part);
+  await put(goal - part);
   await accepted(page);
 });
 test('writing by hand, and comparing with the answer', async ({ page, site }) => {

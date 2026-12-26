@@ -2,7 +2,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { lampArt } from '../cabin/drawings.ts';
-  import { bringToLife } from '../cabin/effects.ts';
+  import { bringToLife } from '../cabin/films.ts';
   import { GENIE, friendPic } from '../cabin/heroes.ts';
 
   let { id, children }: { id: string; children: Snippet } = $props();

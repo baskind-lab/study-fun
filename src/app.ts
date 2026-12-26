@@ -9,6 +9,7 @@ import './cabin/effects.ts';
 import './cabin/visitors.ts';
 import { enterRoom } from './cabin/rooms.ts';
 import { hush } from './device/voice.ts';
+import { countVisit } from './visits.ts';
 
 let ready: typeof import('./screens.ts') | undefined;
 export const screens = async () => (ready ??= await import('./screens.ts'));
@@ -42,6 +43,7 @@ export function render() {
     window.scrollTo(0, 0);
   } catch {}
   const h = location.hash.slice(1);
+  countVisit(h);
   if (me() && h !== 'players') return ready ? ready.open(h, FROM) : void screens().then(render);
   if (h !== 'players') PENDING ||= h;
   players();

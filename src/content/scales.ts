@@ -23,22 +23,25 @@ const asked = (q: string, ans: number, weigh: NonNullable<Question['weigh']>, ho
   how,
 });
 
-/** A sack, and weights of which `n` make it together. */
-function makeUp(goal: number, n: number): Question {
+/** `n` different numbers (from `least` up) that make `goal` together, and two more to choose from. */
+export function partsOf(goal: number, n: number, least = 1) {
   let parts: number[];
   do {
     const cuts = pick([...Array(goal - 1).keys()], n - 1)
       .map((x) => x + 1)
       .toSorted((a, b) => a - b);
     parts = [...cuts, goal].map((x, i) => x - (cuts[i - 1] ?? 0));
-  } while (new Set(parts).size < n);
-  const more = [...Array(goal - 1).keys()].map((x) => x + 1).filter((x) => !parts.includes(x));
-  return asked(
-    'אֵילוּ מִשְׁקוֹלוֹת שׁוֹקְלוֹת בְּיַחַד כְּמוֹ הַשַּׂק?',
-    goal,
-    { left: [], right: [sack(goal)], stock: weights(shuffle([...parts, ...pick(more, 2)])) },
-    [`בַּשַּׂק יֵשׁ ${m(goal)}. מַתְחִילִים מִמִּשְׁקֹלֶת אַחַת, וּבוֹדְקִים כַּמָּה עוֹד חָסֵר.`, m(`${parts.join(' + ')} = ${goal}`)],
-  );
+  } while (new Set(parts).size < n || Math.min(...parts) < least);
+  const more = [...Array(goal - least).keys()].map((x) => x + least).filter((x) => !parts.includes(x));
+  return { parts, stock: shuffle([...parts, ...pick(more, 2)]) };
+}
+/** A sack, and weights of which `n` make it together. */
+function makeUp(goal: number, n: number): Question {
+  const { parts, stock } = partsOf(goal, n);
+  return asked('אֵילוּ מִשְׁקוֹלוֹת שׁוֹקְלוֹת בְּיַחַד כְּמוֹ הַשַּׂק?', goal, { left: [], right: [sack(goal)], stock: weights(stock) }, [
+    `בַּשַּׂק יֵשׁ ${m(goal)}. מַתְחִילִים מִמִּשְׁקֹלֶת אַחַת, וּבוֹדְקִים כַּמָּה עוֹד חָסֵר.`,
+    m(`${parts.join(' + ')} = ${goal}`),
+  ]);
 }
 const kscale: QGen = (l) => {
   if (l === 3) return makeUp(rnd(5, 8), 2);

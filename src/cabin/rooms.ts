@@ -11,9 +11,14 @@ export const roomPic = (id: string) => pic(roomOf(id));
 /** The same room out of focus: through the open door, and behind the screens. */
 export const roomBehind = (id: string) => `url(${pic(`${roomOf(id)}-blurred`)})`;
 
-/** Walks into a subject's room, or back to the cabin. */
-export function enterRoom(id?: string) {
+/** What is seen behind the screen: a room, the landscape, or the wall of the cabin (effects.css). */
+function surround(place: 'inroom' | 'outdoors' | undefined, picture = '') {
   const { style, classList } = document.documentElement;
-  classList.toggle('inroom', !!id);
-  if (id) style.setProperty('--room', roomBehind(id));
+  classList.toggle('inroom', place === 'inroom');
+  classList.toggle('outdoors', place === 'outdoors');
+  style.setProperty('--behind', picture);
 }
+/** Walks into a subject's room, or back to the cabin. */
+export const enterRoom = (id?: string) => (id ? surround('inroom', roomBehind(id)) : surround(undefined));
+/** Goes out of the cabin: what is in the landscape's picture is all around. */
+export const goOut = (picture: string) => surround('outdoors', `url(${picture})`);

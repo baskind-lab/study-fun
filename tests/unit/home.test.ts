@@ -4,7 +4,7 @@ import { expect, it, vi } from 'vitest';
 
 await import('./quiet-app.ts');
 const { DOORS, POP, doorPic } = await import('../../src/cabin/home-doors.ts');
-const { enterRoom, roomBehind, roomPic } = await import('../../src/cabin/rooms.ts');
+const { enterRoom, goOut, roomBehind, roomPic } = await import('../../src/cabin/rooms.ts');
 const { SUBJECTS } = await import('../../src/content/subjects.ts');
 const { burn } = await import('../../src/cabin/fire.ts');
 
@@ -23,9 +23,12 @@ it('a room stays until the child is back in the cabin', () => {
   const { classList, style } = document.documentElement;
   enterRoom('sci');
   expect(classList.contains('inroom')).toBe(true);
-  expect(style.getPropertyValue('--room')).toBe(roomBehind('sci'));
+  expect(style.getPropertyValue('--behind')).toBe(roomBehind('sci'));
+  goOut('river.webp');
+  expect([classList.contains('inroom'), classList.contains('outdoors')]).toEqual([false, true]);
+  expect(style.getPropertyValue('--behind')).toBe('url(river.webp)');
   enterRoom();
-  expect(classList.contains('inroom')).toBe(false);
+  expect([classList.contains('inroom'), classList.contains('outdoors')]).toEqual([false, false]);
 });
 it('the fire burns in every one of its pictures, and none is much brighter than another', () => {
   const drawn: number[] = [];

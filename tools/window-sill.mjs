@@ -1,5 +1,5 @@
 /**
- * Takes the pictures of what stands on the window sill, src/images/sill: node tools/window-sill.mjs <folder> [name…]
+ * Takes the pictures of what stands on the window sill, src/images/sill, and of the lantern of the journey: node tools/window-sill.mjs <folder> [name…]
  * The folder holds three (npm i three) and the photographed models of Poly Haven (CC0, glTF 1k), each in a folder of its name.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -36,6 +36,7 @@ const names = await page.evaluate(async () => {
 
   /** Everything that can stand there. */
   const THINGS = {
+    lantern: () => [photo('Lantern_01', 1)], // not on the sill: the hero carries it at night
     winter: () => [
       photo('tea_set_01', 1.5, [-0.35, 0, -0.2], Math.PI / 2, [5, 9], RED),
       photo('tea_set_01', 0.85, [0.75, 0, 0.35], 0, [7], RED),
@@ -237,6 +238,6 @@ const names = await page.evaluate(async () => {
 mkdirSync(out, { recursive: true });
 for (const name of names.filter((n) => !only.length || only.includes(n))) {
   const url = await page.evaluate((n) => shoot(n), name).catch((e) => console.error(name, String(e)));
-  if (url) writeFileSync(new URL(`${name}.webp`, out), fileOf(url));
+  if (url) writeFileSync(new URL(name === 'lantern' ? '../outdoors/lantern.webp' : `${name}.webp`, out), fileOf(url));
 }
 await browser.close();

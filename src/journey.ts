@@ -112,10 +112,13 @@ export function setOut(subject: string) {
     },
   });
 }
+/** At night the first task passed gives a lantern, which the hero carries from there on. */
+const LANTERN = ['חָשׁוּךְ בַּחוּץ. בַּמְּשִׂימָה הָרִאשׁוֹנָה מְקַבְּלִים עֲשָׁשִׁית!', 'הִנֵּה הָעֲשָׁשִׁית, וְעַכְשָׁו יֵשׁ אוֹר!'];
 /** What is said on the way: what to build, what comes next, or that all is done. */
-export const says = ({ build, n }: { build: string; n: number }) => {
-  const { ask, parts, done } = BUILDS[build]!;
-  return n === TASKS ? done : n ? `עַכְשָׁו בּוֹנִים ${parts[n]}!` : ask;
+export const says = ({ build, n }: { build: string; n: number }, night = false) => {
+  const { ask, parts, done } = BUILDS[build]!,
+    said = n === TASKS ? done : n ? `עַכְשָׁו בּוֹנִים ${parts[n]}!` : ask;
+  return night && LANTERN[n] ? `${LANTERN[n]} ${said}` : said;
 };
 export const FAILED = 'הַחֵלֶק נִשְׁבַּר. לֹא נוֹרָא, מְנַסִּים שׁוּב!';
 export const CHOOSE = 'בַּחֲרוּ נוֹשֵׂא וַעֲנוּ נָכוֹן, וְהַחֵלֶק יִבָּנֶה!';

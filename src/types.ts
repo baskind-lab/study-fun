@@ -111,7 +111,7 @@ export interface Question {
   /** the options can also be said aloud, in this language */
   talk?: string;
   /** answer kind when there are no options */
-  type?: 'pay' | 'write' | 'order' | 'draw' | 'say' | 'weigh';
+  type?: 'pay' | 'write' | 'order' | 'draw' | 'say' | 'tower' | 'weigh';
   /** expected text (write / draw / order) */
   target?: string;
   /** writing must include nikud */
@@ -124,6 +124,8 @@ export interface Question {
   denoms?: number[];
   /** what is on the scales, what may be put on the left pan, and how many fall at a tap */
   weigh?: { left: Load[]; right: Load[]; stock: Load[]; times?: number };
+  /** how high to build, and the blocks to build with, by their heights */
+  tower?: { goal: number; stock: number[] };
   /** sentence building: shuffled words, accepted sentences */
   tiles?: string[];
   /** the picture of each tile, when a story is put in order */

@@ -10,7 +10,9 @@
   import Levels from './Levels.svelte';
   import WeekTopic from './WeekTopic.svelte';
   import ReportedMistakes from './ReportedMistakes.svelte';
+  import { COUNTER } from '../visit-counter.ts';
   import Backup from './Backup.svelte';
+  import VisitCount from './VisitCount.svelte';
 
   const p = me()!,
     r = reportOf(p),
@@ -112,6 +114,7 @@
 <WeekTopic />
 <ReportedMistakes />
 <Backup />
+{#if COUNTER}<VisitCount />{/if}
 <div class="panel center">
   <a class="btn2 alt" href="#cert">📜 תעודה של השבוע</a>
   <button class="btn2 alt" onclick={copy}>📋 העתקת הדוח (למורה / ליום ההורים)</button>

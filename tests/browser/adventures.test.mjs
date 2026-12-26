@@ -1,5 +1,5 @@
 // Outside the cabin and in the stories: the journey of ten tasks, a story the child leads, and a drawing that wakes up.
-import { draw, expect, test } from './site.mjs';
+import { draw, expect, signIn, test } from './site.mjs';
 
 const trip = (page) => page.evaluate(() => me().trip);
 /** A task in a subject, with so many questions right at the first try; what it was: [subject, questions, level]. */
@@ -27,7 +27,7 @@ test('from the window out, in through the door, and away on a journey', async ({
   await expect(page.locator('.subjects')).toBeVisible();
   expect(await site.hash()).toBe('#journey');
   expect((await trip(page)).n).toBe(0);
-  await expect(page.locator('.part.next')).toBeVisible(); // first it shows what will stand here, then only the part to build now
+  await expect(page.locator('.part.next')).toBeVisible();
   await expect(page.locator('.part')).toHaveCount(1);
 });
 test('a task passed builds a part, a failed one breaks it, and the tenth ends the journey', async ({ page, site }) => {
@@ -83,3 +83,99 @@ test('a drawing wakes up and lives in the cabin; an empty sheet does not', async
   await expect(page.locator('.doors .pal')).toBeVisible();
   expect(await page.evaluate(() => me().pals[0].eyes.length)).toBe(2);
 });
+test('a place of the journey that was seen before is there at once, and does not fade in again', async ({
+  page,
+  site,
+}) => {
+  await site.go('journey');
+  await expect(page.locator('.soil.whole')).toBeVisible();
+  await site.go('math');
+  await page.evaluate(() => {
+    globalThis.first = undefined;
+    new MutationObserver((_, watch) => {
+      const place = document.querySelector('.soil');
+      if (!place) return;
+      watch.disconnect();
+      globalThis.first = getComputedStyle(place).opacity;
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  await site.go('journey');
+  await expect.poll(() => page.evaluate(() => globalThis.first)).toBe('1');
+});
+test('once a part is built the hero walks on to the next, and turns to it', async ({ page, site }) => {
+  await page.evaluate(() => (me().trip = { build: 'mill', season: 'summer', n: 3 }));
+  await site.go('journey');
+  const hero = page.locator('.walker'),
+    doing = (what) =>
+      expect(hero.locator('> img').last()).toHaveAttribute('src', new RegExp(`-standing-${what}-.*avif`));
+  await doing('rest');
+  const left = () => hero.evaluate((x) => x.offsetLeft),
+    from = await left();
+  await expect(hero, 'the mill is on the right').toHaveClass(/mirrored/);
+  await task(page, 'math', 6);
+  await doing('walk');
+  await doing('rest');
+  await expect.poll(left).toBeGreaterThan(from + 50);
+  await expect(hero, 'and now on the left').not.toHaveClass(/mirrored/);
+});
+test('at night the hero gets a lantern after the first task, and all is seen well, also when the cabin is quiet', async ({
+  page,
+  site,
+}) => {
+  await page.clock.setFixedTime(new Date(2026, 9, 14, 22, 37));
+  const at = async (n) => {
+    await page.evaluate((n) => {
+      me().trip = { build: 'bridge', season: 'autumn', n };
+      save();
+    }, n);
+    await page.reload();
+    if (await page.locator('.pcard').count()) await signIn(page);
+    await site.go('journey');
+    await page.evaluate(() => document.documentElement.classList.add('quiet'));
+    await expect(page.locator('.soil.whole')).toHaveCSS('opacity', '1');
+    const picture = (await page.locator('.site').screenshot()).toString('base64');
+    return page.evaluate(async (data) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${data}`;
+      await img.decode();
+      const small = Object.assign(new OffscreenCanvas(1, 1).getContext('2d'), { imageSmoothingQuality: 'high' });
+      small.drawImage(img, 0, 0, 1, 1);
+      return Math.max(...small.getImageData(0, 0, 1, 1).data.slice(0, 3));
+    }, picture);
+  };
+  const dark = await at(0);
+  await expect(page.locator('.guide p')).toContainText('עֲשָׁשִׁית');
+  await expect(page.locator('.lantern')).toHaveCount(0);
+  expect(dark, 'the moon is enough to see by').toBeGreaterThan(55);
+  const lit = await at(1);
+  await expect(page.locator('.lantern img')).toBeVisible();
+  expect(lit, 'and with the lantern there is more light').toBeGreaterThan(dark + 5);
+});
+for (const [width, height] of [
+  [360, 640],
+  [412, 743],
+  [820, 1180],
+])
+  test(`${width}×${height}: the journey fits the screen, and the hero is whole wherever they stand`, async ({
+    page,
+    site,
+  }) => {
+    await page.setViewportSize({ width, height });
+    for (const build of ['bridge', 'mill', 'boat'])
+      for (const n of [0, 1, 10]) {
+        await page.evaluate((trip) => (me().trip = trip), { build, season: 'summer', n });
+        await site.go('journey');
+        const [hero, panel, overflow] = await page.evaluate(() => [
+          document.querySelector('.walker').getBoundingClientRect().toJSON(),
+          document.querySelector('.guide').getBoundingClientRect().toJSON(),
+          document.documentElement.scrollHeight - innerHeight,
+        ]);
+        const where = `${build} ${n}`;
+        // a tenth of the hero's picture is empty on each side
+        expect(hero.left, where).toBeGreaterThan(-hero.width / 8);
+        expect(hero.right, where).toBeLessThan(width + hero.width / 8);
+        expect(hero.bottom, where).toBeLessThan(panel.top + 2);
+        if (height > 700) expect(overflow, `${where}: nothing to scroll to`).toBeLessThanOrEqual(0);
+        await site.go('outside');
+      }
+  });

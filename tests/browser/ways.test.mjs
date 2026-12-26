@@ -1,6 +1,6 @@
 // Every way into practice and back out: from the board, a schoolbook, the daily path and a learn page,
 // into a round, its finish screen, each game it opens, and back again – by the ✕, the back arrow and the phone's back button.
-import { endRound, expect, openBonus, startRound, test, today } from './site.mjs';
+import { endRound, expect, openBonus, startRound, test, today, withPairs } from './site.mjs';
 
 /** From page `from`, the link `link` starts a round; ✕, each of the `games` its finish screen may offer, and both ways back lead to `from`. */
 async function flow({ page, site }, from, link, games) {
@@ -45,13 +45,7 @@ for (const [name, way] of Object.entries(WAYS))
   });
 test('in from a topic with memory pairs, and back', async ({ page, site }) => {
   await site.set({ quest: today(), gr: 1 });
-  const [s, t] = await page.evaluate(() =>
-    SUBJECTS.flatMap((s) =>
-      topicsFor(s)
-        .filter((t) => t.pairs && !t.mix)
-        .map((t) => [s.id, t.id]),
-    ).at(0),
-  );
+  const [s, t] = await withPairs(page);
   await flow({ page, site }, s, `a.play[href="#${s}-${t}-play"]`, ['speed', 'memory']);
 });
 test('every topic offers "learn" and "practise"; mixed practice only practises', async ({ page, site }) => {
@@ -130,7 +124,7 @@ test('the way back is on the right of every screen, up to the list of players', 
 test('the buttons on top never move: the same size and the same place on every screen', async ({ page, site }) => {
   const places = () =>
     page.evaluate(() =>
-      ['.back', '.logo', '.menub', '.mechip'].map((x) => {
+      ['.back', '.menub'].map((x) => {
         const { left, top, width, height } = document.querySelector(`.top ${x}`).getBoundingClientRect();
         return [left, top, width, height].map(Math.round).join(' ');
       }),
@@ -153,5 +147,13 @@ test('the buttons on top never move: the same size and the same place on every s
     await site.go(screen, 400);
     await page.evaluate(() => scrollTo(0, 0));
     expect(await places(), screen).toEqual(first);
+    const sign = page.locator('.top .ttl');
+    if (!(await sign.count())) continue; // a round shows how far it is instead
+    const [middle, whole] = await sign.evaluate((el) => {
+      const { left, right } = el.getBoundingClientRect();
+      return [(left + right) / 2 - document.documentElement.clientWidth / 2, el.scrollWidth <= el.clientWidth];
+    });
+    expect(Math.abs(middle), `${screen}: the name of the screen is in the middle`).toBeLessThan(2);
+    expect(whole, `${screen}: the name of the screen is not cut`).toBe(true);
   }
 });

@@ -3,7 +3,7 @@
   import { one } from '../util.ts';
   import { S, confetti, enter, gx, me, save, toast, tone } from '../core.ts';
   import { HEROES, avHTML, codeHash, heroBadge, heroOf, heroPic } from '../cabin/heroes.ts';
-  import { bringToLife } from '../cabin/effects.ts';
+  import { bringToLife } from '../cabin/films.ts';
   import { coinArt } from '../cabin/drawings.ts';
   import { adultGate } from '../parent-lock.ts';
   import type { Player } from '../types.ts';

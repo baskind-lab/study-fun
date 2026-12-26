@@ -11,6 +11,8 @@ interface Store {
   zoom?: number;
   /** bedtime as chosen for one evening (that evening's date); otherwise it comes on by itself from 19:00 to 6:00 */
   quiet?: { on: boolean; d: string };
+  /** the visits from this device are not counted (see visits.ts) */
+  uncounted?: boolean;
   /** accessibility settings (see a11y.ts) */
   a11y?: Partial<Record<A11y, boolean>>;
 }

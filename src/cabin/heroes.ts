@@ -1,4 +1,4 @@
-/** 🌲 The heroes a child can be: the friends of the cabin in the woods. They are modelled in 3D (friends3d.ts); here are their pictures. */
+/** 🌲 The heroes a child can be: the friends of the cabin in the woods. Here are their pictures; films.ts makes them move. */
 import { esc } from '../util.ts';
 
 /** Each hero's name, and the colour behind it in the avatar. */
@@ -16,7 +16,7 @@ export const HEROES = [
   { id: 'witch', n: 'מאגי', bg: '#d9c2e6' },
   { id: 'gnome', n: 'גמדון אורן', bg: '#f3dca8' },
 ];
-/** Taken from the models by tools/render-models.mjs. */
+/** Taken by tools/friends.py. */
 const PICTURES = import.meta.glob<string>('../images/friends/*.webp', { eager: true, import: 'default' });
 
 /** Players who chose a hero from before the woods get a friend much like it. */
@@ -40,7 +40,7 @@ export const standingPic = (id: string) => PICTURES[`../images/friends/${id}-sta
 export const others = (id: string) => HEROES.filter((h) => h !== heroOf(id)).map(pictureOf);
 /** Comes out of the lamp to explain (ui/Genie.svelte). */
 export const GENIE = { id: 'genie', n: 'ג׳יני' };
-/** A friend's picture; alive() in friends3d.ts can bring it to life. */
+/** A friend's picture; bringToLife (films.ts) makes it move. */
 export const friendPic = (h: { id: string; n: string }) =>
   `<span class="hpic" data-hero="${h.id}"><img src="${pictureOf(h)}" alt="${h.n}" draggable="false"></span>`;
 export const heroPic = (id: string) => friendPic(heroOf(id));

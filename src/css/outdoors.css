@@ -9,6 +9,15 @@
   height: 100%;
   object-fit: cover;
 }
+/* the living picture comes softly over the still one */
+.landscape > canvas {
+  animation: appear 0.8s;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
 .landscape {
   isolation: isolate;
   overflow: hidden;
@@ -25,38 +34,71 @@
   --air: linear-gradient(#f4b295, #fbd0b4 40%, #c3bfe6);
 }
 .night {
-  --air: #4a5c8c;
+  --air: #9dabda; /* a full moon: all that is built is seen */
 }
 .shine {
   mix-blend-mode: screen;
 }
-/* what falls is one tile higher than the picture and slides down by one tile */
-.landscape > i.falls {
+/* what falls, in two layers, each one tile higher than the picture and sliding down by one tile */
+.falls::before,
+.falls::after {
+  content: '';
+  position: absolute;
   z-index: 1;
-  inset: -120px 0 0;
+  inset: calc(-1 * var(--tile)) 0 0;
   height: auto;
+  animation: falling var(--time) linear infinite;
 }
 @keyframes falling {
   to {
-    transform: translateY(120px);
+    transform: translateY(var(--tile));
   }
 }
-/* snow, near and far */
+/* near by it is bigger and quicker than far away; the two tiles differ, so that no pattern is seen */
 .snow {
-  --flake: #fff 45%, transparent 60%;
+  --flake: #fff 25%, transparent 70%;
+}
+.snow::before {
+  --tile: 230px;
+  --time: 17s;
   background:
-    radial-gradient(3px 3px at 20px 30px, var(--flake)), radial-gradient(4px 4px at 70px 80px, var(--flake)),
-    radial-gradient(3px 3px at 95px 15px, var(--flake)), radial-gradient(2px 2px at 45px 60px, var(--flake)),
-    radial-gradient(2px 2px at 10px 95px, var(--flake)), radial-gradient(5px 5px at 110px 50px, var(--flake));
-  background-size: 120px 120px;
-  animation: falling 6s linear infinite;
+    radial-gradient(3px 3px at 21px 34px, var(--flake)), radial-gradient(2px 2px at 74px 118px, var(--flake)),
+    radial-gradient(3px 3px at 131px 61px, var(--flake)), radial-gradient(2px 2px at 166px 187px, var(--flake)),
+    radial-gradient(4px 4px at 43px 201px, var(--flake)), radial-gradient(2px 2px at 109px 9px, var(--flake)),
+    radial-gradient(3px 3px at 97px 156px, var(--flake)), radial-gradient(2px 2px at 12px 97px, var(--flake));
+  background-size: 187px var(--tile);
+}
+.snow::after {
+  --tile: 370px;
+  --time: 11s;
+  background:
+    radial-gradient(6px 7px at 38px 71px, var(--flake)), radial-gradient(5px 5px at 203px 143px, var(--flake)),
+    radial-gradient(8px 9px at 117px 262px, var(--flake)), radial-gradient(5px 6px at 251px 318px, var(--flake)),
+    radial-gradient(6px 6px at 158px 22px, var(--flake)), radial-gradient(5px 5px at 24px 341px, var(--flake));
+  background-size: 293px var(--tile);
 }
 .rain {
+  --drop: rgba(225, 238, 255, 0.75), transparent;
+}
+.rain::before {
+  --tile: 190px;
+  --time: 0.75s;
   background:
-    linear-gradient(100deg, transparent 49%, rgba(225, 238, 255, 0.7) 50%, transparent 51%) 0 0 / 23px 60px,
-    linear-gradient(100deg, transparent 49%, rgba(225, 238, 255, 0.45) 50%, transparent 51%) 9px 20px / 37px 40px;
-  mask: repeating-linear-gradient(#000 0 14px, transparent 14px 30px);
-  animation: falling 0.6s linear infinite;
+    radial-gradient(0.7px 9px at 79px 13px, var(--drop)), radial-gradient(0.7px 9px at 51px 38px, var(--drop)),
+    radial-gradient(0.6px 7px at 84px 62px, var(--drop)), radial-gradient(0.7px 9px at 81px 77px, var(--drop)),
+    radial-gradient(0.6px 7px at 37px 108px, var(--drop)), radial-gradient(0.7px 9px at 28px 135px, var(--drop)),
+    radial-gradient(0.6px 7px at 73px 156px, var(--drop)), radial-gradient(0.6px 7px at 54px 182px, var(--drop));
+  background-size: 113px var(--tile);
+}
+.rain::after {
+  --tile: 310px;
+  --time: 0.8s;
+  background:
+    radial-gradient(0.9px 14px at 95px 25px, var(--drop)), radial-gradient(1px 17px at 123px 64px, var(--drop)),
+    radial-gradient(1px 17px at 17px 92px, var(--drop)), radial-gradient(1px 17px at 99px 136px, var(--drop)),
+    radial-gradient(1px 17px at 101px 176px, var(--drop)), radial-gradient(1px 17px at 150px 210px, var(--drop)),
+    radial-gradient(1px 17px at 59px 251px, var(--drop)), radial-gradient(0.9px 14px at 50px 296px, var(--drop));
+  background-size: 167px var(--tile);
 }
 /* the stove is lit: smoke goes up from the chimney, spreads and thins in the wind */
 .chimney {
@@ -85,24 +127,16 @@
 }
 /* under a wet sky all is grayer */
 .landscape:has(.rain) {
-  --air: #7d8894;
+  --air: #b9c2cc;
 }
 
-/* a view in a wooden frame */
-.outside,
-.site {
-  overflow: hidden;
-  border: 8px solid #6b4222;
-  border-radius: 8px;
-  box-shadow:
-    inset 0 0 0 2px #3b2410,
-    0 6px 10px rgba(0, 0, 0, 0.5);
-}
 /* the first screen: the view fills whatever the top bar leaves, cut at its edges */
 .outside {
   position: relative;
   container-type: size;
-  height: max(340px, calc(100svh - 168px));
+  overflow: hidden;
+  margin: -12px calc(50% - 50vw) -75px; /* from wall to wall, and behind the foot of the page */
+  height: max(340px, calc(100svh - 84px));
 }
 .vista {
   --r: 0.625;
@@ -125,62 +159,157 @@
 .way:active {
   background: rgba(255, 236, 180, 0.25);
 }
+/* at night the moon falls on the signpost, so that it can be read: the board shines, the letters stay dark */
+.night .way:not(.in)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #b4aa94;
+  clip-path: polygon(1% 28%, 14% 16%, 99% 15%, 99% 41%, 14% 42%);
+  mix-blend-mode: color-dodge;
+}
 
 /* someone who stands in the picture: `left` and `top` are where their feet are */
 .walker {
-  position: absolute;
   aspect-ratio: 0.8;
   translate: -50% -96%;
   pointer-events: none;
-  transition:
-    left 1.3s ease-in-out,
-    top 1.3s ease-in-out,
-    height 1.3s ease-in-out;
 }
+.walker,
+.landscape > .lamplight {
+  position: absolute;
+  transition:
+    left var(--ms) linear,
+    top var(--ms) linear,
+    height var(--ms) linear;
+}
+/* right under the feet */
 .walker::before {
   content: '';
   position: absolute;
-  inset: auto 14% 0;
-  height: 9%;
-  background: radial-gradient(closest-side, rgba(20, 14, 30, 0.55), transparent);
+  inset: auto 22% 1%;
+  height: 7%;
+  background: radial-gradient(closest-side, rgba(16, 12, 24, 0.7), transparent);
 }
-.walker :is(img, canvas) {
+.walker img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
+.walker.mirrored img {
+  scale: -1 1;
+}
+/* what the sun throws on the ground: the hero, laid down along its rays */
+.walker .shade {
+  transform-origin: 50% 96%;
+  transform: matrix(1, 0, calc(-1 * var(--right)), calc(-1 * var(--down)), 0, 0);
+  filter: brightness(0) blur(1.5px);
+  opacity: 0.45;
+}
+.walker.mirrored .shade {
+  transform: matrix(1, 0, var(--right), calc(-1 * var(--down)), 0, 0);
+}
 /* at night in front of the light on the ground, which would shine through them; so is a rail they stand behind */
 .night .walker,
 .night .walker + .part {
   z-index: 1;
-  filter: brightness(0.7) saturate(0.85);
+  filter: brightness(0.78) saturate(0.8);
 }
-.walker.alive img {
-  visibility: hidden;
+.night .walker.lit {
+  filter: none;
+}
+.night .walker .shade {
+  display: none;
+}
+/* what the lantern lights: under it the colours of the day come back, warm */
+.lamplight {
+  z-index: 1;
+  scale: 3.4;
+  translate: -50% -80%;
+  background: radial-gradient(closest-side, #a07c42, #74582f 25%, #2f2414 60%, #000);
+  mix-blend-mode: color-dodge;
+  pointer-events: none;
+}
+.walker .lantern {
+  position: absolute;
+  left: 4%;
+  top: 60%;
+  width: 40%;
+  aspect-ratio: 1;
+  transform-origin: 50% 4%;
+}
+.walker .lantern.walks {
+  animation: swing 0.78s ease-in-out infinite alternate;
+}
+@keyframes swing {
+  from {
+    rotate: -7deg;
+  }
+  to {
+    rotate: 9deg;
+  }
+}
+/* the flame behind the glass */
+.walker .lantern::after {
+  content: '';
+  position: absolute;
+  inset: 40% 22% 8%;
+  background: radial-gradient(closest-side, #fff6c8, #ffc75a 30%, rgba(255, 150, 40, 0.45) 60%, transparent);
+  mix-blend-mode: screen;
+  animation: flicker 5s ease-in-out infinite;
 }
 
-/* the journey */
-.site {
-  display: flex;
-  align-items: end;
-  /* the choice of a subject stays on the screen; never taller than the picture */
-  --tall: max(230px, min(100svh - 400px, (100vw - 28px) / 0.88));
-  height: var(--tall);
-  width: min(100%, var(--tall) * 1.1);
-  margin: 4px auto 8px;
+@media (max-width: 520px) {
+  .outside {
+    margin-bottom: -59px;
+  }
 }
-.soil {
+
+/* the journey: the panel stands at the bottom of the screen, and the picture fills all that is left above it */
+.journey {
+  display: flex;
+  flex-direction: column;
+  --rest: 152px; /* the top bar and the foot of the page */
+  min-height: calc(100svh - var(--rest));
+}
+@media (min-width: 521px) {
+  .journey {
+    --rest: 168px;
+  }
+}
+.site {
+  --edge: 24px; /* goes on behind the torn edge of the panel */
   position: relative;
-  flex: none;
-  width: 100%;
-  margin-bottom: calc(var(--ground) / -0.75); /* a share of the height, in shares of the width */
+  container-type: size;
+  flex: 1 0 240px;
+  overflow: hidden;
+  margin: -12px calc(50% - 50vw) calc(-1 * var(--edge));
+  mask: linear-gradient(#000 calc(100% - var(--edge)), transparent);
+}
+/* it covers the frame; what is cut off is the sky, and the ground in front of the feet of the hero */
+.soil {
+  --frame: calc(100cqh - var(--edge));
+  --wide: max(100cqw, var(--frame) * 0.75 / var(--feet));
+  position: absolute;
+  left: 50%;
+  top: calc(var(--frame) - var(--wide) / 0.75 * var(--feet));
+  width: var(--wide);
+  translate: -50%;
   aspect-ratio: 3 / 4;
-  transform-origin: 48% 78%;
-  transition: scale 1.3s ease-in-out;
+  transform-origin: 48% calc(var(--feet) * 100%);
+  opacity: 0;
+  transition:
+    scale 1.3s ease-in-out,
+    opacity 0.3s;
+}
+.soil.whole {
+  opacity: 1;
 }
 .part {
   position: absolute;
+}
+.part.lands {
   animation: settle 0.7s cubic-bezier(0.4, 0, 0.7, 1);
 }
 @keyframes settle {
@@ -198,15 +327,10 @@
 }
 /* the part to be built now */
 .part.next {
-  animation: glimmer 1.8s ease-in-out infinite alternate;
+  opacity: 0.65;
 }
-@keyframes glimmer {
-  from {
-    opacity: 0.1;
-  }
-  to {
-    opacity: 0.65;
-  }
+.night .part.next {
+  filter: brightness(1.3);
 }
 /* a part that did not hold */
 .part.broke {
@@ -244,12 +368,22 @@
   }
 }
 .guide p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   margin: 0 0 4px;
+  text-wrap: balance;
   font-size: 1.2rem;
-  line-height: 1.5;
-  text-align: center;
+  line-height: 1.4;
+}
+.guide .say {
+  flex: none;
 }
 .guide {
+  position: relative; /* in front of the landscape */
+  box-sizing: border-box;
+  width: 100%;
   max-width: 640px;
   margin-inline: auto;
   text-align: center;
@@ -307,17 +441,38 @@
 .subjects img {
   height: 44px;
 }
+@media (max-width: 400px) {
+  .subjects button {
+    gap: 4px;
+    padding-inline: 4px;
+    font-size: 0.95rem;
+  }
+  .subjects img {
+    height: 34px;
+  }
+}
+/* on a wide screen side by side: the picture is as high as the screen, and its edges melt into the landscape around */
 @media (min-width: 640px) and (orientation: landscape) {
   .journey {
-    display: grid;
-    grid-template-columns: auto minmax(0, 420px);
+    flex-direction: row-reverse;
     justify-content: center;
     align-items: center;
     gap: 20px;
   }
-  .site {
-    --tall: max(230px, min(100svh - 130px, 58vw));
-    width: calc(var(--tall) * 0.88);
+  .journey .guide {
+    flex: 0 1 420px;
+    margin: 0;
+  }
+  .journey .site {
+    --edge: 0px;
+    flex: none;
+    height: max(230px, 100svh - var(--rest));
+    width: min(100svh - var(--rest), 58vw);
+    margin: -12px 0 0;
+    mask:
+      linear-gradient(90deg, transparent, #000 70px calc(100% - 70px), transparent),
+      linear-gradient(#000 calc(100% - 40px), transparent);
+    mask-composite: intersect;
   }
 }
 /* beside the questions of a task: a plank for each */
@@ -327,9 +482,11 @@
   font-size: 1.15rem;
 }
 .tasks .site {
-  --tall: min(22svh, 62vw);
-  width: calc(var(--tall) * 1.2);
+  --edge: 0px;
+  height: min(22svh, 62vw);
+  aspect-ratio: 1.2;
   margin: 0 auto 6px;
+  border-radius: 8px;
 }
 .planks {
   display: flex;

@@ -4,7 +4,7 @@ import { me, save, toast, tone } from '../core.ts';
 import { burst } from './effects.ts';
 import { KINDS, LOOKS } from './squishy-kinds.ts';
 
-/** Its layers, taken from the 3D models of tools/squishy-models.ts by tools/render-models.mjs. */
+/** Its layers, taken from the 3D models of tools/squishy-models.ts by tools/squishies.mjs. */
 const PICTURES = import.meta.glob<string>('../images/squishies/*.webp', { eager: true, import: 'default' });
 
 /** The middle of the pictures, and how many of their dots one step of the models is. */

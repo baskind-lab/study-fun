@@ -1,36 +1,40 @@
 /** Visitors on the home screen: now and then someone flies past, hangs from the roof or peeks in from the side. */
-import { still } from '../core.ts';
-import { rnd, shuffle } from '../util.ts';
+import { me, still } from '../core.ts';
+import { one, rnd, shuffle } from '../util.ts';
+import { filmOf } from './films.ts';
+import { HEROES } from './heroes.ts';
 
-/** Each visit (visitors3d.ts), and the side it goes to: 1 left, -1 right. */
-const WHO: [name: string, side: number][] = [
-  ['dragon', 1],
-  ['witch', 1],
-  ['carpet', -1],
-  ['balloon', -1],
-  ['roof', 1],
-  ['side', 1],
-  ['side', -1],
+/** Someone from the woods, not the one the child plays as. */
+const anyone = () => one(HEROES.filter((h) => me()?.avatar !== `h:${h.id}`)).id;
+/** Each visit: the way they come, the side they go to, and their film. */
+const VISITS: [way: string, to: 'west' | 'east', film: () => string][] = [
+  ['flies', 'west', () => 'visitors/dragon'],
+  ['flies', 'west', () => 'visitors/broom'],
+  ['flies', 'east', () => 'visitors/carpet'],
+  ['flies', 'east', () => 'visitors/balloon'],
+  ['roof', 'west', () => `friends/${anyone()}-cheer`],
+  ['side', 'west', () => `friends/${anyone()}-cheer`],
+  ['side', 'east', () => `friends/${anyone()}-cheer`],
 ];
-let queue: typeof WHO = [],
+let queue: typeof VISITS = [],
   guest: HTMLElement | undefined;
+const free = () => !guest && !document.hidden && !still() && !!document.querySelector('.doors');
 
 /** Everyone comes once before anyone comes again. */
-function visit() {
+async function visit() {
   setTimeout(visit, rnd(18, 28) * 1000);
-  if (guest || document.hidden || still() || !document.querySelector('.doors')) return;
-  if (!queue.length) queue = shuffle(WHO);
-  const [name, side] = queue.pop()!,
-    el = document.createElement('div');
-  el.id = 'visitor';
-  el.className = `${name} ${side > 0 ? 'west' : 'east'}`;
-  el.setAttribute('aria-hidden', 'true');
-  el.addEventListener('animationend', leave);
-  document.body.append((guest = el));
-  void import('./visitors3d.ts')
-    .then((v) => v.play(el, name, side))
-    .catch(() => false)
-    .then((came) => came || guest !== el || leave());
+  if (!free()) return;
+  if (!queue.length) queue = shuffle(VISITS);
+  const [way, to, film] = queue.pop()!,
+    src = await filmOf(film());
+  if (!src || !free()) return;
+  guest = document.createElement('div');
+  guest.id = 'visitor';
+  guest.className = `${way} ${to}`;
+  guest.setAttribute('aria-hidden', 'true');
+  guest.innerHTML = `<img src="${src}" alt="">`;
+  guest.addEventListener('animationend', leave);
+  document.body.append(guest);
 }
 function leave() {
   guest?.remove();

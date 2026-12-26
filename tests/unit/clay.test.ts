@@ -1,6 +1,6 @@
 /** The clay of the 3D characters: a smooth closed surface, looking outwards, in the right colours. */
 import { expect, it } from 'vitest';
-import { type Piece, SIZE, mesh, onFace, solids } from '../../src/cabin/clay.ts';
+import { type Piece, SIZE, mesh, onFace, solids } from '../../tools/clay.ts';
 
 const ball: Piece = {
   lumps: [{ c: '#ff0000', a: [0, 0, 0], r: 0.5 }],

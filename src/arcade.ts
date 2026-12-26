@@ -78,9 +78,12 @@ const SP_NO = [
     'kscale',
     'scale',
     'scaleMul',
+    'ktower',
+    'tower',
+    'towerMul',
   ],
   BAL_OK = ['add', 'sub', 'carry', 'mul', 'ten'];
-/** Generators that fit a fast game (no writing, paying, weighing, stories to read or to put in order). */
+/** Generators that fit a fast game (no writing, paying, weighing, building, stories to read or to put in order). */
 const spGens = (t: Topic) => t.g.filter((g) => !SP_NO.includes(g) && !g.endsWith('_scenes'));
 const balGens = (t: Topic) => t.g.filter((g) => BAL_OK.includes(g));
 

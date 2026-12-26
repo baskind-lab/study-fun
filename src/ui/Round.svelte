@@ -15,6 +15,7 @@
   import SayWord from './SayWord.svelte';
   import TaskBoard from './TaskBoard.svelte';
   import TopBar from './TopBar.svelte';
+  import Tower from './Tower.svelte';
   import Weigh from './Weigh.svelte';
   import WriteWord from './WriteWord.svelte';
 
@@ -24,6 +25,7 @@
     order: PutInOrder,
     pay: PayWithCoins,
     say: SayWord,
+    tower: Tower,
     weigh: Weigh,
     write: WriteWord,
   };

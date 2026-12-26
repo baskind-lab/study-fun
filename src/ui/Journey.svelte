@@ -3,11 +3,13 @@
   import { celebrate } from '../cabin/celebrate.ts';
   import { burst } from '../cabin/effects.ts';
   import { DOORS, doorPic } from '../cabin/home-doors.ts';
+  import { hearNature, heardAt } from '../cabin/nature-sounds.ts';
+  import { outside, sky } from '../cabin/weather.svelte.ts';
   import { me, sNo, still, tone } from '../core.ts';
   import { SUB } from '../content/subjects.ts';
   import { speak } from '../device/voice.ts';
   import { topicsFor } from '../grades.ts';
-  import { CHOOSE, FAILED, REWARD, TASKS, ended, journeyOf, says, setOut, shown } from '../journey.ts';
+  import { CHOOSE, FAILED, REWARD, TASKS, ended, journeyOf, says, seasonOf, setOut, shown } from '../journey.ts';
   import BuildScene from './BuildScene.svelte';
   import TopBar from './TopBar.svelte';
 
@@ -18,18 +20,17 @@
   let trip = $state.raw({ ...now }),
     /** how many parts stand; the one just earned comes a moment later */
     stand = $state(now.n - +(news === 'passed')),
-    broke = $state(false),
-    /** a new journey starts with a glimpse of what will stand here at its end */
-    dream = $state(now.n === 0 && !news);
+    broke = $state(false);
   shown();
   const done = $derived(stand === TASKS),
-    text = $derived(broke ? FAILED : says({ ...trip, n: stand }));
+    text = $derived(broke ? FAILED : says({ ...trip, n: stand }, sky.light === 'night'));
 
+  const season = $derived(seasonOf(trip));
   $effect(() => {
-    if (!dream) return;
-    const id = setTimeout(() => (dream = false), 3000);
-    return () => clearTimeout(id);
+    const { looks, rain } = outside();
+    return hearNature(heardAt(trip.build, season, { night: sky.light === 'night', rain: rain && looks === season }));
   });
+
   function arrive(scene: HTMLElement) {
     const id = setTimeout(
       () => {
@@ -42,7 +43,8 @@
           ]);
           const { left, top, width, height } = scene.getBoundingClientRect();
           void burst(left + width / 2, top + height * 0.6);
-          if (done) celebrate(text, `+${REWARD} 🪙`);
+          // the hero goes there first
+          if (done) setTimeout(() => scene.isConnected && celebrate(text, `+${REWARD} 🪙`), still() ? 0 : 4000);
         } else if (news === 'failed') {
           broke = true;
           sNo();
@@ -56,14 +58,13 @@
   function again() {
     trip = { ...journeyOf(p, true) };
     stand = 0;
-    dream = true;
     speak(`${text} ${CHOOSE}`);
   }
 </script>
 
 <TopBar back="outside" title={done ? 'סוף המסע' : `משימה ${stand + 1} מתוך ${TASKS}`} />
 <div class="journey">
-  <div class="site" {@attach arrive}><BuildScene {trip} n={stand} {broke} {dream} next /></div>
+  <div class="site" {@attach arrive}><BuildScene {trip} n={stand} {broke} next /></div>
   <div class="panel guide">
     <ol class="steps" aria-hidden="true">
       {#each { length: TASKS }, i (i)}<li class={{ on: i < stand, now: i === stand }}></li>{/each}

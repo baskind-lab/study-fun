@@ -4,6 +4,7 @@
  */
 import { audio } from '../core.ts';
 import { fingerprint } from '../util.ts';
+import { recording } from './recordings.ts';
 
 /** A text is recorded sentence by sentence. */
 export const sentences = (text: string) => text.trim().split(/(?<=[.?!…])\s+/);
@@ -14,9 +15,13 @@ let recorded: Set<string> | undefined;
 /** Goes up with every text, so a recording that arrives late, after another was asked for, stays silent. */
 let turn = 0,
   playing: AudioBufferSourceNode[] = [];
+/** Told when reading begins and when it ends. */
+let told: (reads: boolean) => void = () => {};
+export const onSpeech = (f: typeof told) => void (told = f);
 /** Stops what is being read. */
 export function hush() {
   turn++;
+  told(false);
   for (const s of playing) s.stop();
   playing = [];
   globalThis.speechSynthesis?.cancel();
@@ -26,19 +31,14 @@ async function recordings(text: string, ac: AudioContext): Promise<AudioBuffer[]
   recorded ??= new Set((await import('./recorded.json')).default.match(/.{5}/g));
   const keys = sentences(text).map(fingerprint);
   if (!keys.every((k) => recorded!.has(k.slice(-TAIL)))) return [];
-  return Promise.all(
-    keys.map(async (k) => {
-      const file = await fetch(`voice/${k}.ogg`);
-      if (!file.ok) throw new Error(file.statusText);
-      return ac.decodeAudioData(await file.arrayBuffer());
-    }),
-  );
+  return Promise.all(keys.map((k) => recording(`voice/${k}.ogg`, ac)));
 }
 function device(text: string, lang: string) {
   if (!('speechSynthesis' in globalThis)) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang === 'en' ? 'en-US' : 'he-IL';
   u.rate = 0.8;
+  u.onend = () => told(false);
   speechSynthesis.speak(u);
 }
 /** Reads a text aloud, in Hebrew or in English (lang 'en'). */
@@ -49,6 +49,7 @@ export async function speak(text: string, lang = 'he') {
     ac = audio(),
     found = ac ? await recordings(text, ac).catch(() => []) : [];
   if (mine !== turn) return;
+  told(true);
   if (!ac || !found.length) return device(text, lang);
   let at = ac.currentTime;
   playing = found.map((buffer) => {
@@ -58,6 +59,7 @@ export async function speak(text: string, lang = 'he') {
     at += buffer.duration + 0.25;
     return s;
   });
+  playing.at(-1)!.onended = () => mine === turn && told(false);
 }
 // Any element with data-say="..." reads its text when tapped.
 document.addEventListener('click', (e) => {

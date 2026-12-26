@@ -56,7 +56,7 @@ const texts = await page.evaluate(async (MOST) => {
       for (const page of Object.values(pages))
         sentences(`${told(page.text)} ${choices(page)}`).forEach((s) => all.add(s));
     for (const build of Object.keys(BUILDS))
-      for (let n = 0; n <= 10; n++) sentences(says({ build, n })).forEach((s) => all.add(s));
+      for (let n = 0; n <= 10; n++) sentences(says({ build, n }, true)).forEach((s) => all.add(s));
     for (const s of [CHOOSE, FAILED].flatMap(sentences)) all.add(s);
     for (const t of topics) {
       const page = document.createElement('div');

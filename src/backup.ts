@@ -1,6 +1,6 @@
 /**
  * 💾 Backup and moving to another device: the parent saves a file with every player's progress,
- * and opens it on the new phone or tablet (behind the parents' lock). Nothing leaves the device otherwise.
+ * and opens it on the new phone or tablet (behind the parents' lock). Nothing of the child leaves the device otherwise.
  */
 import { S } from './core.ts';
 import type { Player } from './types.ts';

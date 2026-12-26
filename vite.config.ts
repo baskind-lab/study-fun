@@ -1,18 +1,19 @@
 import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
 import subsetFont from 'subset-font';
+import { COUNTER } from './src/visit-counter.ts';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 
 // Strict Content-Security-Policy for the built site: only our own scripts run (no inline JS,
-// no eval), and nothing is loaded from other servers (fonts ship with the site). Added at build time so the dev server's
+// no eval), nothing is loaded from other servers (fonts ship with the site), and only the counter of visits is written to. Added at build time so the dev server's
 // hot-reload keeps working. Inline style="" attributes are still used by the UI.
 const CSP = [
   "default-src 'none'",
-  "script-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'", // WebAssembly of our own: the physics of the tower (Rapier)
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
   "img-src 'self' data:",
-  "connect-src 'self'",
+  `connect-src 'self' ${COUNTER}`.trim(),
   "manifest-src 'self'",
   "worker-src 'self'",
   "base-uri 'none'",
@@ -37,7 +38,7 @@ export default defineConfig({
   // Fonts stay real files (never data: URLs), so the CSP can keep font-src 'self'; photos do not weigh on the scripts.
   build: {
     sourcemap: true, // where an error happened, and which code the browser tests ran; phones do not fetch it
-    assetsInlineLimit: (file) => (/\.(woff2|webp)$/.test(file) ? false : undefined),
+    assetsInlineLimit: (file) => (/\.(woff2|webp|avif)$/.test(file) ? false : undefined),
   },
   plugins: [
     svelte(),
@@ -96,10 +97,11 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,json,webp,mp3}'],
         // what most visits do without is fetched when it is needed: the season's view, the big icons
         globIgnores: [
-          '**/{e2e-hooks,handwriting-model}*.js',
+          '**/{e2e-hooks,handwriting-model,tower-view}*.js',
           '**/{winter,spring,summer,autumn}-*.webp', // and the world outside the cabin
           '**/*-standing-*.webp',
           '**/icon-*',
+          '**/meadow-*.webp',
         ],
         // the saved page opens at once; a new version is fetched behind it, and src/update.ts switches to it
         skipWaiting: true,
@@ -119,7 +121,7 @@ export default defineConfig({
             options: { cacheName: 'words' },
           },
           {
-            urlPattern: ({ url }) => /\.(woff2?|webp)$/.test(url.pathname),
+            urlPattern: ({ url }) => /\.(woff2?|webp|avif)$/.test(url.pathname),
             handler: 'CacheFirst',
             options: { cacheName: 'fonts' },
           },
@@ -129,9 +131,9 @@ export default defineConfig({
             options: { cacheName: 'noa' },
           },
           {
-            urlPattern: ({ url }) => /\/handwriting-model[^/]*$/.test(url.pathname),
+            urlPattern: ({ url }) => /\/(handwriting-model|tower-view|rapier)[^/]*$/.test(url.pathname),
             handler: 'CacheFirst',
-            options: { cacheName: 'handwriting' },
+            options: { cacheName: 'handwriting' /* and the tower */ },
           },
         ],
       },

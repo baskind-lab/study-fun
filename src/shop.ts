@@ -13,7 +13,7 @@ export function addCoins(n: number, why = '') {
   p.coins = coinsOf(p) + n;
   save();
   for (const c of document.querySelectorAll('.coins')) c.textContent = String(p.coins);
-  document.querySelector('.mechip')?.animate({ scale: [1, 1.25, 1] }, 400); // that is where they go
+  document.querySelector('.menub')?.animate({ scale: [1, 1.25, 1] }, 400); // that is where they go
   const f = document.createElement('div');
   f.className = 'coinfly';
   f.textContent = `+${n} 🪙`;

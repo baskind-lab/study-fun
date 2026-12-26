@@ -4,7 +4,7 @@ import { lookOutside, outside, sky } from './weather.svelte.ts';
 import { me, setFx, setQuiet, still } from '../core.ts';
 import { heroPic } from './heroes.ts';
 import { addCoins } from '../shop.ts';
-import type { Act } from './friends3d.ts';
+import { bringToLife } from './films.ts';
 import type { CreateTypes, Options } from 'canvas-confetti';
 
 const GAME_HASHES = ['#game', '#speed', '#balloons'];
@@ -65,10 +65,6 @@ export function fireworks(k = 5) {
     );
 }
 
-/** The hero in `box` starts to move, in 3D. */
-export const bringToLife = (box: Element, act?: () => Act) =>
-  void import('./friends3d.ts').then((f) => f.alive(box, act)).catch(() => {}); // without it, the picture stays
-
 /* ---------------- hero buddy ---------------- */
 type Mood = 'ok' | 'no' | 'win' | 'tap' | 'think';
 const MOODS: Mood[] = ['ok', 'no', 'win', 'tap', 'think'];
@@ -80,10 +76,6 @@ const SAY: Record<Exclude<Mood, 'win'>, string[]> = {
 };
 let bud: HTMLElement | null = null;
 let budTimer = 0;
-/** What the buddy feels and until when, and where it looks. */
-let mood: Mood = 'ok',
-  moodEnds = 0,
-  gaze: [x: number, y: number] = [0, 0];
 /** Right answers in a row: the buddy celebrates every third one. */
 let run = 0;
 
@@ -95,10 +87,7 @@ export function buddySeat(board: HTMLElement) {
   bud.innerHTML = `<div class="bb"></div><div class="bh">${heroPic(avatar?.startsWith('h:') ? avatar.slice(2) : 'bear')}</div>`;
   bud.addEventListener('click', () => buddy('tap'));
   board.append(bud);
-  bringToLife(bud, () => {
-    const on = (...moods: Mood[]) => +moods.some((m) => mood === m && Date.now() < moodEnds);
-    return { look: gaze, wave: on('tap', 'think'), cheer: on('ok', 'win'), sad: on('no') };
-  });
+  bringToLife(bud);
   return () => {
     bud?.remove();
     bud = null;
@@ -107,25 +96,25 @@ export function buddySeat(board: HTMLElement) {
 
 function buddy(now: Mood) {
   if (!bud) return;
-  mood = now;
-  moodEnds = Date.now() + 1400;
   const bubble = bud.querySelector<HTMLElement>('.bb')!;
   bud.classList.remove(...MOODS);
   void bud.offsetWidth; // restart the CSS animation
-  bud.classList.add(mood);
-  bubble.textContent = mood === 'win' ? `🔥 ${run} ברצף!` : one(SAY[mood]);
+  bud.classList.add(now);
+  bringToLife(bud, now === 'no' ? 'sad' : now === 'think' ? 'rest' : 'cheer');
+  bubble.textContent = now === 'win' ? `🔥 ${run} ברצף!` : one(SAY[now]);
   bubble.classList.add('show');
   clearTimeout(budTimer);
   budTimer = window.setTimeout(() => {
-    bud?.classList.remove(...MOODS);
+    if (!bud) return;
+    bud.classList.remove(...MOODS);
+    bringToLife(bud);
     bubble.classList.remove('show');
   }, 1400);
 }
 
-/* the buddy is alive: its head follows the child's finger, and after a quiet while it says a kind word */
+/* after a quiet while the buddy says a kind word */
 let quietSince = Date.now(),
-  spoke = false,
-  look = 0;
+  spoke = false;
 addEventListener(
   'pointerdown',
   () => {
@@ -134,18 +123,6 @@ addEventListener(
   },
   true,
 );
-addEventListener('pointermove', (e) => {
-  if (!bud || look) return;
-  look = requestAnimationFrame(() => {
-    look = 0;
-    if (!bud) return;
-    const r = bud.getBoundingClientRect(),
-      dx = e.clientX - (r.left + r.width / 2),
-      dy = e.clientY - (r.top + r.height * 0.4),
-      d = Math.hypot(dx, dy) || 1;
-    gaze = [dx / d, dy / d];
-  });
-});
 setInterval(() => {
   if (bud && !spoke && !still() && Date.now() - quietSince > 15_000) {
     spoke = true;

@@ -1,4 +1,4 @@
-<!-- The player in the top bar: a tap opens a shelf with what is theirs: the daily path, the coins and the shop, their own story and drawing, the report, the week's chest, the grade and the way out. -->
+<!-- The menu of the child who plays, under their picture: before what belongs to the site, what is theirs: the daily path, the coins and the shop, their own story and drawing, the report, the week's chest, the grade and the way out. -->
 <script lang="ts">
   import { bookArt, coinArt, exitArt, pencilArt, reportArt, scrollArt } from '../cabin/drawings.ts';
   import { enter } from '../core.ts';
@@ -9,6 +9,7 @@
   import { coinsOf } from '../shop.ts';
   import type { Player } from '../types.ts';
   import GradeButton from './GradeButton.svelte';
+  import Menu from './Menu.svelte';
   import WeeklyChest from './WeeklyChest.svelte';
 
   let { p }: { p: Player } = $props();
@@ -21,14 +22,8 @@
   }
 </script>
 
-<button
-  class={['chip', 'mechip', { ready: chestReady(p) }]}
-  popovertarget="player"
-  aria-label="{p.name} – הכרטיס שלי, המסלול היומי {path}"
->
-  <span class="av">{@html avHTML(p.avatar, 32)}</span>
-</button>
-<nav id="player" class="ledge" popover="auto" aria-label="הכרטיס של {p.name}">
+{#snippet face()}{@html avHTML(p.avatar, 32)}{/snippet}
+<Menu {face} label="{p.name} – התפריט שלי, המסלול היומי {path}" ready={chestReady(p)}>
   <h2>{@html avHTML(p.avatar, 44)} {p.name}</h2>
   <a href="#daily">{@html scrollArt}<span>מסלול יומי {path}</span></a>
   <a href="#shop">{@html coinArt}<span>חנות <b class="coins">{coinsOf(p)}</b></span></a>
@@ -38,4 +33,4 @@
   <WeeklyChest />
   <GradeButton {p} />
   <button data-exit onclick={leave}>{@html exitArt}<span>יציאה</span></button>
-</nav>
+</Menu>

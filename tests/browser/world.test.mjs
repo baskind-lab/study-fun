@@ -13,7 +13,8 @@ const WEATHERS = {
 const seen = (page) =>
   page.locator('.landscape').evaluate(async (world) => {
     const pictures = [...world.querySelectorAll('img')];
-    await Promise.all(pictures.map((p) => p.decode()));
+    // a film may take the place of a friend's picture just then
+    await Promise.all(pictures.map((p) => p.decode().catch(() => p.decode())));
     const light = ['night', 'dawn', 'dusk', 'day'].find((l) => document.documentElement.classList.contains(l));
     return {
       is: [

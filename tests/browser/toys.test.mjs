@@ -1,56 +1,77 @@
-// The 3D characters, and the world outside that moves: a picture comes alive and visitors come to the home screen. There is no graphics chip here, so each
-// of them is slow: after a few drawings it must give way, and the page must stay quick.
+// What moves by itself: the friends, the visitors of the home screen, and the world outside.
 import { expect, signUp, test } from './site.mjs';
 
 test.use({ child: null });
-/** Something is painted on the canvas. */
-const painted = (page, where) =>
-  page.waitForFunction(
-    (w) => {
-      const c = document.querySelector(`${w} canvas`);
-      return c?.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(Boolean);
-    },
-    where,
-    { timeout: 30_000 },
-  );
 
-test('the chosen hero comes alive, and is a picture again when that is too slow', async ({ site: { page } }) => {
-  await painted(page, '.big-hero .alive');
-  await expect(page.locator('.alive, .big-hero canvas')).toHaveCount(0, { timeout: 30_000 });
-  await page.click('.heroes .hc:not(.on)');
-  await page.waitForTimeout(2500);
-  await expect(page.locator('.big-hero canvas')).toHaveCount(0); // the next one does not try
-});
-test('a visitor comes, in 3D, and leaves', async ({ site: { page } }) => {
-  await signUp(page);
-  await page.reload(); // a new page tries again: outside, the hero has moved already
-  await painted(page, '#visitor');
-  await expect(page.locator('#visitor')).toHaveCount(0, { timeout: 30_000 });
-});
-test('the world outside moves, and lets the graphics chip go when it is left', async ({ site }) => {
-  const { page } = site,
-    moving = page.locator('.landscape > canvas');
-  await page.evaluate(() => {
+/** Remembers every use of the graphics chip that a big canvas makes. */
+const watchGraphics = (page, wanted) =>
+  page.evaluate((wanted) => {
     globalThis.views = [];
     const open = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (kind, ...how) {
       const c = open.call(this, kind, ...how);
-      if (kind === 'webgl' && how[0]?.alpha === false) globalThis.views.push(c);
+      if (kind === wanted && (kind === 'webgl2' || how[0]?.alpha === false)) globalThis.views.push(c);
       return c;
     };
-  });
+  }, wanted);
+/** The graphics chip was used, and is free again. */
+const expectNoGraphics = (page) =>
+  expect
+    .poll(() => page.evaluate(() => globalThis.views.length > 0 && globalThis.views.every((c) => c.isContextLost())))
+    .toBe(true);
+
+test('the chosen hero moves, and so does the next one', async ({ site: { page } }) => {
+  const hero = page.locator('.big-hero img');
+  await expect(hero).toHaveAttribute('src', /-rest-.*avif/);
+  const first = await hero.getAttribute('src');
+  await page.click('.heroes .hc:not(.on)');
+  await expect(hero).not.toHaveAttribute('src', first);
+  await expect(hero).toHaveAttribute('src', /-rest-.*avif/);
+});
+test('a visitor comes and leaves', async ({ site: { page } }) => {
+  await signUp(page);
+  const guest = page.locator('#visitor img');
+  await expect(guest).toHaveAttribute('src', /avif/, { timeout: 30_000 });
+  await expect(guest).toHaveCount(0, { timeout: 30_000 });
+});
+test('the world outside moves, and lets the graphics chip go when it is left', async ({ site }) => {
+  const { page } = site,
+    moving = page.locator('.landscape > canvas');
+  await watchGraphics(page, 'webgl');
   await signUp(page);
   await site.go('outside');
   await moving.first().waitFor({ state: 'attached' });
   await site.go('math');
   await expect(moving).toHaveCount(0);
-  await expect
-    .poll(() => page.evaluate(() => globalThis.views.length && globalThis.views.every((c) => c.isContextLost())))
-    .toBe(true);
+  await expectNoGraphics(page);
 });
 test('who asked for no movement gets a still world', async ({ site }) => {
   await site.page.emulateMedia({ reducedMotion: 'reduce' });
   await signUp(site.page);
   await site.go('outside', 2500);
   await expect(site.page.locator('.landscape > canvas')).toHaveCount(0);
+  for (const picture of await site.page.locator('.walker img').all())
+    await expect(picture).toHaveAttribute('src', /webp/);
+});
+test('a tower stands in three dimensions, up to the flag', async ({ site }) => {
+  test.slow(); // without a graphics chip the meadow takes its time
+  const { page } = site;
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // the rope hangs still: every block lands on the tower
+  await signUp(page);
+  await watchGraphics(page, 'webgl2');
+  await site.set({ lv: { 'math-tower': 1 } });
+  await site.go('math-tower-play');
+  const choice = await page.evaluate(() => {
+    const { goal, stock } = G.q.tower,
+      first = stock.findIndex((v) => stock.includes(goal - v) && goal !== 2 * v);
+    return [first, stock.indexOf(goal - stock[first])];
+  });
+  for (const i of choice) {
+    await page.locator('.stock button').nth(i).click();
+    await page.click('#drop', { timeout: 30_000 });
+  }
+  await expect.poll(() => page.evaluate(() => G.i)).toBe(1);
+  expect(await page.evaluate(() => G.wrong)).toBe(0);
+  await site.go('math');
+  await expectNoGraphics(page);
 });

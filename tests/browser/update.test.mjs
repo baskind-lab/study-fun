@@ -43,7 +43,7 @@ test('new versions come by themselves, and the site opens without a network', as
       }).toPass({ timeout: 30_000, intervals: [3000] });
     },
     visible = async () => {
-      await page.locator('.logo').waitFor(); // the site has started and listens
+      await page.locator('.menub').waitFor(); // the site has started and listens
       await page.evaluate(() => dispatchEvent(new Event('visibilitychange')));
     },
     visit = async () => {
@@ -63,7 +63,7 @@ test('new versions come by themselves, and the site opens without a network', as
   await visit();
   await becomes('two');
   expect(await page.evaluate(() => caches.has('voice')), 'the recordings of the former voice are gone').toBe(false);
-  await page.locator('.logo').waitFor();
+  await page.locator('.menub').waitFor();
   await signIn(page);
 
   // a message shared into the app opens in the dictation panel, and its words never leave the phone
@@ -87,7 +87,7 @@ test('new versions come by themselves, and the site opens without a network', as
   await page.evaluate(() => (location.hash = 'math'));
   await becomes('three');
   await expect(page).toHaveURL(/#math$/);
-  await page.locator('.logo').waitFor(); // it has all its files, before the next version replaces them
+  await page.locator('.menub').waitFor(); // it has all its files, before the next version replaces them
 
   await publish('four');
   await visible();

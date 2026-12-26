@@ -60,6 +60,20 @@ export function nameWord(words: EngWord[], inHebrew = false): Question {
     ans: w[0],
   };
 }
+/** A question on a day of the creation: `ask` gives what is said and the picture, `tell` how each day is named and why it is not that one. */
+function askDay(ask: (d: number) => [q: string, picture: string], tell: (d: number) => [l: string, why: string]) {
+  const ans = rnd(0, 6),
+    [q, picture] = ask(ans);
+  return {
+    q,
+    html: `<div class="big">${picture}</div>`,
+    opts: shuffle([ans, ...others([0, 1, 2, 3, 4, 5, 6], ans)]).map((v) => {
+      const [l, why] = tell(v);
+      return { v, l, w: 1, why };
+    }),
+    ans,
+  };
+}
 /** Four numbers up to ten to choose the n-th from: their names in English, or their digits. */
 const numberOpts = (n: number, digits = false) =>
   shuffle([n, ...others([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], n)]).map((x) => ({
@@ -433,26 +447,16 @@ export const G_: Record<string, QGen> = new Proxy<Record<string, QGen>>(
     },
 
     // ---- Tanakh ----
-    dayWhat: () => {
-      const d = rnd(0, 6),
-        O = [d, ...others([0, 1, 2, 3, 4, 5, 6], d)];
-      return {
-        q: `מָה הָיָה בַּיּוֹם ${ORD[d]}?`,
-        html: `<div class="big">📜</div>`,
-        opts: shuffle(O).map((x) => ({ v: x, l: `${DAYS[x].e} ${DAYS[x].s}`, w: 1, why: `זֶה הָיָה בַּיּוֹם ${ORD[x]}` })),
-        ans: d,
-      };
-    },
-    dayWhich: () => {
-      const d = rnd(0, 6),
-        O = [d, ...others([0, 1, 2, 3, 4, 5, 6], d)];
-      return {
-        q: DAYS[d].which,
-        html: `<div class="big">${DAYS[d].e}</div>`,
-        opts: shuffle(O).map((x) => ({ v: x, l: `בַּיּוֹם ${ORD[x]}`, w: 1, why: `בַּיּוֹם ${ORD[x]}: ${DAYS[x].s}` })),
-        ans: d,
-      };
-    },
+    dayWhat: () =>
+      askDay(
+        (d) => [`מָה הָיָה בַּיּוֹם ${ORD[d]}?`, '📜'],
+        (x) => [`${DAYS[x].e} ${DAYS[x].s}`, `זֶה הָיָה בַּיּוֹם ${ORD[x]}`],
+      ),
+    dayWhich: () =>
+      askDay(
+        (d) => [DAYS[d].which, DAYS[d].e],
+        (x) => [`בַּיּוֹם ${ORD[x]}`, `בַּיּוֹם ${ORD[x]}: ${DAYS[x].s}`],
+      ),
   },
   {
     set(gens, k: string, g: QGen) {

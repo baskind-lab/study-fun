@@ -7,6 +7,7 @@ await import('./quiet-app.ts');
 const { newPlayer } = await import('./player.ts');
 const { render } = await import('../../src/app.ts');
 const { lookOutside, outside } = await import('../../src/cabin/weather.svelte.ts');
+const { walkTo } = await import('../../src/cabin/outdoors.ts');
 const { buildsIn, seasonOf } = await import('../../src/journey.ts');
 
 /** The weather in the middle of April at that hour, and the time to show it. */
@@ -48,4 +49,13 @@ it('what cannot be built in the weather of now stays in the season it began in',
   expect(seasonOf({ build: only, season: 'winter', n: 0 })).toBe('winter');
   const both = buildsIn('winter').find((b) => buildsIn('summer').includes(b))!;
   expect(seasonOf({ build: both, season: 'winter', n: 0 })).toBe<Season>('summer');
+});
+it('a walk takes longer the further it is, and says which way the hero faces', () => {
+  const near = walkTo([60, 80, 20], [50, 80, 20]),
+    far = walkTo([60, 80, 20], [10, 80, 20]);
+  expect(near.ms).toBeLessThan(far.ms);
+  expect(far.ms, 'nobody waits long').toBeLessThanOrEqual(2600);
+  expect(near).toMatchObject({ toRight: false, away: false });
+  expect(walkTo([20, 80, 20], [60, 80, 20])).toMatchObject({ toRight: true, away: false });
+  expect(walkTo([60, 90, 25], [50, 60, 15]), 'into the picture').toMatchObject({ toRight: false, away: true });
 });

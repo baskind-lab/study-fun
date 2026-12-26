@@ -19,9 +19,16 @@ const SEASONS: Season[] = ['winter', 'spring', 'summer', 'autumn'];
 it('everything said on the way is written correctly, and each thing has ten parts', () => {
   for (const [build, { parts }] of Object.entries(BUILDS)) {
     expect(parts).toHaveLength(TASKS);
-    const said = Array.from({ length: TASKS + 1 }, (_, n) => says({ build, n }));
+    const all = (night: boolean) => Array.from({ length: TASKS + 1 }, (_, n) => says({ build, n }, night)),
+      said = all(false),
+      inTheDark = all(true);
     expect(new Set(said).size, 'every step says something else').toBe(TASKS + 1);
-    expect(words([...said, CHOOSE, FAILED].join(' ')).flatMap(checkWord)).toEqual([]);
+    expect(
+      inTheDark.filter((s) => s.includes('עֲשָׁשִׁית')),
+      'at night a lantern is promised, and given',
+    ).toEqual(inTheDark.slice(0, 2));
+    expect(inTheDark.slice(2)).toEqual(said.slice(2));
+    expect(words([...inTheDark, CHOOSE, FAILED].join(' ')).flatMap(checkWord)).toEqual([]);
   }
 });
 it.each(SEASONS)('%s: the cabin and all that is built there have their pictures and places', (season) => {
