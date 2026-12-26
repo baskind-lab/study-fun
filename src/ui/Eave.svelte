@@ -1,7 +1,6 @@
-<!-- The cabin's eave, the same on top of every screen: on the right, each always in its own place, the way back, the logo (home), the menu and the player; beside them a sign with the screen's name. -->
+<!-- The cabin's eave, the same on top of every screen: the way back on the right, a sign with the screen's name in the middle, and the menu on the left. -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import Logo from './Logo.svelte';
   import Menu from './Menu.svelte';
 
   export interface Props {
@@ -9,12 +8,12 @@
     back?: string | (() => void);
     /** without one, the site's name */
     title?: string;
-    /** the player's button; without one, nobody plays */
-    player?: Snippet;
+    /** the menu of whoever plays; without one, only what belongs to the site */
+    menu?: Snippet;
     /** in place of the sign */
     children?: Snippet;
   }
-  let { back, title, player, children }: Props = $props();
+  let { back, title, menu, children }: Props = $props();
 </script>
 
 <div class="top">
@@ -23,7 +22,6 @@
   {:else if back != null}
     <a class="back" href="#{back}" aria-label="חזרה"><b>➜</b></a>
   {/if}
-  <span><Logo /><Menu />{@render player?.()}</span>
   {#if children}
     {@render children()}
   {:else if title}
@@ -31,4 +29,5 @@
   {:else}
     <b class="ttl">לוֹמְדִים <span>בְּכֵיף!</span></b>
   {/if}
+  {#if menu}{@render menu()}{:else}<Menu />{/if}
 </div>

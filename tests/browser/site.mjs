@@ -50,7 +50,7 @@ export const test = base.extend({
 
 /** The first screen of a child who is in is outside the cabin; tests go on from the doors inside. */
 export async function goIn(page) {
-  await page.locator('.mechip').waitFor();
+  await page.locator('.menub .hav').waitFor();
   await page.evaluate(() => (location.hash = ''));
   await page.locator('.door').first().waitFor();
 }
@@ -80,9 +80,9 @@ export async function unlock(page, right = true) {
   await page.locator('.gate').waitFor({ state: 'detached' });
   await page.waitForTimeout(300);
 }
-/** A parent picks another grade in the player's menu, on any screen that has it (or fails the lock). */
+/** A parent picks another grade in the menu, on any screen that has it (or fails the lock). */
 export async function pickGrade(page, gr, right = true) {
-  await page.click('.mechip');
+  await page.click('.menub');
   await page.click('#grade');
   await page.click(`dialog [data-gr="${gr}"]`);
   await unlock(page, right);

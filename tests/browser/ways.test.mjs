@@ -130,7 +130,7 @@ test('the way back is on the right of every screen, up to the list of players', 
 test('the buttons on top never move: the same size and the same place on every screen', async ({ page, site }) => {
   const places = () =>
     page.evaluate(() =>
-      ['.back', '.logo', '.menub', '.mechip'].map((x) => {
+      ['.back', '.menub'].map((x) => {
         const { left, top, width, height } = document.querySelector(`.top ${x}`).getBoundingClientRect();
         return [left, top, width, height].map(Math.round).join(' ');
       }),
@@ -153,5 +153,13 @@ test('the buttons on top never move: the same size and the same place on every s
     await site.go(screen, 400);
     await page.evaluate(() => scrollTo(0, 0));
     expect(await places(), screen).toEqual(first);
+    const sign = page.locator('.top .ttl');
+    if (!(await sign.count())) continue; // a round shows how far it is instead
+    const [middle, whole] = await sign.evaluate((el) => {
+      const { left, right } = el.getBoundingClientRect();
+      return [(left + right) / 2 - document.documentElement.clientWidth / 2, el.scrollWidth <= el.clientWidth];
+    });
+    expect(Math.abs(middle), `${screen}: the name of the screen is in the middle`).toBeLessThan(2);
+    expect(whole, `${screen}: the name of the screen is not cut`).toBe(true);
   }
 });

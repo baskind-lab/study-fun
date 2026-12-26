@@ -54,8 +54,8 @@ it('a board under the greeting leads back to the topic that was started last, fi
 it('the buttons on top are in the same order on every screen', () => {
   for (const screen of ['', 'search', 'outside', 'math', 'shop']) {
     show(screen);
-    const order = all('.top :is(.back, .logo, .menub, .mechip)').map((x) => x.classList[x.classList.length - 1]);
-    expect(order, screen).toEqual(['back', 'logo', 'menub', 'mechip']);
+    const order = [...all('.top')[0]!.children].filter((x) => !x.matches('nav')).map((x) => x.classList[0]);
+    expect(order, screen).toEqual(['back', 'ttl', 'menub']);
   }
 });
 it('a candle for each night, and the one that lights them', () => {
@@ -75,11 +75,11 @@ it('a tapped window opens, its things jump out, and then the subject comes', asy
   await vi.advanceTimersByTimeAsync(300);
   expect(location.hash).toBe('#math');
 });
-it('one menu for the site on every screen, and one for the player who is signed in', () => {
+it('one menu on every screen: first what belongs to the player, then to the site', () => {
   for (const hash of ['', 'math', 'shop', 'report']) {
     show(hash);
     expect(all('#menu'), hash).toHaveLength(1);
-    expect(all('#player > :is(a, button)').map((b) => b.id || b.getAttribute('href') || 'exit')).toEqual([
+    expect(all('#menu > :is(a, button)').map((b) => b.id || b.getAttribute('href') || b.textContent.trim())).toEqual([
       '#daily',
       '#shop',
       '#story',
@@ -87,22 +87,28 @@ it('one menu for the site on every screen, and one for the player who is signed 
       '#report',
       'chest',
       'grade',
-      'exit',
+      'יציאה',
+      '#outside',
+      '#search',
+      'אור',
+      'צלילים',
+      'עזרה',
+      '#a11y',
     ]);
   }
   enter();
   show('players');
   expect(all('#menu a[href="#a11y"]')).toHaveLength(1);
-  expect(all('#player')).toHaveLength(0);
+  expect(all('#menu a[href="#daily"]')).toHaveLength(0);
   expect(all('#menu > .lamp')).toHaveLength(1);
 });
-it("coins are counted in the player's menu, and in the shop too", () => {
+it('coins are counted in the menu, and in the shop too', () => {
   show('shop');
   addCoins(7);
   expect(all('.coins').map((c) => c.textContent)).toEqual(['7', '7']);
 });
-it('the way out of the player\'s menu leads to "who plays"', async () => {
-  all('#player [data-exit]')[0]!.click();
+it('the way out of the menu leads to "who plays"', async () => {
+  all('#menu [data-exit]')[0]!.click();
   await vi.advanceTimersByTimeAsync(10);
   expect(me()).toBeUndefined();
   expect(all('.door')).toHaveLength(0);

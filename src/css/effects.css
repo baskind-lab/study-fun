@@ -54,11 +54,28 @@
 .inroom #bg {
   background:
     linear-gradient(transparent 60%, rgba(20, 8, 0, 0.6)),
-    var(--room) center / cover #5a361b;
+    var(--behind) center / cover #5a361b;
   background-blend-mode: normal;
 }
 .inroom #bg::before {
   content: none; /* no hay on this floor */
+}
+/* on the journey: the landscape goes on, out of focus, to every side; the light on it is that of the hour (outdoors.css) */
+.outdoors #bg {
+  background: #6d7a68;
+}
+.outdoors #bg::before {
+  inset: 0;
+  height: auto;
+  background: var(--behind) 50% 78% / cover;
+  mask: none;
+  filter: blur(8px);
+}
+/* on a wide screen it is much enlarged: only its colours are left */
+@media (min-width: 640px) and (orientation: landscape) {
+  .outdoors #bg::before {
+    filter: blur(36px);
+  }
 }
 /* the light of the hour falls through a window of four panes: low and gold in the morning, white at noon, amber from the
    other side before sunset; dust floats in it */
@@ -139,6 +156,15 @@
     radial-gradient(55% 45% at 50% 0%, rgba(255, 170, 70, 0.3), transparent 75%),
     radial-gradient(70% 50% at 85% 0%, rgba(150, 175, 255, 0.22), transparent 60%), rgba(8, 10, 30, 0.5);
   animation: flicker 5s ease-in-out infinite;
+}
+/* no wall, no window: neither its light nor its dust */
+.outdoors #bg#bg::after {
+  scale: none;
+  mix-blend-mode: multiply;
+  background: var(--air, transparent);
+}
+.outdoors:not(.night) #dust {
+  display: none;
 }
 @keyframes flicker {
   20%,
@@ -363,49 +389,57 @@
   -webkit-mask-image: linear-gradient(transparent, #000 38%);
   mask-image: linear-gradient(transparent, #000 38%);
 }
-/* a visitor on the home screen (visitors3d.ts); it never gets in the way of a tap */
+/* a visitor on the home screen (visitors.ts); it never gets in the way of a tap */
 #visitor {
   position: fixed;
   top: 74px;
   left: 0;
   z-index: 30;
+  width: 200px;
   pointer-events: none;
   filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.35));
 }
 .night #visitor {
   filter: drop-shadow(0 0 10px rgba(190, 200, 255, 0.55));
 }
-#visitor canvas {
+#visitor img {
   display: block;
   width: 100%;
   animation: call 11s ease-in-out both;
 }
-#visitor.east canvas {
+#visitor.east img {
   animation-direction: reverse;
 }
 /* upside down from the roof, so it stays there when the page scrolls */
 #visitor.roof {
+  width: 130px;
   position: absolute;
   top: 82px;
   left: 42vw;
   overflow: hidden;
 }
-#visitor.roof canvas {
+#visitor.roof img {
+  rotate: 180deg;
   animation: drop 7s ease-in-out both;
 }
 /* leaning in from the side of the screen */
 #visitor.side {
+  width: 130px;
   --hide: 100%;
   top: 46vh;
   left: auto;
   right: 0;
+}
+#visitor.side.east img {
+  rotate: 60deg;
 }
 #visitor.side.east {
   --hide: -100%;
   right: auto;
   left: 0;
 }
-#visitor.side canvas {
+#visitor.side img {
+  rotate: -60deg;
   animation: peek 7s ease-in-out both;
 }
 #lamp {

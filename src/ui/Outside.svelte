@@ -2,7 +2,8 @@
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity';
   import { creak } from '../cabin/door-creak.ts';
-  import { WIDE, at, cabinScene, viewOf, type CabinView } from '../cabin/outdoors.ts';
+  import { WIDE, at, cabinScene, pictureOf, viewOf, type CabinView } from '../cabin/outdoors.ts';
+  import { goOut } from '../cabin/rooms.ts';
   import { outside } from '../cabin/weather.svelte.ts';
   import { still } from '../core.ts';
   import Landscape from './Landscape.svelte';
@@ -13,6 +14,7 @@
     { looks, hot } = $derived(outside()),
     scene = $derived(cabinScene(wide.current)),
     view = $derived(viewOf<CabinView>(looks, scene));
+  $effect(() => goOut(pictureOf(looks, scene)!));
   let to = $state<'door' | 'away'>();
 
   /** The hero walks there first. */

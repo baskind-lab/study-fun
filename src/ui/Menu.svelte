@@ -1,12 +1,26 @@
-<!-- The menu in the top bar: a brass button, and under it a shelf with what belongs to the site and not to a player. In a game it also has the flag, for a question that is wrong. -->
+<!-- The one menu, in the top bar: a button, and under it a shelf with what belongs to the player, if someone plays, and then to the site. In a game it also has the flag, for a question that is wrong. -->
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { accessArt, bellArt, bookArt, flagArt, infoArt, menuArt, pencilArt, searchArt } from '../cabin/drawings.ts';
   import { S, save } from '../core.ts';
   import { reportMistake } from '../feedback.ts';
   import Genie from './Genie.svelte';
   import Lamp from './Lamp.svelte';
+  import logo from '../images/logo.webp';
 
-  let mute = $state(S.mute);
+  interface Props {
+    /** what is on the button, and what it says to who cannot see it */
+    face?: Snippet;
+    label?: string;
+    /** the week's chest waits inside */
+    ready?: boolean;
+    /** what belongs to the player */
+    children?: Snippet;
+  }
+  let { face, label = 'תפריט', ready = false, children }: Props = $props();
+
+  let mute = $state(S.mute),
+    shelf = $state<HTMLElement>();
   const inGame = /^#(game|balloons|speed)$/.test(location.hash);
 
   function sounds() {
@@ -25,8 +39,14 @@
   }
 </script>
 
-<button class="menub" popovertarget="menu" aria-label="תפריט">{@html menuArt}</button>
-<nav id="menu" class="ledge" popover="auto" aria-label="תפריט">
+<button class={['menub', { ready }]} popovertarget="menu" aria-label={label}>
+  {#if face}{@render face()}{:else}{@html menuArt}{/if}
+</button>
+<nav bind:this={shelf} id="menu" class="ledge" popover="auto" aria-label="תפריט">
+  {@render children?.()}
+  <a href="#outside" onclick={() => shelf?.hidePopover()}>
+    <img class="craft" src={logo} alt="" width="64" height="64" /><span>מסך ראשי</span>
+  </a>
   <a href="#search">{@html searchArt}<span>חיפוש</span></a>
   <Lamp />
   <button data-mute onclick={sounds} aria-pressed={!mute}>{@html bellArt(!!mute)}<span>צלילים</span></button>
@@ -44,7 +64,10 @@
       <li>🎚️ הרמה (1–10) מתאימה את עצמה לתשובות בכל נושא.</li>
       <li>🔁 טעויות חוזרות בתרגולים הבאים, עד שהן נלמדות.</li>
       <li>🪙 תשובה נכונה = מטבע. קונים בחנות.</li>
-      <li>🐻 לחיצה על הדמות למעלה: המסלול היומי, חנות, הסיפור שלי, ציור שקם לחיים, דוח, תיבת האוצר, כיתה ויציאה.</li>
+      <li>
+        🐻 לחיצה על הדמות למעלה פותחת את התפריט: המסלול היומי, חנות, הסיפור שלי, ציור שקם לחיים, דוח, תיבת האוצר, כיתה
+        ועוד.
+      </li>
       <li>💡 לחיצה על המנורה בתפריט מכבה ומדליקה את האור.</li>
       <li>🔒 הכל נשמר רק במכשיר הזה.</li>
     </ul>

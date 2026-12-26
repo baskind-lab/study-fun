@@ -6,22 +6,11 @@
   z-index: 40;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 72px;
   margin-bottom: 12px;
   padding: 16px 0 6px;
   padding-inline-start: calc(var(--slot) + 6px); /* the way back hangs over its place */
-}
-.top > span {
-  display: flex;
-  flex: none;
-  gap: 6px;
-}
-/* with room for it, the sign is in the middle of the page */
-@media (min-width: 700px) {
-  .top {
-    padding-inline-end: 214px;
-  }
 }
 /* a walnut beam from wall to wall */
 .top::before {
@@ -82,11 +71,6 @@
     inset 0 -3px 3px rgba(80, 40, 10, 0.45),
     0 3px 6px rgba(0, 0, 0, 0.55);
 }
-/* large text: the buttons leave it little room */
-.tight .ttl {
-  padding-inline: 6px;
-  font-size: 3.6vw;
-}
 .ttl span {
   color: #8e2416;
 }
@@ -111,12 +95,11 @@
     0 4px 6px rgba(0, 0, 0, 0.4);
 }
 /* the buttons of the eave: brass-edged plates of one size */
-.top :is(.back, .logo, .menub, .mechip) {
+.top :is(.back, .menub) {
   display: grid;
   place-items: center;
   flex: none;
   width: var(--slot);
-  min-width: 0;
   height: var(--slot);
   padding: 0;
   border-radius: 11px;
@@ -139,21 +122,16 @@
   font-size: 1.4rem;
   line-height: 1;
 }
-.logo img {
-  width: calc(100% - 4px);
-  height: auto;
-  border-radius: 9px;
-}
 .menub .craft {
   width: 62%;
   height: auto;
 }
-.mechip :is(svg, img) {
+.menub .hav :is(svg, img) {
   display: block;
   width: calc(var(--slot) - 8px);
   height: auto;
 }
-/* the week's chest can be opened: it wiggles, and so does the player, whose menu it is in */
+/* the week's chest can be opened: it wiggles, and so does the button of the menu it is in */
 .ready :is(svg, img) {
   animation: wiggle 0.9s ease-in-out infinite;
 }
@@ -196,7 +174,7 @@
 
 .foot {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   padding: 6px 0 max(6px, env(safe-area-inset-bottom));
   text-align: center;
   color: #fbefd5;
@@ -206,9 +184,9 @@
   color: inherit;
   text-shadow: 0 1px 2px #000;
 }
-/* a shelf hangs under its button, on the right */
+/* the shelf hangs under its button, on the left */
 .ledge {
-  inset: 82px max(8px, calc(50% - 540px)) auto auto;
+  inset: 82px auto auto max(8px, calc(50% - 540px));
   width: min(100% - 16px, 440px);
   padding: 14px 6px 0;
   border: 0;

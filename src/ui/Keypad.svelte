@@ -1,4 +1,4 @@
-<!-- A 4-digit secret code: dots for the digits typed, and the keys. full() runs once the 4th digit is in. -->
+<!-- A 4-digit secret code: a hole for each digit, which its brass peg fills, and the keys. full() runs once the 4th digit is in. -->
 <script lang="ts">
   import { tone } from '../core.ts';
 
@@ -12,9 +12,9 @@
   }
 </script>
 
-<div class="typed">
+<div class="codedots">
   {#each [0, 1, 2, 3] as i (i)}<i class={{ on: i < code.length }}></i>{/each}
 </div>
 <div class="kp">
-  {#each [1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0] as k (k)}<button data-k={k} onclick={() => press(k)}>{k}</button>{/each}
+  {#each [1, 2, 3, 4, 5, 6, 7, 8, 9, 0, '⌫'] as k (k)}<button data-k={k} onclick={() => press(k)}>{k}</button>{/each}
 </div>

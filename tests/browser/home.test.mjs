@@ -10,7 +10,7 @@ test('sign-up is asked for first', async ({ page }) => {
 test('six doors, the cuckoo clock that leads to Time, and today’s path', async ({ page, site }) => {
   await expect(doors(page)).toHaveCount(6);
   await expect(page.locator('a.cuckoo[href="#time"]')).toHaveCount(1);
-  await expect(page.locator('#player a[href="#daily"]')).toHaveCount(1);
+  await expect(page.locator('#menu a[href="#daily"]')).toHaveCount(1);
   await expect(page.locator('.hometiles')).toHaveCount(0);
   await expect(page).toHaveTitle(/לומדים בכיף/);
   // the younger see only doors with topics for them
@@ -71,10 +71,11 @@ test('a round is played in the room that was seen through the door', async ({ pa
   await site.go('');
   await expect.poll(() => picture('#bg')).not.toBe(seen);
 });
-test('the logo is on every screen, and leads to the first screen even out of a round', async ({ page, site }) => {
+test('the menu is on every screen, and leads to the first screen even out of a round', async ({ page, site }) => {
   for (const h of ['math', 'math-addsub-learn', 'math-addsub-play', 'report', 'shop', 'players']) {
     await site.go(h);
-    await page.click('.top .logo');
+    await page.click('.menub');
+    await page.click('#menu [href="#outside"]');
     await expect(page.locator('.outside')).toBeVisible();
   }
 });
@@ -85,11 +86,12 @@ test('the lamp in the menu puts the light out and on again', async ({ site: { pa
     expect(await page.evaluate(() => document.documentElement.classList.contains('quiet'))).toBe(out);
   }
 });
-test('the menu has the search, the lamp, sounds, help and accessibility, and the genie tells how the site works', async ({
+test('the one menu has all that is for the player and for the site, whole on the screen, and the genie tells how the site works', async ({
   site: { page },
 }) => {
   await page.click('.menub');
-  await expect(page.locator('#menu > :is(a, button):visible')).toHaveCount(5);
+  await expect(page.locator('#menu > :is(a, button):visible')).toHaveCount(14);
+  await expect(page.locator('#menu')).toBeInViewport({ ratio: 1 });
   await page.click('[popovertarget="howto"]');
   await expect(page.locator('#howto .hpic')).toBeVisible();
   await page.keyboard.press('Escape');

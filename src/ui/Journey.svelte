@@ -18,18 +18,11 @@
   let trip = $state.raw({ ...now }),
     /** how many parts stand; the one just earned comes a moment later */
     stand = $state(now.n - +(news === 'passed')),
-    broke = $state(false),
-    /** a new journey starts with a glimpse of what will stand here at its end */
-    dream = $state(now.n === 0 && !news);
+    broke = $state(false);
   shown();
   const done = $derived(stand === TASKS),
     text = $derived(broke ? FAILED : says({ ...trip, n: stand }));
 
-  $effect(() => {
-    if (!dream) return;
-    const id = setTimeout(() => (dream = false), 3000);
-    return () => clearTimeout(id);
-  });
   function arrive(scene: HTMLElement) {
     const id = setTimeout(
       () => {
@@ -56,14 +49,13 @@
   function again() {
     trip = { ...journeyOf(p, true) };
     stand = 0;
-    dream = true;
     speak(`${text} ${CHOOSE}`);
   }
 </script>
 
 <TopBar back="outside" title={done ? 'סוף המסע' : `משימה ${stand + 1} מתוך ${TASKS}`} />
 <div class="journey">
-  <div class="site" {@attach arrive}><BuildScene {trip} n={stand} {broke} {dream} next /></div>
+  <div class="site" {@attach arrive}><BuildScene {trip} n={stand} {broke} next /></div>
   <div class="panel guide">
     <ol class="steps" aria-hidden="true">
       {#each { length: TASKS }, i (i)}<li class={{ on: i < stand, now: i === stand }}></li>{/each}

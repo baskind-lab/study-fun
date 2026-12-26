@@ -19,7 +19,7 @@
 
   function tap() {
     // not by popovertarget: on an iPhone it does nothing when the picture that was tapped changes
-    document.getElementById('player')?.hidePopover();
+    document.getElementById('menu')?.hidePopover();
     if (!ready) return toast(`🎁 ${tells}`);
     openChest(p);
     open = true;

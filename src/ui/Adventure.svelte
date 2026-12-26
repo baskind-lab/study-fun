@@ -2,7 +2,7 @@
 <script lang="ts">
   import { ADVENTURES, choices, endings, finish, found, riddle, told } from '../content/adventures.ts';
   import { bookArt } from '../cabin/drawings.ts';
-  import { bringToLife } from '../cabin/effects.ts';
+  import { bringToLife } from '../cabin/films.ts';
   import { heroPic } from '../cabin/heroes.ts';
   import { pictureOf } from '../cabin/outdoors.ts';
   import { hydrateSolids } from '../content/solids.ts';

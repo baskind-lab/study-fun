@@ -37,7 +37,7 @@ export default defineConfig({
   // Fonts stay real files (never data: URLs), so the CSP can keep font-src 'self'; photos do not weigh on the scripts.
   build: {
     sourcemap: true, // where an error happened, and which code the browser tests ran; phones do not fetch it
-    assetsInlineLimit: (file) => (/\.(woff2|webp)$/.test(file) ? false : undefined),
+    assetsInlineLimit: (file) => (/\.(woff2|webp|avif)$/.test(file) ? false : undefined),
   },
   plugins: [
     svelte(),
@@ -119,7 +119,7 @@ export default defineConfig({
             options: { cacheName: 'words' },
           },
           {
-            urlPattern: ({ url }) => /\.(woff2?|webp)$/.test(url.pathname),
+            urlPattern: ({ url }) => /\.(woff2?|webp|avif)$/.test(url.pathname),
             handler: 'CacheFirst',
             options: { cacheName: 'fonts' },
           },

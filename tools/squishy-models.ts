@@ -1,8 +1,8 @@
 /** The squishies in 3D, layer by layer, as they are put together in src/cabin/squishy.ts: only for taking their pictures. */
-import { type Lump, type Piece, onFace } from '../src/cabin/clay.ts';
-import { ball, chain, ring, stick } from '../src/cabin/friends3d.ts';
+import { type Lump, type Piece, onFace } from './clay.ts';
+import { ball, chain, ring, stick } from './friends.ts';
 import { KINDS } from '../src/cabin/squishy-kinds.ts';
-import { model, paint } from '../src/cabin/character3d.ts';
+import { photograph } from './clay-camera.ts';
 
 const INK = '#2b2030',
   TWIN = { twin: true };
@@ -806,7 +806,5 @@ export const pictures: [string, Piece][] = [
   ),
   ...Object.entries(LAYERS).map(([name, lumps]): [string, Piece] => [name, { lumps, step: 0.011, gloss: 0.85 }]),
 ];
-export async function take(to: HTMLCanvasElement, name: string) {
-  const m = await model(name, () => ({ it: pictures.find(([n]) => n === name)![1] }));
-  paint(to, 0.76, { move: [0, -0.3, 0], turn: [0.06, 0, 0] }, [[m!, {}]]);
-}
+export const take = (to: HTMLCanvasElement, name: string) =>
+  photograph(to, pictures.find(([n]) => n === name)![1], 0.76, { move: [0, -0.3, 0], turn: [0.06, 0, 0] });

@@ -16,14 +16,14 @@ import {
 const cards = (page) => page.locator('.pcard');
 
 test('after signing out the site asks who plays, and no screen opens without a player', async ({ page, site }) => {
-  await page.click('.mechip');
+  await page.click('.menub');
   await page.click('[data-exit]');
   await expect(cards(page)).toHaveCount(1);
   await site.go('shop');
   await expect(cards(page)).toHaveCount(1);
 });
 test('a guest gets in with one choice, plays, and leaves nothing behind', async ({ page, site }) => {
-  await page.click('.mechip');
+  await page.click('.menub');
   await page.click('[data-exit]');
   await cards(page).waitFor();
   await site.go('shop');
@@ -67,7 +67,7 @@ test('a refresh does not sign out; a new visit, or a quarter of an hour without 
   site: { page },
 }) => {
   await page.reload();
-  await expect(page.locator('.mechip')).toBeVisible();
+  await expect(page.locator('.menub .hav')).toBeVisible();
   const visit = await page.context().newPage();
   await visit.clock.install();
   await visit.goto('?e2e');
@@ -106,4 +106,17 @@ test('a saved backup opens again behind the lock, and a wrong file is turned awa
   expect(await page.evaluate(() => me().coins)).toBe(77);
   await helpers(page).go('report');
   await expect(page.locator('#bksave')).toBeVisible();
+});
+test('the secret code is four dots in a row, one for each digit', async ({ page, site }) => {
+  await site.go('players');
+  await page.locator('.pcard .hc').first().click();
+  await page.click('.kp [data-k="1"]');
+  const dots = page.locator('.codedots');
+  await expect(dots.locator('i')).toHaveCount(4);
+  await expect(dots.locator('i.on')).toHaveCount(1);
+  expect((await dots.boundingBox()).height, 'only the dots, no sheet of paper').toBeLessThan(30);
+  const place = (k) => page.locator(`.kp [data-k="${k}"]`).boundingBox(),
+    [eight, zero, nine, erase] = await Promise.all(['8', '0', '9', '⌫'].map(place));
+  expect([zero.x, erase.x], 'as on a phone: 0 under the 8, and the eraser on its right').toEqual([eight.x, nine.x]);
+  expect(erase.y).toBe(zero.y);
 });

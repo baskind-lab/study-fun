@@ -81,16 +81,16 @@ report and the bonus games follow by themselves; `npm test` says what is missing
 
 **Something to build on a journey.** A line in `BUILDS` (`journey.ts`: what is missing, its ten parts, and what is said at the end) and a model in
 `tools/outdoors.py`, which takes the pictures of the world outside the cabin with [Blender](https://www.blender.org/): `pip install bpy pillow openexr`, then
-`python tools/outdoors.py <folder> <season> <scene>` for each season, and again with `depth` for the first screen and the window, which then move with the phone and the
-wind (`cabin/living-view.ts`) (minutes each; the photographed trees, stones, skies and textures are from
-[Poly Haven](https://polyhaven.com/), CC0; the mountain is the real Matterhorn, from the [terrain tiles on AWS](https://registry.opendata.aws/terrain-tiles/):
-SRTM courtesy of the U.S. Geological Survey, and EU-DEM, produced using Copernicus data and information funded by the European Union). `ui/Landscape.svelte`
+`python tools/outdoors.py <folder> <season> <scene>` for each season (minutes each). The place is a real photograph taken all around, and what is built stands in
+its light; the depth of each view, saved with it, lets it move with the phone and the wind (`cabin/living-view.ts`). The photographs, trees and materials are from
+[Poly Haven](https://polyhaven.com/), CC0. `ui/Landscape.svelte`
 shows them wherever the outside is seen, with the season, the hour and the weather of now.
 
-**A friend from the woods.** A name in `cabin/heroes.ts` and a model in `cabin/friends3d.ts` (soft lumps of clay, `cabin/clay.ts`), then
-`node tools/render-models.mjs <id>` takes its picture. The visits of the home screen are in `cabin/visitors3d.ts`.
+**A friend from the woods.** A name in `cabin/heroes.ts` and a model in `tools/friends.ts` (soft lumps of clay, `tools/clay.ts`). Then `node tools/films.ts <folder>/films`
+and `python tools/friends.py <folder> <id>` give it fur and film it in Blender: at rest, cheering, sad and walking (`cabin/films.ts` plays them). The
+visitors of the home screen are in `cabin/visitors.ts` and `tools/visitors.ts`.
 
-**A squishy.** A line in `cabin/squishy-kinds.ts` and a model in `tools/squishy-models.ts`, then `node tools/render-models.mjs <kind>-<colour>` takes its
+**A squishy.** A line in `cabin/squishy-kinds.ts` and a model in `tools/squishy-models.ts`, then `node tools/squishies.mjs <kind>-<colour>` takes its
 picture. It appears in the shop and as a prize by itself.
 
 **Something on the window sill.** A model in `tools/window-sill.mjs`, which takes its picture, and for a holiday a line in `cabin/window-sill.ts`.

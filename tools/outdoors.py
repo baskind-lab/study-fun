@@ -1,11 +1,11 @@
-"""Takes the pictures of the world outside the cabin (src/images/outdoors) with Blender: python outdoors.py <folder> <season> <scene> [quick | depth]
+"""Takes the pictures of the world outside the cabin (src/images/outdoors) with Blender: python outdoors.py <folder> <season> <scene> [quick]
 
 Needs `pip install bpy pillow openexr`. <folder> holds, from Poly Haven (CC0), models/<name>/<name>.gltf (1k), tex/<name>_{Diffuse,Displacement,Rough}.jpg (2k)
-and hdr/<name>.hdr (4k); and heights/<column>_<row>.png, the 5 x 5 terrain tiles around the Matterhorn (s3.amazonaws.com/elevation-tiles-prod/terrarium,
-zoom 12). One unit is a metre; x goes right, y away from the child, z up.
-<season>-<scene>.webp is the whole view with nothing built yet; -<n> is the piece of it that is built on, after n parts; -front is what stands in
+and photos/<name>.jpg, the photographs all around ("tonemapped" HDRIs). The place is such a photograph; what is built is modelled, and stands in its light.
+One unit is a metre; x goes right, y away from the child, z up.
+<season>-<scene>.webp is the whole view with nothing built yet; -<n> is what the n-th part changes in it, and clear elsewhere; -front is what stands in
 front of the hero at the end, -sails the sails of the mill. -night and, when all is built, -lit is the light to be added to it in the dark: stars, the moon, and
-whatever shines. -depth (alone with `depth`) says of every place how near it is (red), how much the wind moves it (green) and whether it is
+whatever shines. -depth says of every place how near it is (red), how much the wind moves it (green) and whether it is
 running water (blue): with it the picture moves (src/cabin/living-view.ts). src/cabin/outdoors.json says where each belongs, in percents of the view.
 """
 
@@ -20,11 +20,10 @@ import numpy as np
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Matrix, Vector, noise
 from mathutils.geometry import interpolate_bezier
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 FOLDER, SEASON, SCENE = Path(sys.argv[1]).resolve(), *sys.argv[2:4]
 QUICK = "quick" in sys.argv
-DEPTH = "depth" in sys.argv
 HERE = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[5]) if len(sys.argv) > 5 else HERE / "src/images/outdoors"
 PLACES = HERE / "src/cabin/outdoors.json"
@@ -32,34 +31,35 @@ WINTER = SEASON == "winter"
 WATER = -0.3
 luck = random.Random(5).uniform
 
-# the sky, where its sun is in the photograph and how bright it is; the haze, the leaves and the grass of each season
-SKY, SUN_U, LIGHT = {
-    "winter": ("kloofendal_43d_clear_puresky", 0.6003, 0.5),
-    "spring": ("kloofendal_48d_partly_cloudy_puresky", 0.595, 0.7),
-    "summer": ("kloofendal_48d_partly_cloudy_puresky", 0.595, 0.62),
-    "autumn": ("qwantani_late_afternoon_puresky", 0.6001, 0.62),
+# the photograph, all around, of the place (Poly Haven, CC0), and which way it is looked at: a share of the whole turn, from its left edge
+PHOTO, AHEAD = {
+    "winter": {"mill": ("stierberg_sunrise", 0.0), "sled": ("stierberg_sunrise", 0.76)}.get(SCENE, ("stierberg_sunrise", 0.34)),
+    "spring": {"mill": ("evening_meadow", 0.9), "boat": ("radkow_lake", 0.75)}.get(SCENE, ("evening_meadow", 0.35)),
+    "summer": {"mill": ("dreifaltigkeitsberg", 0.05), "boat": ("radkow_lake", 0.75)}.get(SCENE, ("dreifaltigkeitsberg", 0.3)),
+    "autumn": {"mill": ("autumn_hill_view", 0.95), "boat": ("lakes", 0.9)}.get(SCENE, ("autumn_meadow", 0.08)),
 }[SEASON]
-# the lamp of the sun: how strong, its colour, and how soft its shadows are; and the way its rays go
-SUN = {"winter": (5.5, (1, 0.93, 0.84), 0.012), "spring": (6.5, (1, 0.94, 0.84), 0.012), "summer": (7.5, (1, 0.93, 0.8), 0.01), "autumn": (6.5, (1, 0.8, 0.56), 0.015)}[SEASON]
-RAYS = (0.66, 0.5, -0.62 if SEASON != "autumn" else -0.5)
-HAZE = {"winter": (0.5, 0.64, 0.84), "spring": (0.4, 0.54, 0.7), "summer": (0.36, 0.52, 0.7), "autumn": (0.68, 0.52, 0.38)}[SEASON]
-LEAVES = {
-    "winter": [],
-    "spring": [(0.32, 0.55, 0.08), (0.9, 0.42, 0.58), (0.4, 0.62, 0.12), (0.95, 0.72, 0.78)],
-    "summer": [(0.1, 0.3, 0.04), (0.16, 0.38, 0.05), (0.22, 0.42, 0.06)],
-    "autumn": [(0.85, 0.28, 0.03), (0.75, 0.1, 0.03), (0.92, 0.5, 0.05), (0.5, 0.35, 0.06)],
-}[SEASON]
-GRASS = {"winter": (0.5, 0.42, 0.25), "spring": (0.2, 0.42, 0.05), "summer": (0.2, 0.38, 0.05), "autumn": (0.5, 0.36, 0.09)}[SEASON]
-
+# its sun: how high, how strong and soft, and its colour; every photograph has it at the same turn
+SUN_AT = 0.6
+HIGH, SUN, SOFT, WARM = {
+    "stierberg_sunrise": (17, 3.6, 0.02, (1, 0.8, 0.6)),
+    "evening_meadow": (26, 2.0, 0.05, (1, 0.93, 0.8)),
+    "dreifaltigkeitsberg": (43, 3.0, 0.012, (1, 0.95, 0.86)),
+    "radkow_lake": (38, 2.6, 0.012, (1, 0.94, 0.84)),
+    "autumn_meadow": (24, 2.6, 0.012, (1, 0.88, 0.7)),
+    "autumn_hill_view": (24, 1.8, 0.06, (1, 0.9, 0.75)),
+    "lakes": (16, 2.4, 0.02, (1, 0.8, 0.58)),
+}[PHOTO]
+_turn = (SUN_AT - AHEAD) * math.tau
+RAYS = (-math.sin(_turn) * math.cos(math.radians(HIGH)), -math.cos(_turn) * math.cos(math.radians(HIGH)), -math.sin(math.radians(HIGH)))
 # each view: size, where the camera stands and looks, how much it sees from top to bottom, flat places (x, y, height, how wide), the water
 VIEW = {
-    "cabin-tall": dict(size=(1080, 1728), eye=(0, -17.5, 4.3), to=(0, 0, 2.05), sees=43, flat=[(0.2, 1.4, 0.5, 5.6)], stream=13),
-    "cabin-wide": dict(size=(1920, 960), eye=(0, -17.5, 3.6), to=(0, 0, 3.4), sees=33, flat=[(2.2, 1.4, 0.5, 5.6)], stream=15),
-    "window": dict(size=(1000, 1000), eye=(0, -17.5, 3.4), to=(0, 0, 3.7), sees=38, flat=[], stream=9),
+    "cabin-tall": dict(size=(1080, 1728), eye=(0, -17.5, 4.3), to=(0, 0, 2.05), sees=43, flat=[(0.2, 1.4, 0.5, 5.6)]),
+    "cabin-wide": dict(size=(1920, 960), eye=(0, -17.5, 3.6), to=(0, 0, 3.4), sees=33, flat=[(2.2, 1.4, 0.5, 5.6)]),
+    "window": dict(size=(1000, 1000), eye=(0, -17.5, 3.4), to=(0, 0, 3.7), sees=38, flat=[]),
     "bridge": dict(size=(864, 1152), eye=(0.6, -20.5, 4.6), to=(0.6, -5, 1.9), sees=43, flat=[], stream=0),
-    "mill": dict(size=(864, 1152), eye=(0, -19, 3.2), to=(0, 0, 3.9), sees=37, flat=[(-0.4, 0, 1.0, 4.8)], stream=9),
+    "mill": dict(size=(864, 1152), eye=(0, -19, 3.2), to=(0, 0, 3.9), sees=37, flat=[(-0.4, 0, 1.0, 4.8)]),
     "boat": dict(size=(864, 1152), eye=(0, -18.5, 4.0), to=(0, 0, 2.2), sees=36, flat=[], lake=True),
-    "sled": dict(size=(864, 1152), eye=(0, -16, 3.6), to=(-0.25, -2, 1.9), sees=39, flat=[(0, -4, 0.5, 4.6)], stream=10),
+    "sled": dict(size=(864, 1152), eye=(0, -16, 3.6), to=(-0.25, -2, 1.9), sees=39, flat=[(0, -4, 0.5, 4.6)]),
 }[SCENE]
 W, H = VIEW["size"]
 TALL = SCENE == "cabin-tall"
@@ -76,6 +76,7 @@ def smooth(a, b, x):
 
 
 # ---------------- materials ----------------
+Image.MAX_IMAGE_PIXELS = None
 BY_DAY = []  # how strong the lights are that the night puts out
 
 
@@ -120,13 +121,7 @@ class Nodes:
         return self.named("ShaderNodeTexNoise", Vector=at, Scale=size, Detail=detail)
 
     def done(self, shader):
-        """What is far away fades into the haze."""
-        far = self("ShaderNodeCameraData", out=2)
-        fog = self.math("SUBTRACT", 1.0, self.math("EXPONENT", self.math("MULTIPLY", self.math("MAXIMUM", self.math("SUBTRACT", far, 22), 0), -1 / 330)))
-        out = self.tree.nodes.new("ShaderNodeOutputMaterial")
-        haze = self("ShaderNodeEmission", HAZE, 1.0)
-        BY_DAY.append(haze.node.inputs[1])
-        self.set(out.inputs[0], self("ShaderNodeMixShader", fog, shader, haze))
+        self.set(self.tree.nodes.new("ShaderNodeOutputMaterial").inputs[0], shader)
 
 
 def material(name):
@@ -429,21 +424,12 @@ def square(w, d):
 _models = {}
 
 
-def model(name, dye=None, size=1.0, only=None):
-    """The models of a file, each as (mesh, how to make it stand at 0 and be `size` big): what grows has several to choose from.
-    `only`: of a file too big for the memory, the ones with this in their name."""
+def model(name, dye=None):
+    """The models of a file, each as (mesh, how to make it stand at 0 and be 1 big): what grows has several to choose from."""
     if (name, dye) in _models:
         return _models[name, dye]
     before = set(bpy.data.objects)
-    file = FOLDER / f"models/{name}/{name}.gltf"
-    if only:
-        all_of_it = json.loads(file.read_text())
-        for x in all_of_it["nodes"]:
-            if only not in x["name"]:
-                x.pop("mesh", None)
-        file = file.with_stem(f"{name}{only}")
-        file.write_text(json.dumps(all_of_it))
-    bpy.ops.import_scene.gltf(filepath=str(file))
+    bpy.ops.import_scene.gltf(filepath=str(FOLDER / f"models/{name}/{name}.gltf"))
     new = [o for o in bpy.data.objects if o not in before]
     out = []
     for o in [o for o in new if o.type == "MESH"]:
@@ -452,7 +438,7 @@ def model(name, dye=None, size=1.0, only=None):
         ps = [turn @ Vector(c) for c in o.bound_box]
         low, high = [Vector([f(p[i] for p in ps) for i in range(3)]) for f in (min, max)]
         middle = Vector(((low.x + high.x) / 2, (low.y + high.y) / 2, low.z))
-        out.append((g, Matrix.Scale(size / max(high - low), 4) @ Matrix.Translation(-middle) @ turn))
+        out.append((g, Matrix.Scale(1 / max(high - low), 4) @ Matrix.Translation(-middle) @ turn))
         for m in g.materials:
             weather(m, dye)
     for o in new:
@@ -462,7 +448,7 @@ def model(name, dye=None, size=1.0, only=None):
 
 
 def weather(m, dye):
-    """A photographed material, outdoors: snow in winter, other leaves in other seasons, and the haze."""
+    """A photographed material, outdoors: snow in winter, and the colour of the place in what grows."""
     if m.get("done"):
         return
     m["done"] = True
@@ -529,27 +515,25 @@ def whole(name, size):
 
 
 # ---------------- the land ----------------
-LAKE = VIEW.get("lake")
+LAKE, STREAM = VIEW.get("lake"), VIEW.get("stream") is not None
 
 
 def stream(y):
     """Where the middle of the stream is, going away from the child."""
-    return VIEW["stream"] + 1.3 * math.sin(y * 0.24 - 1.0) - 0.28 * max(0, y - 4) - (0.15 if VIEW["stream"] else 0) + 0.9 * smooth(-9.2, -16, y)
+    return VIEW["stream"] + 1.3 * math.sin(y * 0.24 - 1.0) - 0.022 * max(0, y - 2) ** 2 + 0.9 * smooth(-9.2, -16, y)
 
 
 def shore(x, y):
     """How far a place is from the edge of the water: below 0 it is in it."""
     ragged = 0.35 * noise.noise((x * 0.6, y * 0.6, 4)) + 0.12 * noise.noise((x * 2.1, y * 2.1, 9))
     if LAKE:
-        far = max(0, y - 6)
-        return (math.hypot(x / (17 + far), (y - 6) / (11.2 if y < 6 else 15)) - 1) * 11 + ragged
-    return abs(x - stream(y)) * 0.93 - 1.95 + ragged
+        return -4.6 - y + 0.012 * x * x + ragged  # its far side is in the photograph
+    return abs(x - stream(y)) * 0.93 - 1.95 + ragged if STREAM else 99
 
 
 def ground(x, y):
-    far, d = max(0, y - 10), shore(x, y)
-    z = 0.55 + 0.5 * noise.fractal((x * 0.09, y * 0.09, 1), 1.0, 2.0, 3) + 0.05 * noise.noise((x * 0.9, y * 0.9, 2))
-    z += far * 0.075 + far * 0.05 * noise.noise((x * 0.03, y * 0.03, 7)) + 0.16 * max(0, abs(x) - 11)
+    d = shore(x, y)
+    z = 0.55 + 0.16 * noise.fractal((x * 0.09, y * 0.09, 1), 1.0, 2.0, 3)
     for px, py, h, wide in VIEW["flat"]:
         z += (h + 0.03 * noise.noise((x, y, 5)) - z) * smooth(wide, wide - 1.8, math.hypot(x - px, y - py))
     return -1.0 + (z + 1.0) * smooth(-1.7, 2.1, d) ** 0.8
@@ -580,7 +564,7 @@ WALKS = _walks()
 
 def path(x, y):
     """How much a place is trodden, 0 to 1: a path, and where something is built."""
-    if KEEP(x + 0.5 * noise.noise((x * 1.1, y * 1.1, 6)), y + 0.5 * noise.noise((x * 1.1, y * 1.1, 8))):
+    if not LAKE and KEEP(x + 0.5 * noise.noise((x * 1.1, y * 1.1, 6)), y + 0.5 * noise.noise((x * 1.1, y * 1.1, 8))):
         return 0.8
     if not WALKS or abs(x) > 14 or y > 45:
         return 0.0
@@ -595,97 +579,84 @@ def grid(xs, ys, height, marks=()):
     return g
 
 
+def photograph(n, way):
+    """What the photograph shows that way."""
+    im = bpy.data.images.load(str(FOLDER / f"photos/{PHOTO}.jpg"), check_existing=True)
+    return n("ShaderNodeTexEnvironment", n("ShaderNodeMapping", way, None, (0, 0, (0.25 - AHEAD) * math.tau)), image=im)
+
+
+def _measured():
+    """The light on flat ground in the photograph, as a white sheet there would show it, and the ground's own colour; red, green and blue."""
+    im = Image.open(FOLDER / f"photos/{PHOTO}.jpg")
+    im.draft("RGB", (1024, 512))
+    a = (np.asarray(im.convert("RGB").resize((512, 256)), float) / 255) ** 2.2
+    up = np.sin(np.pi / 2 - (np.arange(256) + 0.5) / 256 * np.pi)[:, None, None]
+    sky = (a * up * (1 - up**2) ** 0.5)[:128].sum((0, 1)) * (np.pi / 256) * (math.tau / 512) / np.pi
+    light = sky + np.array(WARM) * SUN * math.sin(math.radians(HIGH)) / np.pi
+    return light, np.roll(a, 256 - round(AHEAD * 512), 1)[150:190, 220:292].mean((0, 1)) / light
+
+
+DAYLIGHT, GROUND = _measured()
+
+
+def _brightness(way):
+    """Of the photograph that way, roughly."""
+    im = Image.open(FOLDER / f"photos/{PHOTO}.jpg")
+    im.draft("L", (1024, 512))
+    turn = (AHEAD + math.atan2(way.x, way.y) / math.tau) % 1
+    return round(im.convert("L").resize((90, 45), Image.BOX).getpixel((int(turn * 90), int((0.5 - math.asin(way.z) / math.pi) * 45))) / 24)
+
+
+if LAKE:  # there the photograph has only water
+    GROUND = np.array({"spring": (0.12, 0.2, 0.04), "summer": (0.15, 0.2, 0.05), "autumn": (0.3, 0.22, 0.09)}[SEASON])
+
+
 def _land():
+    """The ground of the photograph itself, laid on the land: every place has the colour that is seen there, less its light."""
     m, n = material("land")
     where = n("ShaderNodeNewGeometry")
     up = n("ShaderNodeSeparateXYZ", where, out=2)
 
-    def cover(name, size, tint, own=1.0, light=1.0):
+    def cover(name, size, tint=None, light=1.0):
+        """A photographed ground, in the colour of this one unless it has its `tint`."""
         at = n("ShaderNodeMapping", where, None, None, (1 / size,) * 3)
-        c = n.named("ShaderNodeHueSaturation", Saturation=own, Value=light, Color=photo(n, name, "Diffuse", at))
-        return n.mix(1.0, c, tint, "MULTIPLY"), photo(n, name, "Displacement", at)
-
-    def over(share, a, b):
-        return n.mix(share, a[0], b[0]), n.mix(share, a[1], b[1])
+        own = photo(n, name, "Diffuse", at)
+        if not tint:
+            mean = (np.asarray(Image.open(FOLDER / f"tex/{name}_Diffuse.jpg").convert("L").resize((64, 64)), float) / 255) ** 2.2
+            own, tint = n("ShaderNodeRGBToBW", own), tuple(GROUND / mean.mean())
+        return n.mix(1.0, own, [c * light for c in tint], "MULTIPLY"), photo(n, name, "Displacement", at)
 
     mark = lambda name: n("ShaderNodeAttribute", out=2, attribute_name=name)
-    if WINTER:
-        top = cover("snow_02", 4.0, (0.93, 0.97, 1.0), 0.3, 1.5)
-        walked = cover("snow_02", 1.6, (0.72, 0.78, 0.88), 0.6, 1.3)
-        beach = over(n.ramp(n.noise(where, 1.8), 0.5, 0.62), top, cover("ganges_river_pebbles", 1.8, (0.8, 0.85, 0.95), 0.6, 1.1))
-    elif SEASON == "autumn":
-        top = over(n.ramp(n.noise(where, 0.35), 0.45, 0.6), cover("leaves_forest_ground", 2.6, (1.0, 0.78, 0.55), 1.15, 1.35), cover("leafy_grass", 3.0, (0.95, 0.75, 0.4), 0.9, 0.9))
-        walked = cover("forest_ground_04", 2.4, (1.0, 0.85, 0.65), 1.0, 1.2)
-        beach = cover("ganges_river_pebbles", 1.8, (1, 0.9, 0.8), 0.8, 1.0)
-    else:
-        lush = (0.13, 0.25, 0.04) if SEASON == "spring" else (0.17, 0.23, 0.05)
-        top = over(n.ramp(n.noise(where, 0.3), 0.42, 0.62), cover("leafy_grass", 2.6, [c * 2.6 for c in lush], 0.5, 1.0), cover("forrest_ground_01", 3.0, [c * 2.2 for c in lush], 0.5, 1.0))
-        walked = cover("forest_ground_04", 2.4, (1.0, 0.86, 0.68), 0.9, 1.5)
-        beach = cover("ganges_river_pebbles", 1.8, (1, 0.95, 0.88), 0.8, 1.15)
-    color, high = over(mark("path"), top, walked)
-    color, high = over(mark("bank"), (color, high), beach)
-    deep = n.ramp(up, WATER + 0.02, WATER - 0.75)
-    color = n.mix(deep, color, n.mix(1.0, color, ((0.34, 0.6, 0.58) if LAKE else (0.7, 0.9, 0.84)) if not WINTER else (0.45, 0.7, 0.85), "MULTIPLY"))
-    normal = n.named("ShaderNodeBump", Strength=0.9, Distance=0.06 if not WINTER else 0.1, Height=high)
-    n.done(n.named("ShaderNodeBsdfPrincipled", Base_Color=color, Roughness=0.9 if not WINTER else 0.6, Normal=normal, Subsurface_Weight=0.25 if WINTER else 0.0, Subsurface_Radius=(0.05, 0.07, 0.1)))
+    seen_there = n("ShaderNodeVectorMath", where, VIEW["eye"], operation="SUBTRACT")
+    color = n.mix(1.0, photograph(n, seen_there), tuple(1 / DAYLIGHT), "MULTIPLY")
+    near, high = cover("snow_02" if WINTER else "leafy_grass", 2.6, light=1.0 if WINTER else 1.3)
+    color = n.mix(mark("bank"), color, near)
+    walked, dents = cover("snow_02" if WINTER else "forest_ground_04", 2.0, None if WINTER else (1.0, 0.86, 0.68), 0.8)
+    color, high = n.mix(mark("path"), color, walked), n.mix(mark("path"), high, dents)
+    beach, stones = cover("ganges_river_pebbles", 1.8, (0.75, 0.7, 0.64))
+    color, high = n.mix(mark("beach"), color, beach), n.mix(mark("beach"), high, stones)
+    color = n.mix(n.ramp(up, WATER + 0.12, WATER), color, n.mix(1.0, color, (0.45, 0.43, 0.4), "MULTIPLY"))  # wet
+    normal = n.named("ShaderNodeBump", Strength=n.math("MAXIMUM", mark("bank"), mark("path")), Distance=0.06, Height=high)
+    n.done(n.named("ShaderNodeBsdfPrincipled", Base_Color=color, Roughness=0.85, Specular_IOR_Level=0.0, Normal=normal))
     many = 240 if QUICK else 420
     wide = [math.copysign(abs(t) ** 2.1 * 150, t) for t in (i / many * 2 - 1 for i in range(many + 1))]
     away = [-20 + 14 * t + 136 * t**3 for t in (i / many for i in range(many + 1))]
     trod = lambda x, y: ground(x, y) - 0.07 * path(x, y) * (1 + noise.noise((x * 3, y * 3, 1)))
-    put(grid(wide, away, trod, [("path", path), ("bank", lambda x, y: smooth(0.75, 0.15, shore(x, y)))]), m)
+    marks = [("path", path), ("bank", lambda x, y: 1.0 if LAKE else smooth(2.6, 1.2, shore(x, y))), ("beach", lambda x, y: smooth(*((5.6, 4.6) if LAKE else (0.5, 0.1)), shore(x, y)))]
+    put(grid(wide, away, trod, marks), m)
 
 
 def _water():
+    """Clear water: the bed is seen through it, and the more it is looked along the more it is a mirror."""
     m, n = material("water")
     where = n("ShaderNodeNewGeometry")
     stretched = n("ShaderNodeMapping", where, None, None, (1.0, 0.45, 1.0) if not LAKE else (0.5, 1.6, 1.0))
-    if WINTER:
-        dusted = n.ramp(n.noise(where, 0.7), 0.44, 0.6)
-        normal = n.named("ShaderNodeBump", Strength=0.4, Distance=0.02, Height=n.noise(where, 9.0))
-        color = n.mix(dusted, n.mix(n.noise(where, 2.5), (0.2, 0.45, 0.6), (0.5, 0.72, 0.84)), (0.86, 0.91, 0.98))
-        n.done(n.named("ShaderNodeBsdfPrincipled", Base_Color=color, Roughness=n.math("ADD", n.math("MULTIPLY", dusted, 0.5), 0.1), Normal=normal))
-    else:
-        # thin water: the bed is seen through it, and the more it is looked along the more it is a mirror
-        wavy = n.math("ADD", n.noise(stretched, 2.2, 3.0), n.math("MULTIPLY", n.noise(stretched, 9.0, 2.0), 0.18))
-        normal = n.named("ShaderNodeBump", Strength=0.35, Distance=0.06, Height=wavy)
-        mirror = n.named("ShaderNodeFresnel", IOR=1.33, Normal=normal)
-        n.done(n("ShaderNodeMixShader", mirror, n("ShaderNodeBsdfTransparent", (0.8, 0.94, 0.93)), n.named("ShaderNodeBsdfAnisotropic", Color=(1, 1, 1), Roughness=0.03, Normal=normal)))
-    put(mesh([(-80, -30, WATER), (80, -30, WATER), (80, 60, WATER), (-80, 60, WATER)], [(0, 1, 2, 3)]), m, smooth_=False).pass_index = 2
-
-
-def _mountains():
-    """The Matterhorn and what is around it, by their real heights: a unit is some fifty metres of theirs."""
-    m, n = material("mountain")
-    where = n("ShaderNodeNewGeometry")
-    steep = n("ShaderNodeSeparateXYZ", n("ShaderNodeNewGeometry", out=1), out=2)
-    height = n("ShaderNodeSeparateXYZ", where, out=2)
-    at = lambda size: n("ShaderNodeMapping", where, None, None, (1 / size,) * 3)
-    rock = n.mix(0.5, *(n.named("ShaderNodeHueSaturation", Saturation=0.25, Value=v, Color=photo(n, name, "Diffuse", at(size))) for name, size, v in (("cliff_side", 30, 1.0), ("rock_face_03", 11, 1.0))))
-    crags = n.math("ADD", photo(n, "cliff_side", "Displacement", at(30)), n.math("MULTIPLY", photo(n, "rock_face_03", "Displacement", at(11)), 0.5))
-    wild = n.math("ADD", n.math("MULTIPLY", n.math("SUBTRACT", n.noise(where, 0.12, 9.0), 0.5), 22), n.math("MULTIPLY", n.math("SUBTRACT", crags, 0.75), 5))
-    line = {"winter": -40, "spring": 20, "summer": 29, "autumn": 25}[SEASON]
-    woods = {"winter": (0.1, 0.13, 0.14), "spring": (0.06, 0.11, 0.035), "summer": (0.045, 0.085, 0.025), "autumn": (0.2, 0.1, 0.03)}[SEASON]
-    woods = n.mix(1.0, woods, n("ShaderNodeMapRange", n.noise(where, 1.6, 4.0), 0.35, 0.65, 0.35, 1.5), "MULTIPLY")
-    rough = n.math("ADD", steep, n.math("MULTIPLY", n.math("SUBTRACT", crags, 0.75), 0.35))
-    color = n.mix(n.math("MULTIPLY", n.ramp(n.math("ADD", height, wild), 19, 11), n.ramp(rough, 0.45, 0.6)), rock, woods)
-    snow = n.math("MULTIPLY", n.ramp(n.math("ADD", height, wild), line, line + 5), n.ramp(rough, 0.58, 0.76))
-    normal = n.named("ShaderNodeBump", Strength=n.math("SUBTRACT", 1.0, n.math("MULTIPLY", snow, 0.75)), Distance=1.3, Height=crags)
-    n.done(n.named("ShaderNodeBsdfPrincipled", Base_Color=n.mix(snow, color, (0.8, 0.85, 0.93)), Roughness=0.9, Normal=normal))
-
-    tile = lambda i, j: np.asarray(Image.open(FOLDER / f"heights/{i}_{j}.png").convert("RGB"), float) @ (256, 1, 1 / 256) - 32768
-    real = np.rot90(np.block([[tile(i, j) for i in range(5)] for j in range(5)]), 3)
-
-    def peak(x, y):
-        a, b = 679 + x / 0.52, 900 - y / 0.52
-        i, j = int(a), int(b)
-        a, b = a - i, b - j
-        high = (real[j, i] * (1 - a) + real[j, i + 1] * a) * (1 - b) + (real[j + 1, i] * (1 - a) + real[j + 1, i + 1] * a) * b
-        k = smooth(95, 135, y)
-        return 5 + k * ((high - LOW) / 50 * 1.05 + 2.6 * (noise.ridged_multi_fractal((x * 0.07, y * 0.07, 0.4), 0.9, 2.1, 7, 1.0, 2.0) - 1.2))
-
-    LOW = np.percentile(real[640:720, 200:1080], 20)
-    many = 200 if QUICK else 520
-    put(grid([-230 + 460 * i / many for i in range(many + 1)], [92 + 170 * i / many for i in range(many + 1)], peak), m)
+    wavy = n.math("ADD", n.noise(stretched, 2.2, 3.0), n.math("MULTIPLY", n.noise(stretched, 9.0, 2.0), 0.18))
+    normal = n.named("ShaderNodeBump", Strength=0.35, Distance=0.06, Height=wavy)
+    mirror = n.named("ShaderNodeFresnel", IOR=1.33, Normal=normal)
+    n.done(n("ShaderNodeMixShader", mirror, n("ShaderNodeBsdfTransparent", (0.62, 0.76, 0.76)), n.named("ShaderNodeBsdfAnisotropic", Color=(1, 1, 1), Roughness=0.03, Normal=normal)))
+    FAR = 200 if LAKE else 60  # it ends under the land
+    put(mesh([(x, y, WATER) for x, y in ((-150, -30), (150, -30), (150, FAR), (-150, FAR))], [(0, 1, 2, 3)]), m, smooth_=False).pass_index = 2
 
 
 camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
@@ -694,7 +665,6 @@ scene.camera = camera
 camera.location = VIEW["eye"]
 camera.rotation_euler = (Vector(VIEW["to"]) - camera.location).to_track_quat("-Z", "Y").to_euler()
 camera.data.sensor_fit, camera.data.angle, camera.data.clip_end = "VERTICAL", math.radians(VIEW["sees"]), 600
-camera.data.dof.use_dof, camera.data.dof.focus_distance, camera.data.dof.aperture_fstop = True, 15.5, 2.0
 scene.render.resolution_x, scene.render.resolution_y = W, H
 bpy.context.view_layer.update()
 
@@ -736,39 +706,15 @@ def spots(n, xs, ys, ok):
 
 
 def _growing():
+    """Stones and grass by the water; the rest grows in the photograph."""
     clear = lambda x, y: shore(x, y) > 0.25 and not KEEP(x, y) and path(x, y) < 0.25
-    peak = seen((-30, 170, 30))[0]  # stays in sight
-    trees = spots(26, (-17, 17), (4, 20), lambda x, y: clear(x, y) and abs(seen((x, y, 5))[0] - peak) > 12 and (abs(x) > 6.2 or y > 11) and shore(x, y) > 1.5 and path(x, y) == 0)
-    # trees keep away from one another
-    apart = []
-    for p in sorted(trees, key=lambda p: -abs(p[0])):
-        if all(math.dist(p, q) > 3.4 for q in apart):
-            apart.append(p)
-    forest = spots(260 if QUICK else 620, (-95, 95), (22, 96), lambda x, y: shore(x, y) > 2)
-    firs, tall = model("fir_sapling_medium") + model("fir_sapling"), model("fir_tree_01", only="_b_")
-    leafy = model("tree_small_02", tuple(LEAVES)) if LEAVES else []
-    if leafy:
-        grow(leafy, apart[::2] + forest[::3], (5.5, 8.5), 0.1)
-        grow(tall, apart[1::2] + forest[1::3], (9, 14), 0.1)
-        grow(firs, forest[2::3], (4, 7), 0.1)
-    else:
-        grow(tall, apart[::2] + forest[::2], (8, 14), 0.1)
-        grow(firs, apart[1::2] + forest[1::2], (3.5, 7), 0.1)
-    grow(model("shrub_02", tuple(LEAVES[:1] or [GRASS])) + model("shrub_03", tuple(LEAVES[:1] or [GRASS])), spots(60, (-14, 14), (-13, 16), lambda x, y: clear(x, y) and noise.noise((x * 0.3, y * 0.3, 8)) > 0.12 and path(x, y) == 0 and (abs(x) > 3.4 or y > 5)), (0.5, 1.3))
     boulders = model("namaqualand_boulder_05") + model("namaqualand_boulder_02") + model("namaqualand_boulder_03")
-    grow(boulders, spots(70, (-15, 15), (-14, 20), lambda x, y: abs(shore(x, y) - 0.15) < 0.35 and not KEEP(x, y)), (0.25, 1.0), 0.1, True)
-    grow(boulders, spots(14, (-15, 15), (-12, 18), lambda x, y: clear(x, y) and abs(x) > 3.6), (0.4, 1.4), 0.15, True)
-    tufts = model("grass_medium_01", (GRASS, tuple(c * 1.25 for c in GRASS), tuple(c * 0.8 for c in GRASS))) + model("grass_medium_02", (GRASS, tuple(c * 1.25 for c in GRASS)))
+    grow(boulders, spots(110, (-15, 15), (-14, 20), lambda x, y: abs(shore(x, y) - 0.1) < 0.4 and not KEEP(x, y)), (0.2, 0.9), 0.1, True)
+    blades = tuple(tuple(float(c) for c in GROUND * k) for k in (1.4, 2.0, 2.6))
+    tufts = model("grass_medium_01", blades) + model("grass_medium_02", blades)
     if WINTER:
-        return grow(tufts, spots(260, (-12, 12), (-15, 14), lambda x, y: clear(x, y) and noise.noise((x * 0.5, y * 0.5, 3)) > 0.2), (0.3, 0.6), 0.1)
-    n = 9000 if QUICK else 30000
-    short = 0.75 if SEASON == "autumn" else 1
-    grow(tufts, spots(n, (-9, 9), (-16.2, 6), lambda x, y: clear(x, y)), (0.28 * short, 0.55 * short))
-    grow(tufts, spots(n // 2, (-24, 24), (6, 26), lambda x, y: clear(x, y)), (0.45, 0.8))
-    blooms = {"spring": ["flower_empodium", "flower_heliophila", "periwinkle_plant", "dandelion_01", "flower_gazania"], "summer": ["flower_gazania", "dandelion_01", "flower_heliophila"], "autumn": ["fern_02"]}[SEASON]
-    for f in blooms:
-        k = luck(0, 99)
-        grow(model(f), spots(1500 if SEASON != "autumn" else 200, (-13, 13), (-15.5, 12), lambda x, y: clear(x, y) and noise.noise((x * 0.35, y * 0.35, k)) > 0.18), (0.3, 0.5))
+        return grow(tufts, spots(160, (-12, 12), (-15, 14), lambda x, y: clear(x, y) and shore(x, y) < 1.2), (0.3, 0.6), 0.1)
+    grow(tufts, spots(6000 if QUICK else 14000, (-12, 12), (-17, 12), lambda x, y: clear(x, y) and (shore(x, y) > 4.8 if LAKE else shore(x, y) < 2.4 + noise.noise((x, y, 3)))), (0.25, 0.55))
 
 
 # ---------------- what is built: a list of ten parts, and what waits beside it until it is done ----------------
@@ -826,7 +772,7 @@ def bridge():
             [lantern((-2.45, -0.85, top(2.45) + 0.96), 0.55), lantern((2.45, -0.85, top(2.45) + 0.96), 0.55)],
         ],
         front=front,
-        wait=[(-3.4, -1.9, lambda: logs((0, 0, 0), 6, 1.2)), (3.7, 1.4, lambda: thing("wooden_crate_02", 0.75, (0, 0, 0), 0.5))],
+        wait=[(-3.4, -1.9, lambda: logs((0, 0, 0), 6, 1.2)), (3.7, 1.4, lambda: thing("wooden_crate_02", 1.3, (0, 0, 0), 0.5))],
         hero=(2.9, -1.7),
         end=(0, 0, top(0)),
     )
@@ -923,7 +869,6 @@ def cabin():
         masonry(square(0.62, 0.62), top + 0.4, top + rise + 1.0, course=0.22, thick=0.22)
         heap_of_snow(0.85, 0.85, (0, 0, top + rise + 1.0), h=0.22)
     logs((2.35, -0.72, 0), 6, math.pi / 2 - 0.05, 1.3)
-    thing("wooden_barrels_01", 0.95, (-2.45, -0.75, 0), 0.4)
     if SEASON == "autumn":
         for x, y, r in ((-1.45, -1.25, 0.26), (-1.95, -1.5, 0.19), (1.3, -1.1, 0.22)):
             ball((x, y, r * 0.62), r, PUMPKIN, (1, 1, 0.78), -0.13)
@@ -1063,7 +1008,7 @@ def mill():
             [],
         ],
         until={8: 10},  # with all four they turn, in a picture of their own
-        wait=[(2.4, -0.8, lambda: logs((0, 0, 0), 6)), (-2.5, -0.9, lambda: thing("wooden_barrels_01", 1.2, (0, 0, 0), 0.4))],
+        wait=[(2.4, -0.8, lambda: logs((0, 0, 0), 6)), (-2.5, -0.9, lambda: thing("wooden_crate_02", 1.3, (0, 0, 0), 0.4))],
         hero=(1.35, -3.6),
         end=(1.35, -3.0),
         hub=hub,
@@ -1159,7 +1104,7 @@ def boat():
         ],
         until={0: 10},
         front=front,
-        wait=[(3.0, -0.4, lambda: logs((0, 0, 0), 6, 0.3)), (-3.1, -0.9, lambda: thing("wooden_crate_02", 0.75, (0, 0, 0), 0.5))],
+        wait=[(3.0, -0.4, lambda: logs((0, 0, 0), 6, 0.3)), (-3.1, -0.9, lambda: thing("wooden_crate_02", 1.3, (0, 0, 0), 0.5))],
         hero=(1.6, -2.6),
         end=(0.95, 0, 0.35),
     )
@@ -1215,7 +1160,7 @@ def sled():
             bells([(x, -0.8, 0.8 - 0.13 * abs(math.sin((x + 1.5) / 3.2 * 3 * math.pi))) for x in (i * 0.1 - 1.5 for i in range(33))]),
             [rod((-1.45, 0.6, 0.9), (-1.45, 0.6, 2.05), 0.05, DARK), rod((-1.4, 0.6, 2.0), (-1.95, 0.6, 2.0), 0.04, DARK), *lantern((-1.85, 0.6, 1.45), 0.5)],
         ],
-        wait=[(2.9, 1.2, lambda: logs((0, 0, 0), 6)), (-2.4, 1.6, lambda: thing("wooden_crate_02", 0.75, (0, 0, 0), 0.3))],
+        wait=[(2.9, 1.2, lambda: logs((0, 0, 0), 6)), (-2.4, 1.6, lambda: thing("wooden_crate_02", 1.3, (0, 0, 0), 0.3))],
         hero=(-1.25, -4.0),
         end=(0.45, -0.1, 1.15),
     )
@@ -1227,15 +1172,12 @@ def _sky():
     world.use_nodes = True
     world.node_tree.nodes.clear()
     n = Nodes(world.node_tree)
-    sun = -(SUN_U - 0.5) * math.tau
-    turn = n("ShaderNodeMapping", n("ShaderNodeTexCoord"), None, (0, 0, sun - math.radians(-142)))
-    im = bpy.data.images.load(str(FOLDER / f"hdr/{SKY}.hdr"))
     out = world.node_tree.nodes.new("ShaderNodeOutputWorld")
-    n.set(out.inputs[0], n("ShaderNodeBackground", n("ShaderNodeTexEnvironment", turn, image=im), LIGHT))
+    n.set(out.inputs[0], n("ShaderNodeBackground", photograph(n, n("ShaderNodeTexCoord")), 1.0))
     world.cycles.sampling_method, world.cycles.sample_map_resolution = "MANUAL", 2048
-    # the photographed sun is behind a cloud now and then: another one, in the same place, always shines
+    # a photograph shows its sun no brighter than paper: a lamp in the same place shines for it
     BY_DAY.append(lamp := bpy.data.lights.new("sun", "SUN"))
-    lamp.energy, lamp.color, lamp.angle = SUN
+    lamp.energy, lamp.color, lamp.angle = SUN, WARM, SOFT
     sun = bpy.data.objects.new("sun", lamp)
     collection.objects.link(sun)
     sun.rotation_euler = Vector(RAYS).to_track_quat("-Z", "Y").to_euler()
@@ -1258,12 +1200,15 @@ def fall_dark():
     stars = n.named("ShaderNodeTexVoronoi", Vector=way, Scale=70)
     bright = n("ShaderNodeSeparateXYZ", stars.node.outputs[1])
     star = n.math("MULTIPLY", n.ramp(stars, 0.075, 0.02), n.math("POWER", bright, 3.0))
+    open_sky = n.ramp(n("ShaderNodeRGBToBW", photograph(n, way)), 0.12, 0.25)
     corners = [camera.matrix_world.to_3x3() @ v for v in camera.data.view_frame(scene=scene)]  # from the top right, clockwise
-    at = corners[3].lerp(corners[0], 0.8).lerp(corners[2].lerp(corners[1], 0.8), 0.15).normalized()
+    # the moon stands high, where the sky of the photograph is most open
+    place = lambda x, y: corners[3].lerp(corners[0], x).lerp(corners[2].lerp(corners[1], x), y).normalized()
+    at = max((place(x / 10, y / 20) for y in (3, 2, 1) for x in (8, 7, 6, 2, 3)), key=_brightness)
     near = n("ShaderNodeVectorMath", way, tuple(at), operation="DOT_PRODUCT", out=1)
     size = math.cos(math.radians(1.1))
     moon = n.math("ADD", n.math("MULTIPLY", n.ramp(near, size, size + 0.00002), n("ShaderNodeMapRange", n.noise(way, 45.0), 0.35, 0.65, 0.75, 1.1)), n.math("MULTIPLY", n.math("POWER", n.math("MAXIMUM", near, 0.0), 900.0), 0.12))
-    sky = n("ShaderNodeEmission", (1, 0.95, 0.85), n.math("MULTIPLY", n.math("ADD", star, moon), n("ShaderNodeLightPath")))
+    sky = n("ShaderNodeEmission", (1, 0.95, 0.85), n.math("MULTIPLY", n.math("MULTIPLY", n.math("ADD", star, moon), open_sky), n("ShaderNodeLightPath")))
     n.set(next(x for x in tree.nodes if x.type == "OUTPUT_WORLD").inputs[0], sky)
 
 
@@ -1274,9 +1219,7 @@ c.device, c.samples, c.adaptive_threshold, c.use_denoising, c.denoiser = "CPU", 
 c.max_bounces, c.transparent_max_bounces, c.caustics_reflective, c.caustics_refractive, c.sample_clamp_indirect = 4, 16, False, False, 6
 r.use_persistent_data = True
 r.image_settings.file_format, r.image_settings.color_mode = "PNG", "RGBA"
-scene.view_settings.view_transform = "AgX"
-scene.view_settings.look = "AgX - Medium High Contrast"
-scene.view_settings.exposure = 0.0 if WINTER else 0.16
+scene.view_settings.view_transform = "Standard"  # as the photograph is
 if QUICK:
     r.resolution_percentage = 33
 
@@ -1288,7 +1231,7 @@ def depth():
     layer = bpy.context.view_layer
     layer.use_pass_position = layer.use_pass_object_index = True
     camera.data.dof.use_dof = c.use_denoising = False
-    r.resolution_percentage, c.samples = 50, 1
+    r.use_border, r.resolution_percentage, c.samples = False, 50, 1
     r.image_settings.media_type = "MULTI_LAYER_IMAGE"
     r.filepath = str(OUT / f"{SEASON}-{SCENE}.exr")
     bpy.ops.render.render(write_still=True)
@@ -1298,11 +1241,17 @@ def depth():
     Path(r.filepath).unlink()
     far = np.linalg.norm(place - np.array(camera.location), axis=-1)
     sky = np.abs(place).sum(-1) == 0
-    near = np.where(sky, 0, np.clip(0.5 * (8.2 / np.maximum(far, 0.1)) ** 0.8, 0, 1))  # one half where the hero stands
-    # a tree moves at its top, not where it stands; a far one hardly
+    # one half where the hero stands. What is built lies over the picture and does not slide with it, so there nothing slides
+    near = np.where(sky, 0, np.clip(0.5 * (8.2 / np.maximum(far, 0.1)) ** 0.8, 0, 1)) if SCENE in ("window", "cabin-tall", "cabin-wide") else np.full(sky.shape, 0.5)
+    # a tree moves at its top, not where it stands
     above = np.array([z - ground(x, y) if k == 1 else 0 for (x, y, z), k in zip(place.reshape(-1, 3).tolist(), kind.ravel())]).reshape(kind.shape)
-    wind = np.clip(above / 7, 0, 1) ** 0.7 * np.clip(near * 3, 0, 1)
-    wet = (kind == 2) * (not WINTER)
+    wind = np.clip(above / 7, 0, 1) ** 0.7
+    # the photographed trees: whatever is dark against the sky
+    light = np.asarray(Image.open(OUT / f"{SEASON}-{SCENE}.webp").convert("L").resize(sky.shape[::-1]), float)
+    horizon = seen(camera.location + Vector((0, 1000, 0)))[1] / 100 * sky.shape[0]
+    high = np.clip((horizon - np.arange(sky.shape[0]))[:, None] / sky.shape[0] * 4, 0, 1)
+    wind = np.maximum(wind, 0.25 * high * sky * (light < 0.75 * np.percentile(light[sky], 90)))
+    wet = kind == 2
     im = Image.fromarray((np.dstack([near, wind, wet]) * 255).astype("uint8"))
     # what is near is a little wider than it is, so that its edge moves with it
     red, green, blue = im.split()
@@ -1311,19 +1260,17 @@ def depth():
 
 
 def graded(im):
-    """Deep colours: darker shades, brighter lights, and more of the colour where there is little of it. Place by place, so a piece still fits its picture."""
+    """A little deeper than the photograph: darker shades, brighter lights, and more of the colour where there is little of it. Place by place, so a piece still fits its picture."""
     a = np.asarray(im.convert("RGBA"), float) / 255
     c = a[..., :3]
-    c = c + 0.42 * (c * c * (3 - 2 * c) - c)
+    c = c + 0.18 * (c * c * (3 - 2 * c) - c)
     gray, strong = c @ (0.3, 0.59, 0.11), np.ptp(c, axis=-1)
-    c = gray[..., None] + (c - gray[..., None]) * (1.34 - 0.3 * strong)[..., None]
+    c = gray[..., None] + (c - gray[..., None]) * (1.14 - 0.12 * strong)[..., None]
     return Image.fromarray((np.dstack([np.clip(c, 0, 1), a[..., 3]]) * 255 + 0.5).astype("uint8"))
 
 
-def shot(name, wide, quality=82, share=None, clear=False):
-    """Renders the view, or a share of it ([left, top, width, height] in percents), into a file `wide` pixels wide."""
-    if DEPTH:
-        return depth() if not name else None
+def shot(name, wide=W, quality=82, share=None, clear=False, before=None):
+    """Renders the view, or a share of it ([left, top, width, height] in percents), into a file `wide` pixels wide; only what is not as in the picture `before`, if given. Returns the picture."""
     r.use_border = r.use_crop_to_border = bool(share)
     if share:
         left, top, w, h = [v / 100 for v in share]
@@ -1332,11 +1279,28 @@ def shot(name, wide, quality=82, share=None, clear=False):
     r.filepath = str(OUT / f"{SEASON}-{SCENE}{name}.png")
     bpy.ops.render.render(write_still=True)
     im = Image.open(r.filepath)
-    if im.width > wide:
-        im = im.resize((wide, round(im.height * wide / im.width)), Image.LANCZOS)
-    im = im if name in ("-night", "-lit") else graded(im)
-    (im if clear else im.convert("RGB")).save(OUT / f"{SEASON}-{SCENE}{name}.webp", quality=quality, method=6)
+    im = im.copy() if name in ("-night", "-lit") else graded(im)
     Path(r.filepath).unlink()
+    if before:
+        k = r.resolution_percentage / 100
+        im = changes(before, im, (round(share[0] / 100 * W * k), round(share[1] / 100 * H * k)))
+    small = im.resize((wide, round(im.height * wide / im.width)), Image.LANCZOS) if im.width > wide else im
+    (small if clear or before else small.convert("RGB")).save(OUT / f"{SEASON}-{SCENE}{name}.webp", quality=quality, method=6)
+    return im
+
+
+def changes(whole, piece, at):
+    """The piece, clear wherever it is as it was in the whole; and the whole goes on with the piece in it."""
+    piece = piece.convert("RGB")
+    was = whole.crop((*at, at[0] + piece.width, at[1] + piece.height)).convert("RGB")
+    much = ImageChops.difference(was, piece)
+    red, green, blue = much.split()
+    much = ImageChops.lighter(ImageChops.lighter(red, green), blue).filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1))
+    clear = much.point(lambda v: 255 * smooth(5, 16, v))
+    out = piece.convert("RGBA")
+    out.putalpha(clear)
+    whole.paste(piece, at, clear)
+    return out
 
 
 def flat(x):
@@ -1365,9 +1329,9 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     _sky()
     _land()
-    _water()
-    _mountains()
-    _growing()
+    if LAKE or STREAM:
+        _water()
+        _growing()
     if SCENE.startswith("cabin"):
         with at_place(HOME, TURN) as home:
             cabin()
@@ -1375,14 +1339,16 @@ def main():
         places["door"] = person(home.matrix_world @ Vector((0, -1.2, 0)))
         places["away"] = person(on_ground(-7.0, 4))
         places["smoke"] = [round(v, 2) for v in seen(home.matrix_world @ Vector((1.45, 2.2, 6.35)))]
-        shot("", W)
+        shot("")
         fall_dark()
-        shot("-night", W, 75)
+        shot("-night", quality=75)
+        depth()
         return places
     if SCENE == "window":
-        shot("", W)
+        shot("")
         fall_dark()
-        shot("-night", W, 75)
+        shot("-night", quality=75)
+        depth()
         return {}
 
     it = {"bridge": bridge, "mill": mill, "boat": boat, "sled": sled}[SCENE]
@@ -1424,7 +1390,7 @@ def main():
         return [round(v, 2) for v in (left, top, right - left, low - top)]
 
     build(0)
-    shot("", W)
+    stands = shot("")
     shares, before = [], {o: o.matrix_world.copy() for o in flat(parts) + waiting if not o.hide_render}
     for n in range(1, len(parts) + 1):
         edges = [changed(before)] if n == len(parts) else []
@@ -1433,10 +1399,12 @@ def main():
         edges.append(changed([o for o in now if now[o] != before.get(o)] or list(now)))
         left, top = (min(e[i] for e in edges) for i in (0, 1))
         right, low = (max(e[i] + e[i + 2] for e in edges) for i in (0, 1))
-        shares.append([left, top, round(right - left, 2), round(low - top, 2)])
+        # whole pixels, so that a piece fits exactly
+        left, right, top, low = math.floor(left / 100 * W), math.ceil(right / 100 * W), math.floor(top / 100 * H), math.ceil(low / 100 * H)
+        shares.append([round(v, 3) for v in (left / W * 100, top / H * 100, (right - left) / W * 100, (low - top) / H * 100)])
         before = now
-        if not QUICK or n in (5, 10):
-            shot(f"-{n}", round(W * shares[-1][2] / 100), share=shares[-1])
+        if not QUICK or n == len(parts):
+            shot(f"-{n}", share=shares[-1], before=stands)
     end = it["end"]
     places = {"parts": shares, "hero": person(on_ground(home[0] + it["hero"][0], home[1] + it["hero"][1]))}
     places["end"] = person(spot.matrix_world @ Vector(end)) if len(end) == 3 else person(on_ground(home[0] + end[0], home[1] + end[1]))
@@ -1473,7 +1441,9 @@ def main():
     fall_dark()
     for n, name in ((0, "-night"), (len(parts), "-lit")):
         build(n)
-        shot(name, W, 75)
+        shot(name, quality=75)
+    build(0)
+    depth()
     return places
 
 

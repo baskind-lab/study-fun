@@ -57,11 +57,11 @@ test('five days of practice in a week open the chest', async ({ page, site }) =>
   });
   await site.go('shop');
   await site.go('');
-  await page.click('.mechip.ready');
+  await page.click('.menub.ready');
   await page.click('#chest.ready');
   await expect.poll(() => page.evaluate(() => me().squishies.length)).toBe(owned + 1);
-  await page.locator('#player').waitFor({ state: 'hidden' });
-  await page.click('.mechip');
+  await page.locator('#menu').waitFor({ state: 'hidden' });
+  await page.click('.menub');
   await page.click('#chest');
   await expect(page.locator('.toast')).toContainText('יום ראשון'); // when the next one comes
 });

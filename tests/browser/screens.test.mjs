@@ -83,7 +83,7 @@ for (const by of ['the site', 'the phone'])
       for (const h of [...SCREENS, '#players', '#fin', '#eng-colors-learn', '#fin-smart-play', '#math-meas-play']) {
         await site.go(h, 400);
         found.push(...(await spills(page)));
-        if (h !== '#players' && !(await page.locator('.mechip').isVisible()))
+        if (h !== '#players' && !(await page.locator('.menub .hav').isVisible()))
           found.push(`${h}: the player cannot be reached`);
       }
       await site.go('report');

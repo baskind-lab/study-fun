@@ -47,8 +47,8 @@ const home = () => show(HomePage, {});
 export function open(h: string, from: string) {
   weekWords();
   const subject = SUB[h.replace('books-', '').split('-')[0]!];
-  // a round, a game and their end stay in the room they were opened from
-  if (subject || !/^(game|balloons|speed|memory)$/.test(h)) enterRoom(subject?.id);
+  // a round, a game and their end stay in the room they were opened from; outside, the landscape takes the place of what was there
+  if (subject || !/^(game|balloons|speed|memory|outside|journey)$/.test(h)) enterRoom(subject?.id);
   if (h === 'shop') return show(ShopPage, {});
   if (h === 'cert') return show(CertPage, {});
   if (h === 'a11y') return show(A11yPage, {});

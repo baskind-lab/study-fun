@@ -1,8 +1,7 @@
 /**
  * 🌲 A picture of the world outside that has depth and moves: what is near slides over what is far as the phone tilts, trees and
- * grass sway in the wind, and water runs. How near, how windy and how wet every place is, the picture's -depth says (tools/outdoors.py).
+ * grass sway in the wind, and water runs and glints here and there. How near, how windy and how wet every place is, the picture's -depth says (tools/outdoors.py).
  */
-import { roll } from './character3d.ts';
 import { programOf } from './gl.ts';
 import { tilt } from './tilt-depth.ts';
 
@@ -14,13 +13,18 @@ vec3 m=texture2D(map,p).rgb;
 float wind=sqrt(max(0.,m.g-.02))*(.6+.4*sin(t*.4+v.x*3.));
 p.x+=wind*(sin(t*1.6+v.x*22.+v.y*9.)+.4*sin(t*3.1+v.x*70.+v.y*40.))*.003;
 p+=m.b*vec2(sin(v.y*260.-t*2.2),sin(v.x*90.+v.y*210.+t*1.7))*.0016;
-float glint=pow(max(0.,sin(v.x*130.+t)*sin(v.y*420.-t*1.4+sin(v.x*40.))),12.);
-gl_FragColor=vec4(texture2D(picture,p).rgb+m.b*glint*.3,1);}`;
+vec2 wave=v*vec2(70.,190.),spot=fract(wave)-.5;
+vec3 any=fract(sin(dot(floor(wave),vec2(12.99,78.23)))*vec3(43758.5,22578.1,19642.3));
+float glint=step(.7,any.x)*smoothstep(.45,0.,length(spot+(any.yz-.5)*.5))*pow(max(0.,sin(t*(1.+any.y)+any.z*6.28)),6.);
+gl_FragColor=vec4(texture2D(picture,p).rgb+m.b*glint*.35,1);}`;
 /** How far the nearest and the furthest slide, in shares of the picture. */
 const SLIDE = 0.03;
+/** This phone was too slow for it once: it is not tried again. */
+let slow = false;
 
 /** Sets the picture `img` in motion on a canvas over it. Where there is no 3D, or it is slow, the picture stays as it is. */
 export async function live(img: HTMLImageElement, map: string, gone: AbortSignal) {
+  if (slow) return;
   const depth = new Image();
   depth.src = map;
   await Promise.all([img.decode(), depth.decode()]);
@@ -60,11 +64,12 @@ export async function live(img: HTMLImageElement, map: string, gone: AbortSignal
   gone.addEventListener('abort', stop);
   const [lean, t] = [at('lean'), at('t')];
   let [x, y, last, late] = [0, 0, 0, 0];
-  roll(
-    canvas,
-    (now) => {
-      const { top, bottom } = canvas.getBoundingClientRect();
-      if (bottom < 0 || top > innerHeight) return true; // scrolled away
+  const frame = (ms: number) => {
+    if (!canvas.isConnected) return;
+    const now = ms / 1000,
+      { top, bottom } = canvas.getBoundingClientRect();
+    // half as often as the screen can, and not at all when it is scrolled away
+    if (now - last > 0.028 && bottom >= 0 && top <= innerHeight) {
       // it follows the hand softly, and is never quite still
       x += (tilt.x + 0.35 * Math.sin(now * 0.45) - x) * 0.08;
       y += (tilt.y + 0.2 * Math.sin(now * 0.31) - y) * 0.08;
@@ -74,8 +79,12 @@ export async function live(img: HTMLImageElement, map: string, gone: AbortSignal
       // a weak graphics chip holds up the whole page: then the picture is enough
       late = Math.max(0, late + (now - last > 0.08 ? 1 : -1));
       last = now;
-      return late < 25 && !gl.isContextLost();
-    },
-    stop,
-  );
+      if (late > 24 || gl.isContextLost()) {
+        slow = late > 24;
+        return void canvas.animate({ opacity: 0 }, 600).finished.then(stop, () => {});
+      }
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
 }

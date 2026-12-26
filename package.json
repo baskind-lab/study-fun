@@ -19,7 +19,7 @@
     "browser": "playwright test",
     "check": "npm run quick && COVER_MIN=80 npm run browser --",
     "weekly": "playwright test -c playwright.weekly.config.mjs",
-    "looks": "vite build && playwright test --project=site looks --update-snapshots",
+    "looks": "vite build && playwright test --project=site looks --update-snapshots=all",
     "mutants": "stryker run",
     "content": "node tools/content-report.ts",
     "format": "prettier --write src tests tools *.mjs *.ts README.md"

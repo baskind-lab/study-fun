@@ -2,7 +2,8 @@
 import { esc } from '../util.ts';
 import { me } from '../core.ts';
 import { avHTML } from './heroes.ts';
-import { bringToLife, fireworks } from './effects.ts';
+import { fireworks } from './effects.ts';
+import { bringToLife } from './films.ts';
 
 const RAIN = ['⭐', '🌟', '✨', '🎉', '💖', '🌈', '🎈', '⭐'];
 
@@ -15,7 +16,7 @@ export function celebrate(title: string, line: string) {
     '',
   )}</div><div class="chero">${avHTML(p.avatar, 150)}</div><h2>${esc(title)}</h2><p>${esc(line)}</p></div>`;
   document.body.append(o);
-  bringToLife(o, () => ({ look: [0, 0], wave: 0, cheer: 1, sad: 0 }));
+  bringToLife(o, 'cheer');
   fireworks(2);
   const close = () => o.remove();
   o.onclick = close;

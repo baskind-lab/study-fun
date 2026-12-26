@@ -27,7 +27,7 @@ test('from the window out, in through the door, and away on a journey', async ({
   await expect(page.locator('.subjects')).toBeVisible();
   expect(await site.hash()).toBe('#journey');
   expect((await trip(page)).n).toBe(0);
-  await expect(page.locator('.part.next')).toBeVisible(); // first it shows what will stand here, then only the part to build now
+  await expect(page.locator('.part.next')).toBeVisible();
   await expect(page.locator('.part')).toHaveCount(1);
 });
 test('a task passed builds a part, a failed one breaks it, and the tenth ends the journey', async ({ page, site }) => {
@@ -82,4 +82,23 @@ test('a drawing wakes up and lives in the cabin; an empty sheet does not', async
   await page.click('#wake');
   await expect(page.locator('.doors .pal')).toBeVisible();
   expect(await page.evaluate(() => me().pals[0].eyes.length)).toBe(2);
+});
+test('a place of the journey that was seen before is there at once, and does not fade in again', async ({
+  page,
+  site,
+}) => {
+  await site.go('journey');
+  await expect(page.locator('.soil.whole')).toBeVisible();
+  await site.go('math');
+  await page.evaluate(() => {
+    globalThis.first = undefined;
+    new MutationObserver((_, watch) => {
+      const place = document.querySelector('.soil');
+      if (!place) return;
+      watch.disconnect();
+      globalThis.first = getComputedStyle(place).opacity;
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  await site.go('journey');
+  await expect.poll(() => page.evaluate(() => globalThis.first)).toBe('1');
 });
