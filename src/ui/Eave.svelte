@@ -14,8 +14,8 @@
     /** in a round: the share of it that is behind, 0 to 1 */
     behind?: number;
   }
-  /** "In fun": every letter, with its points, is a wooden toy of its own. */
-  const FUN = ['בְּ', 'כֵ', 'י', 'ף', '!'];
+  /** "Friends": every letter, with its points, is a wooden toy of its own. */
+  const FRIENDS = ['חֲ', 'בֵ', 'רִ', 'י', 'ם'];
   let { back, title, menu, behind }: Props = $props();
 </script>
 
@@ -33,8 +33,8 @@
       <h1 class="ttl">{title}</h1>
     {:else}
       <b class="ttl">
-        לוֹמְדִים <span class="sr">{FUN.join('')}</span><span class="fun" aria-hidden="true">
-          {#each FUN as letter (letter)}<i>{letter}</i>{/each}
+        לוֹמְדִים עִם <span class="sr">{FRIENDS.join('')}</span><span class="fun" aria-hidden="true">
+          {#each FRIENDS as letter (letter)}<i>{letter}</i>{/each}
         </span>
       </b>
     {/if}

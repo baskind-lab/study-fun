@@ -39,7 +39,7 @@ function afterRender() {
   lastHash = location.hash;
   const h = app.querySelector<HTMLElement>('h1, .ttl:not(:empty)');
   const title = h?.textContent?.trim();
-  document.title = title ? `${title} – לומדים בכיף!` : 'לומדים בכיף!';
+  document.title = title ? `${title} – לומדים עם חברים` : 'לומדים עם חברים';
   if (title) announce(title);
   // A new screen replaced the old one: start reading (and tabbing) from its heading.
   if (h && (document.activeElement === document.body || !document.activeElement?.isConnected)) {

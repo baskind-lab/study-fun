@@ -12,7 +12,7 @@ test('six doors, the cuckoo clock that leads to Time, and today’s path', async
   await expect(page.locator('a.cuckoo[href="#time"]')).toHaveCount(1);
   await expect(page.locator('#mine a[href="#daily"]')).toHaveCount(1);
   await expect(page.locator('.hometiles')).toHaveCount(0);
-  await expect(page).toHaveTitle(/לומדים בכיף/);
+  await expect(page).toHaveTitle(/לומדים עם חברים/);
   // the younger see only doors with topics for them
   await pickGrade(page, 1);
   await site.go('');

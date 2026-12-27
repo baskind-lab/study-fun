@@ -275,6 +275,12 @@
   color: inherit;
   text-shadow: 0 1px 2px #000;
 }
+/* one line on the smallest phones too */
+@media (max-width: 350px) {
+  .foot small {
+    font-size: 0.7rem;
+  }
+}
 /* the shelf hangs under the buttons, on the left; an older browser hangs it where they are before a scroll */
 .ledge {
   inset: 82px auto auto max(8px, calc(50% - 540px));

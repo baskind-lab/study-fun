@@ -75,8 +75,8 @@ export default defineConfig({
     VitePWA({
       injectRegister: false, // src/update.ts registers it
       manifest: {
-        name: 'לומדים בכיף!',
-        short_name: 'לומדים בכיף',
+        name: 'לומדים עם חברים',
+        short_name: 'לומדים עם חברים',
         description: 'משחקי לימוד מטרום חובה עד כיתה ד׳ – מתמטיקה, שפה, אנגלית, תורה, מדע ומולדת',
         lang: 'he',
         dir: 'rtl',

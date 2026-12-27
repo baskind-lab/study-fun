@@ -4,7 +4,7 @@ import { CoverageReport } from 'monocart-coverage-reports';
 
 const report = () =>
   new CoverageReport({
-    name: 'לומדים בכיף',
+    name: 'לומדים עם חברים',
     outputDir: '.preview/coverage',
     reports: ['v8', 'console-summary'],
     entryFilter: (entry) => entry.url.includes('/assets/'),

@@ -69,7 +69,7 @@ export async function sendReports(rs: Report[]) {
   const text = rs.map(asText).join('\n\n---\n\n');
   if (navigator.share) {
     try {
-      await navigator.share({ title: 'טעויות באתר לומדים בכיף', text });
+      await navigator.share({ title: 'טעויות באתר לומדים עם חברים', text });
     } catch {}
     return;
   }

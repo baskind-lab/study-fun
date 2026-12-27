@@ -1,4 +1,4 @@
-# לומדים בכיף! 🎈
+# לומדים עם חברים 🎈
 
 A playful Hebrew (RTL) learning site for pre-K to grade 4 – maths, Hebrew, English, Torah, science and homeland – for phone,
 tablet and computer. It installs as an app (PWA), works offline after the first visit, and keeps everything on the device.
@@ -91,6 +91,8 @@ shows them wherever the outside is seen, with the season, the hour and the weath
 **A friend from the woods.** A name in `cabin/heroes.ts` and a model in `tools/friends.ts` (soft lumps of clay, `tools/clay.ts`). Then `node tools/films.ts <folder>/films`
 and `python tools/friends.py <folder> <id>` give it fur and film it in Blender: at rest, cheering, sad and walking (`cabin/films.ts` plays them). The
 visitors of the home screen are in `cabin/visitors.ts` and `tools/visitors.ts`.
+
+**The icon of the app** is drawn by `node tools/icon.mjs`: friends from the woods behind an open book.
 
 **A squishy.** A line in `cabin/squishy-kinds.ts` and a model in `tools/squishy-models.ts`, then `node tools/squishies.mjs <kind>-<colour>` takes its
 picture. It appears in the shop and as a prize by itself.
