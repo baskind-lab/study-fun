@@ -4,10 +4,10 @@
   import { filmOf, play } from '../cabin/films.ts';
   import { sky } from '../cabin/weather.svelte.ts';
   import lanternPic from '../images/outdoors/lantern.webp';
-  import { heroOf, standingPic } from '../cabin/heroes.ts';
+  import { heroNow, standingPic } from '../cabin/heroes.ts';
   import { hearSteps } from '../cabin/nature-sounds.ts';
   import { walkTo, type Shadow, type Spot } from '../cabin/outdoors.ts';
-  import { me, still } from '../core.ts';
+  import { still } from '../core.ts';
   import { idle } from '../util.ts';
 
   let {
@@ -17,6 +17,7 @@
     snow = false,
     lantern = false,
     toRight,
+    who = heroNow(),
   }: {
     at: Spot;
     shadow: Shadow;
@@ -27,9 +28,10 @@
     lantern?: boolean;
     /** what they look at while they stand is on their right; the films are taken facing left */
     toRight?: boolean;
+    /** a friend; else the hero who plays */
+    who?: string;
   } = $props();
-  const id = heroOf((me()!.avatar ?? '').replace('h:', '')).id,
-    friend = `${id}-standing`;
+  const friend = untrack(() => `${who}-standing`);
   let from = untrack(() => at),
     walk = $state.raw<ReturnType<typeof walkTo>>(),
     walks = $state(false);
@@ -51,12 +53,12 @@
   const lit = $derived(lantern && sky.light === 'night'),
     place = $derived(`left:${at[0]}%;top:${at[1]}%;height:${at[2]}%;--ms:${walks ? walk!.ms : 0}ms`);
   const moves = (picture: HTMLImageElement) => void play(picture, friend, doing);
-  // the first step does not wait for its film
-  idle(() => ['walk', 'away'].forEach((film) => void filmOf(`friends/${friend}-${film}`)));
+  // the first step and the first cheer do not wait for their films
+  idle(() => ['walk', 'away', 'cheer'].forEach((film) => void filmOf(`friends/${friend}-${film}`)));
 </script>
 
 {#snippet picture(shade = false)}
-  <img class={{ shade }} src={standingPic(id)} alt="" {@attach moves} />
+  <img class={{ shade }} src={standingPic(who)} alt="" {@attach moves} />
 {/snippet}
 {#if lit}<i class="lamplight" style={place}></i>{/if}
 <div

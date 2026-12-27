@@ -49,7 +49,7 @@
   });
 
   /** The years were not kind to the name boards: which screw came loose on each of the two doors (home.css). */
-  const PLAQUES = ['hangs right', 'loose'];
+  const PLAQUES = ['hangs', 'loose'];
   /** What jumps out of an open door: the subject's letters, numbers or pictures, spread over the upper half circle. */
   const pops = (id: string) =>
     (POP[id] ?? []).map((t, i, all) => {
@@ -74,11 +74,10 @@
   }
 </script>
 
-<TopBar back={seek ? '' : 'outside'} />
+<TopBar back={seek ? '' : 'outside'} title={seek ? 'חיפוש' : undefined} />
 {#if seek}<Search bind:query />{/if}
 <div class="lobby">
   <SeasonWindow />
-  <a class="goout" href="#outside">הַחוּצָה</a>
   <div class="signs">
     <h1 class="sign">שָׁלוֹם {p.name}!</h1>
     {#if last}<a class="again" href="#{p.last}-play">ממשיכים: {last.t}</a>{/if}

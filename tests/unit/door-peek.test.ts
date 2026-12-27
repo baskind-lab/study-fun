@@ -31,7 +31,7 @@ it('a friend looks out of one door, hides, and another comes later', async () =>
   await wait(17);
   expect(peeking()).toHaveLength(1);
 });
-it('it is never the hero who is playing', () => {
+it('is never the hero who is playing', () => {
   expect(others('fox')).toHaveLength(11);
   expect(others('fox').join()).not.toContain('fox');
 });

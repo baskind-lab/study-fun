@@ -14,7 +14,7 @@ it('nobody comes outside the home screen', async () => {
   expect(guests()).toBe(0);
 });
 it('seven different visits, one at a time', async () => {
-  document.body.innerHTML = '<nav class="doors"></nav>';
+  document.body.innerHTML = '<main id="app"><nav class="doors"></nav></main>';
   const seen = new Set<string>();
   for (let i = 0; i < 7; i++) {
     await vi.advanceTimersByTimeAsync(29_000);

@@ -99,13 +99,13 @@ export function nikudMistakes(w: string) {
     if (c.b === 'ו' && has(HOLAM) && i > 0) {
       const x = cl();
       x.splice(i, 1);
-      x[i - 1].m.push(HOLAM);
+      x[i - 1]!.m.push(HOLAM);
       add(x, 'K', 'כאן כותבים חוֹלָם מָלֵא – וֹ');
     }
     if (c.b === 'ו' && c.m.length === 1 && has(DG) && i > 0) {
       const x = cl();
       x.splice(i, 1);
-      x[i - 1].m.push(KUBUTZ);
+      x[i - 1]!.m.push(KUBUTZ);
       add(x, 'K', 'כאן כותבים שׁוּרוּק – וּ, ולא קֻבּוּץ');
     }
     if (has(HIRIK) && next && next.b === 'י' && !next.m.length) {

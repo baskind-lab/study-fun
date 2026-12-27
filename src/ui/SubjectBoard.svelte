@@ -23,7 +23,6 @@
         .filter(([id, parent]) => parent === s.id && topicsFor(SUB[id]!).length)
         .map(([id]) => SUB[id]!),
     );
-  const level = (id: string) => Math.floor(lv[`${s.id}-${id}`] ?? 0);
 </script>
 
 <TopBar back={PART_OF[s.id] ?? ''} title={s.t} />
@@ -36,12 +35,6 @@
     <TopicSign ic={p.ic} name={p.t} learn={p.id} play="{p.id}-mix" />
   {/each}
   {#each topics as t, i (t.id)}
-    <TopicSign
-      ic={t.ic}
-      name={t.t}
-      learn="{s.id}-{t.id}-learn"
-      play="{s.id}-{t.id}"
-      badge={level(t.id) ? String(level(t.id)) : i === next ? 'next' : undefined}
-    />
+    <TopicSign ic={t.ic} name={t.t} learn="{s.id}-{t.id}-learn" play="{s.id}-{t.id}" next={i === next} />
   {/each}
 </div>

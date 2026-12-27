@@ -14,7 +14,7 @@
     <button
       class={['opt', marks[i], { word: o.w, clk: o.clk, en: o.en, emo: o.emo }]}
       data-k={i}
-      aria-label={o.h && !/aria-label|>[^<]+</.test(o.h) ? `תשובה ${i + 1}` : undefined}
+      aria-label={o.h && !/aria-label|>\s*[^\s<]/.test(o.h) ? `תשובה ${i + 1}` : undefined}
       onclick={() => pick(i)}
     >
       {#if o.h}{@html o.h}{:else if o.w || o.emo}{o.l}{:else}<span class="eq">{o.l}</span>{/if}

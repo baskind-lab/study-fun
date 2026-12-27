@@ -83,7 +83,7 @@ export function start(s: Subject, t: Topic, back: string, task?: Task) {
     t,
     l: task?.level ?? lvPick(lvGet(key)),
     i: 0,
-    n: task?.n ?? 10,
+    n: task?.n ?? t.n ?? 10,
     good: 0,
     seen: new Set(),
     sq: newSquishy(),

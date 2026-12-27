@@ -1,4 +1,5 @@
 /** Shapes of the app's main data (players, questions, topics). */
+import type { Trail } from './program.ts';
 import type { Load } from './cabin/scales.ts';
 import type { Squishy } from './cabin/squishy.ts';
 import type { Mem } from './spaced-review.ts';
@@ -55,8 +56,6 @@ export interface Player {
   pals?: Drawing[];
   /** the day today's quest was last done (YYYY-MM-DD) */
   quest?: string;
-  /** the week (its Sunday, YYYY-MM-DD) whose treasure chest was opened */
-  chest?: string;
   /** today's daily path: three stops, each [why it was chosen, "subject-topic"] */
   path?: { d: string; stops: [kind: 'focus' | 'new' | 'weak' | 'review', key: string][] };
   /** the topic of the week a parent chose: "subject-topic" */
@@ -111,7 +110,7 @@ export interface Question {
   /** the options can also be said aloud, in this language */
   talk?: string;
   /** answer kind when there are no options */
-  type?: 'pay' | 'write' | 'order' | 'draw' | 'say' | 'tower' | 'weigh';
+  type?: 'pay' | 'write' | 'order' | 'draw' | 'say' | 'tower' | 'weigh' | 'code';
   /** expected text (write / draw / order) */
   target?: string;
   /** writing must include nikud */
@@ -126,6 +125,8 @@ export interface Question {
   weigh?: { left: Load[]; right: Load[]; stock: Load[]; times?: number };
   /** how high to build, and the blocks to build with, by their heights */
   tower?: { goal: number; stock: number[] };
+  /** the trail that a program of blocks leads along */
+  code?: Trail;
   /** sentence building: shuffled words, accepted sentences */
   tiles?: string[];
   /** the picture of each tile, when a story is put in order */
@@ -138,7 +139,8 @@ export interface Question {
   /** the way to the answer, step by step; the last step is the answer (see explain.ts) */
   how?: string[];
 }
-export type QGen = (level: number) => Question;
+/** Builds a question: how hard it is (1 easy, 2 middle, 3 hard) and, finer, the level (1–10), with which its numbers grow. */
+export type QGen = (tier: number, level: number) => Question;
 export interface Topic {
   mix?: boolean;
   /** practice for one schoolbook: reached from the book list, not shown on the board */
@@ -149,6 +151,8 @@ export interface Topic {
   d?: string;
   g: string[];
   learn?: (el: HTMLElement) => void;
+  /** how many questions a round has, if not ten */
+  n?: number;
   /** school stages the topic is for, [from, to] (see grades.ts) */
   gr?: [number, number];
   /** cards for the memory game: a picture and the word it says */

@@ -168,7 +168,7 @@ export async function openTower(
     if (!block) {
       const high = v * tower.unit,
         side = new MeshStandardMaterial({
-          map: face(wood!.image as HTMLImageElement, v, high / WIDE),
+          map: face(wood!.image, v, high / WIDE),
           roughness: 0.62,
         }),
         flat = new MeshStandardMaterial({ map: wood!, color: PAINTS[(v - 1) % PAINTS.length]!, roughness: 0.7 }),
@@ -183,7 +183,7 @@ export async function openTower(
   /** Lets go of what the graphics chip keeps for `it`. */
   const release = (it: Mesh) => {
     it.geometry.dispose();
-    for (const material of [it.material].flat() as Material[]) {
+    for (const material of ([] as Material[]).concat(it.material)) {
       if (material instanceof MeshStandardMaterial && material.map !== wood && material.map !== slice)
         material.map?.dispose();
       material.dispose();

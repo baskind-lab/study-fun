@@ -1,7 +1,7 @@
 <!-- The world outside, the same through the window, in front of the cabin and on the journey: its picture, which moves, the light of the hour on it and on whatever is in it, the stars and the lamps at night, and what falls from the sky. -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { pictureOf } from '../cabin/outdoors.ts';
+  import { blurOf, depthOf, pictureOf } from '../cabin/outdoors.ts';
   import { still } from '../core.ts';
   import { outside, sky } from '../cabin/weather.svelte.ts';
   import type { Season } from '../types.ts';
@@ -33,10 +33,10 @@
     });
     return () => gone.abort();
   };
-  const depth = $derived(pictureOf(season, `${scene}-depth`));
+  const depth = $derived(depthOf(season, scene));
 </script>
 
-<div class="landscape">
+<div class="landscape" style:background-image={blurOf(season, scene)}>
   <img src={pictureOf(season, scene)} alt="" decoding="sync" {@attach alive(depth)} />
   {@render children?.()}
   <i class="air"></i>

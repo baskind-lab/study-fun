@@ -1,6 +1,6 @@
 /** Building a tower of an exact height, from blocks whose numbers are their heights. */
 import type { QGen, TopicsBy } from '../types.ts';
-import { rnd, tips } from '../util.ts';
+import { grow, rnd, tips } from '../util.ts';
 import { GL } from '../progress.ts';
 import { tip } from './early-years.ts';
 import { G_ } from './games.ts';
@@ -20,11 +20,11 @@ function build(goal: number, n: number, sum = '', how: string[] = []) {
     how: [...how, 'מַתְחִילִים מִקֻּבִּיָּה גְּדוֹלָה, וּבוֹדְקִים כַּמָּה עוֹד חָסֵר עַד הַדֶּגֶל.', m(`${parts.join(' + ')} = ${goal}`)],
   };
 }
-const ktower: QGen = (l) => build([rnd(4, 6), rnd(5, 8), rnd(7, 10)][l - 1]!, l === 3 ? 3 : 2);
-const tower: QGen = (l) => build([rnd(6, 10), rnd(11, 20), rnd(21, 40)][l - 1]!, l === 1 ? 2 : 3);
-const towerMul: QGen = (l) => {
-  const a = rnd(2, l === 1 ? 5 : 9),
-    b = rnd(3, l === 1 ? 6 : 9),
+const ktower: QGen = (l, level) => build(rnd(grow(level, 4, 7), grow(level, 6, 10)), l === 3 ? 3 : 2);
+const tower: QGen = (l, level) => build(rnd(grow(level, 6, 25), grow(level, 10, 40)), l === 1 ? 2 : 3);
+const towerMul: QGen = (l, level) => {
+  const a = rnd(2, grow(level, 4, 9)),
+    b = rnd(3, grow(level, 5, 10)),
     more = l === 3 ? rnd(2, 9) : 0,
     goal = a * b + more,
     sum = `${a} × ${b}${more ? ` + ${more}` : ''}`;

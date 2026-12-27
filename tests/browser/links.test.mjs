@@ -3,7 +3,7 @@
 import { devices } from '@playwright/test';
 import { expect, faults, test } from './site.mjs';
 
-test.setTimeout(240_000);
+test.setTimeout(process.env.WEEKLY ? 600_000 : 240_000); // Safari on GitHub's computers takes four minutes, and on a slow day more
 if (!process.env.WEEKLY) test.use({ viewport: devices['Galaxy S8'].viewport }); // the smallest; once a week, all sizes
 test.use({ reducedMotion: 'reduce' });
 
@@ -20,7 +20,7 @@ for (const gr of [0, 1, 2, 3, 4, 5])
       await page.evaluate(() => loadContent());
       for (const hash of seen) {
         await site.go(hash, 200); // a link found on the way joins the end of the line
-        const home = await page.locator('.goout').count(); // it is only on the home screen, also with its search open
+        const home = await page.locator('.lobby').count(); // it is only on the home screen, also with its search open
         if (!!home !== /^#(search)?$/.test(hash)) found.add(`${hash} leads home`);
         for (const f of await faults(page)) found.add(f);
         for (const h of await page.$$eval('a[href^="#"]', (as) => as.map((a) => a.hash || '#'))) seen.add(h);

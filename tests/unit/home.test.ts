@@ -24,9 +24,9 @@ it('a room stays until the child is back in the cabin', () => {
   enterRoom('sci');
   expect(classList.contains('inroom')).toBe(true);
   expect(style.getPropertyValue('--behind')).toBe(roomBehind('sci'));
-  goOut('river.webp');
+  goOut('river.webp', 'url(blur)');
   expect([classList.contains('inroom'), classList.contains('outdoors')]).toEqual([false, true]);
-  expect(style.getPropertyValue('--behind')).toBe('url(river.webp)');
+  expect(style.getPropertyValue('--behind')).toBe('url(river.webp), url(blur)');
   enterRoom();
   expect([classList.contains('inroom'), classList.contains('outdoors')]).toEqual([false, false]);
 });

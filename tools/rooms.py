@@ -18,11 +18,11 @@ WIDE, HIGH = 2080, 300
 SIDE = 900  # of the picture behind the screens
 ROOMS = {  # the photograph; the strip: where it begins (0-1 of the way round) and its middle (0.5 is the horizon);
     # and behind the screens: where to look, and how many degrees down
-    'math': ('carpentry_shop_02', 0.33, 0.53, 0.42, 5),
+    'math': ('pine_attic', 0.36, 0.49, 0.54, -14),
     'heb': ('reading_room', 0.52, 0.52, 0.72, 14),
     'eng': ('leadenhall_market', 0.3, 0.46, 0.5, 4),
     'tanakh': ('small_cave', 0.38, 0.5, 0.6, 4),
-    'sci': ('hall_of_mammals', 0.12, 0.5, 0.5, 8),
+    'sci': ('hall_of_finfish', 0.12, 0.5, 0.25, -2),
     'mol': ('lookout', 0.28, 0.5, 0.45, 8),
 }
 
@@ -37,7 +37,7 @@ def ahead(whole, look, pitch):
     u = (look + np.arctan2(x, front) / (2 * np.pi)) % 1 * (w - 1)
     v = (0.5 + np.arctan2(down, np.hypot(x, front)) / np.pi) * (h - 1)
     im = Image.fromarray(np.stack([map_coordinates(a[..., c], (v, u), order=1) for c in range(3)], -1).astype('uint8'))
-    return ImageEnhance.Brightness(im.filter(ImageFilter.GaussianBlur(2))).enhance(0.62)
+    return ImageEnhance.Brightness(im.filter(ImageFilter.GaussianBlur(2))).enhance(0.85)
 
 
 OUT.mkdir(exist_ok=True)
@@ -54,5 +54,5 @@ for name, (photo, first, down, look, pitch) in ROOMS.items():
     top = int(h * down - tall / 2)
     im = whole.crop((0, top, w, top + tall)).resize((WIDE, HIGH), Image.LANCZOS)
     im = ImageChops.offset(im, -int(WIDE * first), 0)
-    im.save(OUT / f'{name}.webp', quality=55, method=6)
-    ahead(whole, look, pitch).save(OUT / f'{name}-blurred.webp', quality=45, method=6)
+    im.save(OUT / f'{name}.webp', quality=72, method=6)
+    ahead(whole, look, pitch).save(OUT / f'{name}-blurred.webp', quality=72, method=6)

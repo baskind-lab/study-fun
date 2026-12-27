@@ -1,5 +1,5 @@
 // The whole site as a child would walk it: every topic of every school stage, its lesson and its practice, and every schoolbook.
-import { expect, inRound, play, test } from './site.mjs';
+import { expect, inRound, newTopics, play, test } from './site.mjs';
 
 const STAGES = [0, 1, 2, 3, 4, 5];
 test.setTimeout(180_000);
@@ -8,13 +8,7 @@ for (const gr of STAGES)
   test(`stage ${gr}: every topic teaches and asks`, async ({ page, site }) => {
     await site.set({ gr });
     await page.evaluate(() => loadContent());
-    // a topic is visited at the first stage that sees it
-    const topics = await page.evaluate((gr) => {
-      const seen = (g) => SUBJECTS.flatMap((s) => topicsFor(s, g).map((t) => `${s.id}-${t.id}`)),
-        before = new Set(Array.from({ length: gr }, (_, g) => seen(g)).flat());
-      return seen(gr).filter((t) => !before.has(t));
-    }, gr);
-    for (const [i, topic] of topics.entries()) {
+    for (const [i, topic] of (await newTopics(page, gr)).entries()) {
       await site.go(topic.split('-')[0]);
       await site.go(`${topic}-learn`);
       expect(await page.evaluate(() => document.querySelector('#lp')?.innerHTML.length ?? 1), topic).toBeGreaterThan(0);

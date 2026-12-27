@@ -188,7 +188,7 @@ export function mesh({ lumps, paint = [], step }: Piece, everything: Solid[]): M
             t = stride[(axis + 2) % 3]!,
             back = [x, y, z];
           if (!back[(axis + 1) % 3] || !back[(axis + 2) % 3] || v[cell]! < 0 === v[cell + stride[axis]!]! < 0) continue;
-          const [a, b, c, d] = [at[cell]!, at[cell - s]!, at[cell - s - t]!, at[cell - t]!];
+          const [a, b, c, d] = [at[cell], at[cell - s]!, at[cell - s - t]!, at[cell - t]!];
           faces.push(a, b, c, a, c, d);
         }
       }

@@ -12,7 +12,7 @@ export const chrome = (webgl = false) => ({
   executablePath: process.env.CHROME_PATH, // a browser that is already here; without it, the one Playwright installs
 });
 /** They measure time or draw in 3D: each needs the whole computer. */
-const ALONE = /(speed|toys)\.test/;
+const ALONE = /(speed|toys|lighthouse)\.test/;
 
 export default defineConfig({
   testDir: 'tests/browser',

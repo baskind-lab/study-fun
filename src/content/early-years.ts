@@ -1,6 +1,6 @@
 /** Pre-K and kindergarten: counting, more and less, small sums in pictures, shapes and colours, first sounds. Every question is read aloud. */
 import type { QGen, QOption, TopicsBy } from '../types.ts';
-import { numOpts, one, pick, rnd, shuffle } from '../util.ts';
+import { forLevel, grow, numOpts, one, pick, rnd, shuffle } from '../util.ts';
 import { LNAME, WORDS } from './word-banks.ts';
 import { G_ } from './games.ts';
 import { spk } from './learn-pages.ts';
@@ -38,15 +38,15 @@ const said = (q: string) => ({ q, say: q });
 
 /** Counting on the finger. */
 const countHow = (n: number) => ['מצביעים על כל ציור וסופרים. כל ציור – פעם אחת!', oneByOne(n)];
-const kcount: QGen = (l) => {
-  const n = rnd(1, [5, 8, 10][l - 1]!),
+const kcount: QGen = (_, l) => {
+  const n = rnd(grow(l, 1, 6), grow(l, 5, 14)),
     e = one(PICS);
   return { ...said('כמה יש כאן?'), html: row(e, n), opts: numOpts(n, 4, 1), ans: n, how: countHow(n) };
 };
-const kdigit: QGen = (l) => {
-  const top = [5, 10, 20][l - 1]!,
+const kdigit: QGen = (_, l) => {
+  const from = grow(l, 1, 9),
     ns = pick(
-      Array.from({ length: top }, (_, i) => i + 1),
+      Array.from({ length: grow(l, 5, 12) }, (__, i) => from + i),
       4,
     ),
     n = ns[0]!;
@@ -57,9 +57,10 @@ const kdigit: QGen = (l) => {
     ans: n,
   };
 };
-const kmore: QGen = (l) => {
+const kmore: QGen = (_, l) => {
+  // from level to level more things, so the difference is harder to see
   const ns = pick(
-      Array.from({ length: l === 1 ? 5 : 9 }, (_, i) => i + 1),
+      Array.from({ length: 5 }, (__, i) => l + i),
       4,
     ),
     e = one(PICS),
@@ -72,11 +73,12 @@ const kmore: QGen = (l) => {
     how: ['סופרים כמה יש בכל תמונה, ומשווים.', inOrder(ns)],
   };
 };
-const kadd: QGen = (l) => {
+const kadd: QGen = (_, l) => {
   const e = one(PICS);
-  if (l < 3) {
-    const top = l === 1 ? 5 : 10,
-      a = rnd(1, top - 1),
+  // first only putting together, then more and more taking away
+  if (Math.random() > (l - 3) / 7) {
+    const top = grow(l, 5, 12),
+      a = rnd(grow(l, 1, 4), top - 1),
       b = rnd(1, top - a);
     return {
       ...said('כמה יש ביחד?'),
@@ -86,7 +88,7 @@ const kadd: QGen = (l) => {
       how: ['סופרים את כולם ביחד, אחד אחרי השני.', oneByOne(a + b)],
     };
   }
-  const a = rnd(3, 10),
+  const a = rnd(grow(l, 2, 7), grow(l, 3, 14)),
     b = rnd(1, a - 1);
   return {
     ...said(`היו ${a}. ${b === 1 ? 'אחד הלך' : `${b} הלכו`}. כמה נשארו?`),
@@ -139,8 +141,8 @@ const kshape: QGen = (l) => {
 /** Letters that sound alike are never offered together. */
 const ALIKE = ['אע', 'כק', 'טת', 'סש', 'בו', 'חכ'];
 const clash = (a: string, b: string) => a === b || ALIKE.some((g) => g.includes(a) && g.includes(b));
-const ksound: QGen = () => {
-  const w = one(WORDS),
+const ksound: QGen = (_, l) => {
+  const w = one(forLevel(WORDS, l)),
     opts = [w];
   for (const x of shuffle(WORDS)) if (opts.length < 4 && opts.every((o) => !clash(o[2], x[2]))) opts.push(x);
   return {

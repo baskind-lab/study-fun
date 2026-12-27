@@ -103,7 +103,7 @@
   {/if}
 {/key}
 {#if quiz}
-  <dialog class="flagd" bind:this={dlg} onclose={answered}>
+  <dialog class="flagd" aria-label="שאלת בונוס" bind:this={dlg} onclose={answered}>
     <form method="dialog">
       <h2>🧮 שאלת בונוס</h2>
       <p class="sub">

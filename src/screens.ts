@@ -1,7 +1,6 @@
 /** Every screen of a child who is in: location.hash → a Svelte component of ui/. It comes after the first screen, "who plays?" (app.ts). */
 import { show } from './ui/screen.ts';
 import Board from './ui/SubjectBoard.svelte';
-import A11yPage from './ui/Accessibility.svelte';
 import BooksPage from './ui/Books.svelte';
 import DailyPage from './ui/Daily.svelte';
 import ShopPage from './ui/Shop.svelte';
@@ -51,7 +50,6 @@ export function open(h: string, from: string) {
   if (subject || !/^(game|balloons|speed|memory|outside|journey)$/.test(h)) enterRoom(subject?.id);
   if (h === 'shop') return show(ShopPage, {});
   if (h === 'cert') return show(CertPage, {});
-  if (h === 'a11y') return show(A11yPage, {});
   const [screen, id] = h.split('-'),
     later = LATER[screen!];
   if (later)

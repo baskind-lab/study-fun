@@ -16,7 +16,7 @@ const { GRADES } = await import('../../src/core.ts');
 
 const all = SUBJECTS.flatMap((s) => s.topics.map((t) => [`${s.id}-${t.id}`, s, t] as const));
 
-describe.each(all)('%s', (_, s, t) => {
+describe.each(all)('%s', (_, _s, t) => {
   it('has a name, an icon, and questions that exist', () => {
     expect(t.t.trim()).not.toBe('');
     expect(t.ic).not.toBe('');
@@ -34,7 +34,7 @@ describe.each(all)('%s', (_, s, t) => {
     document.body.append(page);
     t.learn!(page);
     for (let i = 0; i < 9 && !page.innerHTML; i++) await Promise.resolve(); // the pencil waits for its fonts
-    expect(page.textContent!.trim().length).toBeGreaterThan(20);
+    expect(page.textContent.trim().length).toBeGreaterThan(20);
     page.remove();
   });
 });

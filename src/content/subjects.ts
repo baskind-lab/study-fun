@@ -20,6 +20,7 @@ import { TOPICS as extra } from './word-problems.ts';
 import { TOPICS as quick } from './mental-math.ts';
 import { TOPICS as weighing } from './scales.ts';
 import { TOPICS as building } from './tower.ts';
+import { TOPICS as coding } from './coding.ts';
 import { TOPICS as money } from './money.ts';
 import { TOPICS as mathPlus } from './shvilim-math.ts';
 import { TOPICS as math34 } from './grades34-math.ts';
@@ -59,7 +60,7 @@ const TOC: [Omit<Subject, 'topics'>, order: string][] = [
     { id: 'mol', t: 'מולדת', ic: '🗺️', c: '#ef4444' },
     'kfam khelp kroad khol isr ilmap map hol fam road class beny world regions state town water2 past gov people',
   ],
-  [{ id: 'logic', t: 'חשיבה', ic: '🧠', c: '#8b5cf6' }, 'odd pattern sym sudoku'],
+  [{ id: 'logic', t: 'חשיבה', ic: '🧠', c: '#8b5cf6' }, 'odd kcode code pattern sym sudoku'],
 ];
 
 /** Every module's topics, by subject. */
@@ -85,6 +86,7 @@ const POOL: TopicsBy[] = [
   mathMore,
   weighing,
   building,
+  coding,
   grammar,
 ];
 

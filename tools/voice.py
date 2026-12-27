@@ -18,6 +18,8 @@ RATE = 44100
 SHORT = [('^100$', 'מאה'), (r'(?<!\d)1 ₪', 'שקל אחד'), ('₪', 'שקלים'), ('ס״מ', 'סנטימטר'), ('ק״מ', 'קילומטר'), ('ק״ג', 'קילוגרם'), ('מ״מ', 'מילימטר'), ('מ״ל', 'מיליליטר'), ('–', ','),
          (r'\s*_+', ','), (r'−(?=\d)', 'מינוס '), ('−', 'פחות'), (r'\+', 'ועוד'), ('×', 'כפול'), ('2³', 'שתיים בחזקת שלוש'), ('=', 'שָׁוֶה'),
          (r'(?<![\u05b0-\u05c7א-ת])\u05b4ים', 'אִים')]
+# nouns whose ending misleads about their gender, and one of the same gender that a number is guessed by
+LIKE = [('שָׁבוּעוֹת', 'יָמִים'), ('שָׁנִים', 'שָׁעוֹת')]
 LETTERS = dict(zip('אבגדהוזחטיכלמנסעפצקרשת', (
     'אָלֶף בֵּית גִּימֶל דָּלֶת הֵא וָו זַיִן חֵית טֵית יוּד כָּף לָמֶד מֵם נוּן סָמֶךְ עַיִן פֵּא צָדִי קוּף רֵישׁ שִׁין תָּו').split()))
 # words without nikud that the voice reads as other words, written as they should be said
@@ -51,8 +53,13 @@ def sounds(text):
         text = re.sub(short, full, text)
     text = re.sub("(?<![א-ת\u05b0-\u05c7'׳״])([א-ת])(?![א-ת\u05b0-\u05c7״־])[׳']?", lambda m: LETTERS[m[1]], text)
     numbers = not re.search('[א-ת]', text)  # are read as numbers only next to a word
-    guess = re.sub('</?he>', '', reader.phonemize(f'מספר {text}' if numbers else text, 'he'))
+    clear = f'מספר {text}' if numbers else text
+    if POINTED.search(text):
+        for noun, like in LIKE:
+            clear = clear.replace(noun, like)
+    guess = re.sub('</?he>', '', reader.phonemize(clear, 'he'))
     said = guess.split(' ', 1)[1] if numbers else read(text, guess) if POINTED.search(text) else guess
+    said = re.sub(r'\b([lbk])־', r'\1e', said)  # בְּ־6 is "be-shesh"
     return re.sub(r'\b([lmbvkhʃ][aei])־', r'\1', said).replace('־', ' ')  # מ־6 is one word
 
 

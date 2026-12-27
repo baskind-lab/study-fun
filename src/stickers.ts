@@ -1,9 +1,9 @@
 /** 🏅 Stickers (one for every topic that reaches level 5) and 📜 a weekly certificate to print. */
 import type { Player } from './types.ts';
 import { SUBJECTS } from './content/subjects.ts';
+import { STICKER_LV } from './core.ts';
 import { STREAK_BADGES } from './streak.ts';
 
-const STICKER_LV = 5;
 /** The topics with a sticker: [subject, topic]. */
 export function earned(p: Player) {
   const lv = p.lv ?? {};
@@ -18,7 +18,7 @@ export function stickersHTML(p: Player) {
     stk = (c: string, ic: string, t: string) =>
       `<span class="stk" style="--c:${c}"><i aria-hidden="true">${ic}</i><small>${t}</small></span>`;
   if (!got.length && !badges.length)
-    return `<p class="sub center">🏅 מגיעים לשלב ${STICKER_LV} בנושא – ומקבלים מדבקה. 🔥 3 ימים ברצף – תג!</p>`;
+    return `<p class="sub center">🏅 מתרגלים נושא עד שמצליחים בו – ומקבלים מדבקה. 🔥 3 ימים ברצף – תג!</p>`;
   return `<h2>🏅 המדבקות שלי</h2><div class="stickers">${[
     ...got.map(([s, t]) => stk(s.c, t.ic, t.t)),
     ...badges.map((n) => stk('#f97316', '🔥', `${n} ימים ברצף`)),

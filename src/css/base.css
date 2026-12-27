@@ -4,7 +4,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 html {
+  zoom: var(--zoom, 1); /* the size a parent chose for the text */
   overflow-x: hidden;
+  scroll-padding-top: 76px; /* what is scrolled to is not under the eave */
   scrollbar-color: color-mix(in oklab, var(--brand) 55%, white) transparent;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation; /* no double-tap zoom delay */
@@ -62,6 +64,10 @@ a {
   direction: ltr;
   unicode-bidi: isolate;
 }
+/* a sum in a sentence stays in one piece: it goes down a line whole */
+:is(b, span).eq {
+  display: inline-block;
+}
 .center {
   text-align: center;
 }
@@ -72,16 +78,6 @@ h2 {
   text-align: center;
   margin: 0 0 14px;
   font-size: 1.1rem;
-}
-.bar i {
-  display: block;
-  position: relative;
-  width: 0;
-  height: 100%;
-  min-width: 22px;
-  border-radius: 99px;
-  background: var(--grain-h), linear-gradient(180deg, #8fc068, #4f7d3a);
-  transition: width 0.5s var(--spring);
 }
 .q {
   font-size: clamp(1.3rem, 4.6vw, 1.9rem);
@@ -192,7 +188,7 @@ input[type='text'] {
   text-align: center;
   margin-top: 12px;
 }
-.btn2.lotto {
+.btn2.join {
   padding: 14px 30px;
   margin-top: 18px;
   font-size: 1.6rem;

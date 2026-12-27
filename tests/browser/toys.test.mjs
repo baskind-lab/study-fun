@@ -14,10 +14,12 @@ const watchGraphics = (page, wanted) =>
       return c;
     };
   }, wanted);
-/** The graphics chip was used, and is free again. */
+/** The graphics chip was used, and is free again: later on a slow computer, which draws the last picture first. */
 const expectNoGraphics = (page) =>
   expect
-    .poll(() => page.evaluate(() => globalThis.views.length > 0 && globalThis.views.every((c) => c.isContextLost())))
+    .poll(() => page.evaluate(() => globalThis.views.length > 0 && globalThis.views.every((c) => c.isContextLost())), {
+      timeout: 30_000,
+    })
     .toBe(true);
 
 test('the chosen hero moves, and so does the next one', async ({ site: { page } }) => {
@@ -67,8 +69,8 @@ test('a tower stands in three dimensions, up to the flag', async ({ site }) => {
     return [first, stock.indexOf(goal - stock[first])];
   });
   for (const i of choice) {
-    await page.locator('.stock button').nth(i).click();
-    await page.click('#drop', { timeout: 30_000 });
+    await page.locator('.stock button').nth(i).click({ timeout: 30_000 });
+    await page.click('#drop', { timeout: 60_000 });
   }
   await expect.poll(() => page.evaluate(() => G.i)).toBe(1);
   expect(await page.evaluate(() => G.wrong)).toBe(0);

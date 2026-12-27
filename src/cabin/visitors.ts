@@ -34,7 +34,7 @@ async function visit() {
   guest.setAttribute('aria-hidden', 'true');
   guest.innerHTML = `<img src="${src}" alt="">`;
   guest.addEventListener('animationend', leave);
-  document.body.append(guest);
+  document.getElementById('app')!.append(guest); // below the bar on top
 }
 function leave() {
   guest?.remove();

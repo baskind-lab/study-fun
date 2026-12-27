@@ -42,7 +42,7 @@ function rest(whole?: Pose): Film {
     }),
     blink: Shot = { ...shots.at(-1)!, shut: true },
     there = [...shots, blink, shots.at(-1)!],
-    back = shots.slice(1, -1).reverse();
+    back = shots.slice(1, -1).toReversed();
   return { shots: [...there, ...back], ms: [900, ...back.map(() => 90), 900, 130, 700, ...back.map(() => 90)] };
 }
 const act = (n: number, ms: number, does: Act, whole?: Pose): Film =>

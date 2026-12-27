@@ -34,7 +34,7 @@ test('nature is heard outside, and not in the cabin', async ({ site }) => {
 test('the switch in the menu turns it off and on', async ({ site }) => {
   const { page } = site,
     toggle = async () => {
-      await page.click('.menub');
+      await page.click('[popovertarget="menu"]');
       await page.click('[data-mute]');
     };
   await toggle();

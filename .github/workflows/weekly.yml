@@ -22,11 +22,11 @@ jobs:
               name: screens of all sizes,
               run: npm run weekly -- --project=smallest --project=tablet --project=computer --project=television,
             }
-          - { name: iPhone 1/3, browsers: webkit, run: npm run weekly -- --project=iphone --shard=1/3 }
-          - { name: iPhone 2/3, browsers: webkit, run: npm run weekly -- --project=iphone --shard=2/3 }
-          - { name: iPhone 3/3, browsers: webkit, run: npm run weekly -- --project=iphone --shard=3/3 }
+          - { name: iPhone 1 of 3, browsers: webkit, run: npm run weekly -- --project=iphone --shard=1/3 }
+          - { name: iPhone 2 of 3, browsers: webkit, run: npm run weekly -- --project=iphone --shard=2/3 }
+          - { name: iPhone 3 of 3, browsers: webkit, run: npm run weekly -- --project=iphone --shard=3/3 }
           - { name: Firefox, browsers: firefox, run: npm run weekly -- --project=firefox }
-          - { name: thousands of questions, run: QUESTIONS=1000 npm test }
+          - { name: thousands of questions, run: QUESTIONS=1000 npm test -- --testTimeout=60000 }
           # are the unit tests good enough to notice a bug put in on purpose?
           - { name: planted bugs, run: npm run mutants }
     name: ${{ matrix.name }}

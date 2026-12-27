@@ -25,6 +25,7 @@ const DICT = new Set(ENGLISH);
 const strip = (h: string) => h.replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;|&#\d+;/g, ' ');
 const textOf = (q: Question) =>
   strip([q.q, q.html ?? '', q.say ?? '', ...(q.opts ?? []).map((o) => `${o.l ?? ''} ${o.h ?? ''}`)].join(' '));
+const plain = (t: string) => t.replace(/[\u0591-\u05C7]/g, '');
 const nikudErrors = (t: string) => words(t).flatMap(checkWord);
 const notEnglish = (t: string) =>
   (t.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) ?? []).filter((w) => w.length > 1 && !DICT.has(w));
@@ -73,6 +74,31 @@ describe.each(Object.keys(G_))('questions: %s', (id) => {
       if (m && typeof q.ans === 'number') expect(calc(m[1]!), q.html).toBe(q.ans);
     }
   });
+  it('every sum in the worked solution is true', () => {
+    for (const q of qs)
+      for (const step of (q.how ?? []).map(strip))
+        for (const [, sum, is] of step.matchAll(
+          /(?<![\d.,+×:−(]\s?)(\d[\d,]*(?: [+×:−] \d[\d,]*)+) = (\d[\d,]*)(?! שארית| [+×:−]|[.\d])/g,
+        ))
+          expect(calc(sum!.replaceAll(',', '')), step).toBe(calc(is!.replaceAll(',', '')));
+  });
+  it('the biggest, the smallest and the nearest really are', () => {
+    for (const q of qs) {
+      const values = (q.opts ?? []).map((o) => Number(o.v)),
+        about = strip(q.html ?? '').match(/^(.*) ≈ \?/);
+      if (values.some(Number.isNaN) || !values.length) continue;
+      if (/מספר הכי גדול|הכי חמה/.test(plain(q.q))) expect(Number(q.ans), q.q).toBe(Math.max(...values));
+      if (/מספר הכי קטן|הכי קרה/.test(plain(q.q))) expect(Number(q.ans), q.q).toBe(Math.min(...values));
+      const far = (v: number) => Math.abs(v - calc(about![1]!));
+      if (about) expect(values.toSorted((a, b) => far(a) - far(b))[0], about[1]).toBe(q.ans);
+    }
+  });
+  it.skipIf(ON_PURPOSE.has(id))('the options differ also for a child who reads without nikud', () => {
+    for (const q of qs) {
+      const shown = (q.opts ?? []).map((o) => plain(String(o.h ?? o.l)));
+      expect(new Set(shown).size, shown.join(' | ')).toBe(shown.length);
+    }
+  });
   it.skipIf(ON_PURPOSE.has(id))('Hebrew nikud is spelled right', () => {
     for (const q of qs) expect(nikudErrors(textOf(q)), textOf(q)).toEqual([]);
   });
@@ -102,17 +128,17 @@ it('a round of ten never runs out of questions: every story and question bank ho
 
 describe('word lists', () => {
   it('English ABC, words, colors and numbers are spelled right', () => {
-    const all = [...ABC.map((a) => a[1]!), ...VOCAB.map((v) => v[0]!), ...COLORS.map((c) => c[0]!), ...NUMS];
+    const all = [...ABC.map((a) => a[1]), ...VOCAB.map((v) => v[0]), ...COLORS.map((c) => c[0]), ...NUMS];
     expect(all.flatMap((w) => notEnglish(w.replace(/-/g, ' ')))).toEqual([]);
   });
   it('each ABC word starts with its letter', () => {
-    for (const [L, w] of ABC) expect(w![0]!.toUpperCase()).toBe(L);
+    for (const [L, w] of ABC) expect(w[0]!.toUpperCase()).toBe(L);
   });
   it('each Hebrew picture word starts with its letter', () => {
-    for (const [, w, L] of WORDS) expect(w.replace(/[\u0591-\u05C7]/g, '')[0]).toBe(L);
+    for (const [, w, L] of WORDS) expect(plain(w)[0]).toBe(L);
   });
   it('every picture is one emoji that phones can draw', () => {
-    const pics = [...ABC.map((a) => a[2]!), ...VOCAB.map((v) => v[2]!), ...WORDS.map((w) => w[0])];
+    const pics = [...ABC.map((a) => a[2]), ...VOCAB.map((v) => v[2]), ...WORDS.map((w) => w[0])];
     for (const e of pics) expect(e, e).toMatch(/^\p{RGI_Emoji}$/v);
   });
   it('reading questions: the answer is not also listed as wrong', () => {

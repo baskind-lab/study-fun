@@ -6,6 +6,7 @@
   import { G, end, nextQuestion } from '../round.ts';
   import { SQ_STEPS, newSquishy, squish, squishySVG, wobble } from '../cabin/squishy.ts';
   import type { Question } from '../types.ts';
+  import CodePath from './CodePath.svelte';
   import AskedQuestion from './AskedQuestion.svelte';
   import Choices from './Choices.svelte';
   import DrawLetter from './DrawLetter.svelte';
@@ -21,6 +22,7 @@
 
   /** How each kind of question is answered; a question with no kind has options to choose from. */
   const ANSWERS: Record<NonNullable<Question['type']>, Component<{ q: Question; children: Snippet }>> = {
+    code: CodePath,
     draw: DrawLetter,
     order: PutInOrder,
     pay: PayWithCoins,
@@ -32,7 +34,7 @@
   const r = G!;
   let q = $state.raw(nextQuestion()),
     good = $state<boolean[]>([]), // the questions so far: right at the first try or not
-    asked = $state(r.i), // the bar moves when a question opens
+    asked = $state(r.i), // the star on top moves when a question opens
     parts = $state(r.i), // the squishy grows when it is answered
     missed = $state(false), // a wrong try at this question: help is offered
     screen = $state<HTMLElement>(),
@@ -65,9 +67,7 @@
 </script>
 
 <h1 class="sr">{r.s.t} – {r.t.t}</h1>
-<TopBar back={r.back}>
-  <div class="bar"><i style:width="{(asked / r.n) * 100}%"></i></div>
-</TopBar>
+<TopBar back={r.back} title={r.s.t} behind={asked / r.n} />
 <div class="game" bind:this={screen}>
   <div class="picwrap">
     {#if r.task}<TaskBoard {good} n={r.n} />{:else}

@@ -1,6 +1,6 @@
 /** Weighing on real scales: as many apples, weights that make a sum, a missing number, and equal groups. */
 import type { QGen, Question, TopicsBy } from '../types.ts';
-import { numOpts, one, pick, rnd, shuffle, tips } from '../util.ts';
+import { grow, numOpts, one, pick, rnd, shuffle, tips } from '../util.ts';
 import { type Load, openScales } from '../cabin/scales.ts';
 import { GL } from '../progress.ts';
 import { tip } from './early-years.ts';
@@ -43,10 +43,10 @@ function makeUp(goal: number, n: number): Question {
     m(`${parts.join(' + ')} = ${goal}`),
   ]);
 }
-const kscale: QGen = (l) => {
-  if (l === 3) return makeUp(rnd(5, 8), 2);
-  const n = l === 1 ? rnd(2, 5) : rnd(4, 8),
-    there = l === 1 ? 0 : rnd(1, 3);
+const kscale: QGen = (l, level) => {
+  if (l === 3) return makeUp(rnd(level - 3, level), 2);
+  const n = rnd(grow(level, 2, 6), grow(level, 5, 9)),
+    there = l === 1 ? 0 : rnd(1, Math.min(3, n - 1));
   return asked(
     'כַּמָּה תַּפּוּחִים צָרִיךְ לָשִׂים, כְּדֵי שֶׁהַמֹּאזְנַיִם יִהְיוּ יְשָׁרִים?',
     n,
@@ -54,8 +54,8 @@ const kscale: QGen = (l) => {
     ['סוֹפְרִים אֶת הַתַּפּוּחִים בַּצַּד הַשֵּׁנִי, וְשָׂמִים אוֹתוֹ מִסְפָּר.', oneByOne(n)],
   );
 };
-const scale: QGen = (l) => {
-  const goal = [rnd(6, 10), rnd(11, 20), rnd(24, 60)][l - 1]!;
+const scale: QGen = (l, level) => {
+  const goal = rnd(grow(level, 6, 30), grow(level, 10, 60));
   if (Math.random() < 0.5) return makeUp(goal, l === 3 ? 3 : 2);
   const a = rnd(1, goal - 1),
     ans = goal - a;
@@ -69,9 +69,9 @@ const scale: QGen = (l) => {
 };
 const TIMES = { 2: 'שְׁתֵּי', 3: 'שָׁלוֹשׁ', 4: 'אַרְבַּע', 5: 'חָמֵשׁ' };
 /** `n` equal weights at every tap; harder, something is there already, or two sacks. */
-const scaleMul: QGen = (l) => {
+const scaleMul: QGen = (l, level) => {
   const n = one([2, 3, 4, 5] as const),
-    ans = rnd(2, l === 1 ? 6 : 10),
+    ans = rnd(grow(level, 2, 5), grow(level, 6, 12)),
     there = l === 1 ? 0 : rnd(1, 9),
     all = n * ans,
     goal = all + there,

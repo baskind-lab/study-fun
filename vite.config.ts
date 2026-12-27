@@ -23,6 +23,12 @@ const CSP = [
   'trusted-types default',
 ].join('; ');
 
+/** A file once fetched stays on the phone. Those not used for the longest time make room for new ones, or every version of a picture would stay for good. */
+const kept = (cacheName: string, maxEntries: number) => ({
+  handler: 'CacheFirst' as const,
+  options: { cacheName, expiration: { maxEntries, purgeOnQuotaError: true } },
+});
+
 /** What the Latin half of the fonts is used for: English words, digits and signs (they come with 200+ accented letters). */
 const LATIN = String.fromCharCode(...Array.from({ length: 95 }, (_, i) => 32 + i)) + '\u00a0©°×÷·–—‘’“”•…→−≠≤≥';
 
@@ -37,6 +43,7 @@ export default defineConfig({
   ...(process.env.VITEST && { resolve: { conditions: ['browser'] } }),
   // Fonts stay real files (never data: URLs), so the CSP can keep font-src 'self'; photos do not weigh on the scripts.
   build: {
+    license: { fileName: 'licenses.txt' }, // linked from the privacy page
     sourcemap: true, // where an error happened, and which code the browser tests ran; phones do not fetch it
     assetsInlineLimit: (file) => (/\.(woff2|webp|avif)$/.test(file) ? false : undefined),
   },
@@ -97,7 +104,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,json,webp,mp3}'],
         // what most visits do without is fetched when it is needed: the season's view, the big icons
         globIgnores: [
-          '**/{e2e-hooks,handwriting-model,tower-view}*.js',
+          '**/{e2e-hooks,handwriting-model,tower-view,code-blocks}*.js',
           '**/{winter,spring,summer,autumn}-*.webp', // and the world outside the cabin
           '**/*-standing-*.webp',
           '**/icon-*',
@@ -122,18 +129,15 @@ export default defineConfig({
           },
           {
             urlPattern: ({ url }) => /\.(woff2?|webp|avif)$/.test(url.pathname),
-            handler: 'CacheFirst',
-            options: { cacheName: 'fonts' },
+            ...kept('fonts', 500),
           },
           {
             urlPattern: ({ url }) => url.pathname.endsWith('.ogg'),
-            handler: 'CacheFirst',
-            options: { cacheName: 'noa' },
+            ...kept('noa', 1500),
           },
           {
-            urlPattern: ({ url }) => /\/(handwriting-model|tower-view|rapier)[^/]*$/.test(url.pathname),
-            handler: 'CacheFirst',
-            options: { cacheName: 'handwriting' /* and the tower */ },
+            urlPattern: ({ url }) => /\/(handwriting-model|tower-view|code-blocks|rapier)[^/]*$/.test(url.pathname),
+            ...kept('handwriting', 6), // and the tower, and the blocks of code
           },
         ],
       },

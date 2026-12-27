@@ -51,13 +51,13 @@ const texts = await page.evaluate(async (MOST) => {
       keep(shown);
     }
     const { ADVENTURES, choices, told } = await load('content/adventures'),
-      { BUILDS, CHOOSE, FAILED, says } = await load('journey');
+      { ARRIVED, BUILDS, CHOOSE, FAILED, says } = await load('journey');
     for (const { pages } of ADVENTURES)
       for (const page of Object.values(pages))
         sentences(`${told(page.text)} ${choices(page)}`).forEach((s) => all.add(s));
     for (const build of Object.keys(BUILDS))
       for (let n = 0; n <= 10; n++) sentences(says({ build, n }, true)).forEach((s) => all.add(s));
-    for (const s of [CHOOSE, FAILED].flatMap(sentences)) all.add(s);
+    for (const s of [ARRIVED, CHOOSE, FAILED].flatMap(sentences)) all.add(s);
     for (const t of topics) {
       const page = document.createElement('div');
       document.body.append(page);

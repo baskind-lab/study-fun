@@ -1,4 +1,4 @@
-/* Home: the greeting sign, the cuckoo clock, the doors, the daily path and the chest. */
+/* Home: the greeting sign, the cuckoo clock, the doors and the daily path. */
 
 .sign {
   position: relative;
@@ -146,6 +146,7 @@
   width: 80%;
   margin: 7% 10% 0;
   aspect-ratio: 100 / 150;
+  container-type: inline-size; /* the lettering on it is in shares of its width */
   perspective: 800px;
   border-radius: 50% 50% 0 0 / 24% 24% 0 0;
   box-shadow: 0 0 3px 1px #2a1708; /* the crack around it */
@@ -314,7 +315,7 @@
     linear-gradient(180deg, #ecd3a0, #c9a46b);
   border-bottom: 3px solid var(--a);
   color: #2f1a06;
-  font: 800 clamp(0.7rem, 3.9vw, 1.4rem)/1.15 var(--fun);
+  font: 800 min(1.4rem, 16cqi) / 1.15 var(--fun);
   transform: rotate(var(--tilt, 0deg));
   box-shadow:
     0 3px 5px rgba(0, 0, 0, 0.5),
@@ -346,11 +347,7 @@
 .plaque.loose {
   --tilt: 3deg;
 }
-.plaque.loose.left {
-  --tilt: -3deg;
-}
-.plaque.loose:not(.left)::after,
-.plaque.loose.left::before {
+.plaque.loose::after {
   translate: 1px -3px;
   scale: 1.25;
   box-shadow:
@@ -360,17 +357,12 @@
 }
 /* a screw fell out: only its hole is left, and the board hangs from the other one */
 .plaque.hangs {
-  --tilt: 8deg;
-  transform-origin: 6px 50%;
+  --tilt: -8deg;
+  transform-origin: calc(100% - 6px) 50%;
   transform: rotate(calc(var(--tilt) + var(--plumb, 0deg)));
   transition: transform 0.7s var(--spring);
 }
-.plaque.hangs.right {
-  --tilt: -8deg;
-  transform-origin: calc(100% - 6px) 50%;
-}
-.plaque.hangs.left::after,
-.plaque.hangs.right::before {
+.plaque.hangs::before {
   scale: 0.8;
   background: #1a0d03;
   box-shadow: 0 1px 0 rgba(255, 240, 210, 0.7);

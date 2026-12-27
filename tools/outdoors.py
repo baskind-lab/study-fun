@@ -3,13 +3,15 @@
 Needs `pip install bpy pillow openexr`. <folder> holds, from Poly Haven (CC0), models/<name>/<name>.gltf (1k), tex/<name>_{Diffuse,Displacement,Rough}.jpg (2k)
 and photos/<name>.jpg, the photographs all around ("tonemapped" HDRIs). The place is such a photograph; what is built is modelled, and stands in its light.
 One unit is a metre; x goes right, y away from the child, z up.
-<season>-<scene>.webp is the whole view with nothing built yet; -<n> is what the n-th part changes in it, and clear elsewhere; -front is what stands in
+<season>-<scene>.avif is the whole view with nothing built yet; -<n> is what the n-th part changes in it, and clear elsewhere; -front is what stands in
 front of the hero at the end, -sails the sails of the mill. -night and, when all is built, -lit is the light to be added to it in the dark: stars, the moon, and
 whatever shines. -depth says of every place how near it is (red), how much the wind moves it (green) and whether it is
 running water (blue): with it the picture moves (src/cabin/living-view.ts). src/cabin/outdoors.json says where each belongs, in percents of the view;
 `places` takes no picture, and only says again where the hero stands.
 """
 
+import base64
+import io
 import json
 import math
 import random
@@ -786,8 +788,9 @@ def bridge():
         ],
         front=front,
         wait=[(-3.4, -1.9, lambda: logs((0, 0, 0), 6, 1.2)), (3.7, 1.4, lambda: thing("wooden_crate_02", 1.3, (0, 0, 0), 0.5))],
-        stops=[(2.9, -1.7), (3.0, -0.5, 0.95)],
-        end=(0, 0, top(0)),
+        stops={0: (2.9, -1.7), 1: (3.0, -0.5, 0.95), 7: (1.5, 0, top(1.5)), 8: (0.2, 0, top(0.2))},
+        fenced=9,
+        end=(-1.7, 0, top(-1.7)),
     )
 
 
@@ -1022,7 +1025,7 @@ def mill():
         ],
         until={8: 10},  # with all four they turn, in a picture of their own
         wait=[(2.4, -0.8, lambda: logs((0, 0, 0), 6)), (-2.5, -0.9, lambda: thing("wooden_crate_02", 1.3, (0, 0, 0), 0.4))],
-        stops=[(1.6, -3.6), (-1.9, -3.4)],
+        stops={0: (1.6, -3.6), 5: (-1.9, -3.4)},
         end=(0.2, -2.3),
         hub=hub,
     )
@@ -1118,7 +1121,7 @@ def boat():
         until={0: 10},
         front=front,
         wait=[(3.0, -0.4, lambda: logs((0, 0, 0), 6, 0.3)), (-3.1, -0.9, lambda: thing("wooden_crate_02", 1.3, (0, 0, 0), 0.5))],
-        stops=[(1.6, -2.6), (-1.4, -2.7)],
+        stops={0: (1.6, -2.6), 5: (-1.4, -2.7)},
         end=(0.95, 0, 0.35),
     )
 
@@ -1174,7 +1177,7 @@ def sled():
             [rod((-1.45, 0.6, 0.9), (-1.45, 0.6, 2.05), 0.05, DARK), rod((-1.4, 0.6, 2.0), (-1.95, 0.6, 2.0), 0.04, DARK), *lantern((-1.85, 0.6, 1.45), 0.5)],
         ],
         wait=[(2.9, 1.2, lambda: logs((0, 0, 0), 6)), (-2.4, 1.6, lambda: thing("wooden_crate_02", 1.3, (0, 0, 0), 0.3))],
-        stops=[(-1.25, -4.0), (1.4, -4.1)],
+        stops={0: (1.4, -4.1), 5: (-1.25, -4.0)},
         end=(0.45, -0.1, 1.15),
     )
 
@@ -1260,7 +1263,7 @@ def depth():
     above = np.array([z - ground(x, y) if k == 1 else 0 for (x, y, z), k in zip(place.reshape(-1, 3).tolist(), kind.ravel())]).reshape(kind.shape)
     wind = np.clip(above / 7, 0, 1) ** 0.7
     # the photographed trees: whatever is dark against the sky
-    light = np.asarray(Image.open(OUT / f"{SEASON}-{SCENE}.webp").convert("L").resize(sky.shape[::-1]), float)
+    light = np.asarray(Image.open(OUT / f"{SEASON}-{SCENE}.avif").convert("L").resize(sky.shape[::-1]), float)
     horizon = seen(camera.location + Vector((0, 1000, 0)))[1] / 100 * sky.shape[0]
     high = np.clip((horizon - np.arange(sky.shape[0]))[:, None] / sky.shape[0] * 4, 0, 1)
     wind = np.maximum(wind, 0.25 * high * sky * (light < 0.75 * np.percentile(light[sky], 90)))
@@ -1273,21 +1276,32 @@ def depth():
 
 
 def graded(im):
-    """A little deeper than the photograph: darker shades, brighter lights, and more of the colour where there is little of it. Place by place, so a piece still fits its picture."""
+    """Livelier than the photograph: darker shades and brighter lights, and more of the colour where there is little of it. Place by place, so a piece still fits its picture."""
     a = np.asarray(im.convert("RGBA"), float) / 255
-    c = a[..., :3]
-    c = c + 0.18 * (c * c * (3 - 2 * c) - c)
+    return Image.fromarray((np.dstack([lively(richer(a[..., :3], 0.18, 1.14, 0.12)), a[..., 3]]) * 255 + 0.5).astype("uint8"))
+
+
+def richer(c, contrast, colour, less):
+    c = c + contrast * (c * c * (3 - 2 * c) - c)
     gray, strong = c @ (0.3, 0.59, 0.11), np.ptp(c, axis=-1)
-    c = gray[..., None] + (c - gray[..., None]) * (1.14 - 0.12 * strong)[..., None]
-    return Image.fromarray((np.dstack([np.clip(c, 0, 1), a[..., 3]]) * 255 + 0.5).astype("uint8"))
+    return np.clip(gray[..., None] + (c - gray[..., None]) * (colour - less * strong)[..., None], 0, 1)
 
 
-def shot(name, wide=W, quality=82, share=None, clear=False, before=None):
+def lively(c):
+    """The sky's light in the shades, warm sun in the lights, and deep colours."""
+    gray = (c @ (0.3, 0.59, 0.11))[..., None]
+    c = c * (1 + 0.45 * gray * np.clip(1 - gray / 0.5, 0, 1) ** 2 + 0.16 * np.clip(1 - gray / 0.5, 0, 1))
+    c = c * (1 + np.clip((gray - 0.45) / 0.55, 0, 1) * (0.025, 0.008, -0.02))
+    return richer(c, 0.22, 1.36, 0.36)
+
+
+def shot(name, wide=W, quality=58, share=None, clear=False, before=None):
     """Renders the view, or a share of it ([left, top, width, height] in percents), into a file `wide` pixels wide; only what is not as in the picture `before`, if given. Returns the picture."""
     r.use_border = r.use_crop_to_border = bool(share)
     if share:
         left, top, w, h = [v / 100 for v in share]
-        r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = left, left + w, 1 - top - h, 1 - top
+        # Blender cuts off to whole pixels: from the middle of one it is never the one before
+        r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = left + 0.5 / W, left + w + 0.5 / W, 1 - top - h + 0.5 / H, 1 - top + 0.5 / H
     r.film_transparent = clear
     r.filepath = str(OUT / f"{SEASON}-{SCENE}{name}.png")
     bpy.ops.render.render(write_still=True)
@@ -1298,7 +1312,7 @@ def shot(name, wide=W, quality=82, share=None, clear=False, before=None):
         k = r.resolution_percentage / 100
         im = changes(before, im, (round(share[0] / 100 * W * k), round(share[1] / 100 * H * k)))
     small = im.resize((wide, round(im.height * wide / im.width)), Image.LANCZOS) if im.width > wide else im
-    (small if clear or before else small.convert("RGB")).save(OUT / f"{SEASON}-{SCENE}{name}.webp", quality=quality, method=6)
+    (small if clear or before else small.convert("RGB")).save(OUT / f"{SEASON}-{SCENE}{name}.avif", quality=quality, speed=3)
     return im
 
 
@@ -1306,10 +1320,16 @@ def changes(whole, piece, at):
     """The piece, clear wherever it is as it was in the whole; and the whole goes on with the piece in it."""
     piece = piece.convert("RGB")
     was = whole.crop((*at, at[0] + piece.width, at[1] + piece.height)).convert("RGB")
-    much = ImageChops.difference(was, piece)
-    red, green, blue = much.split()
-    much = ImageChops.lighter(ImageChops.lighter(red, green), blue).filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1))
-    clear = much.point(lambda v: 255 * smooth(5, 16, v))
+    soft = ImageFilter.GaussianBlur(4)
+
+    def much(a, b):
+        red, green, blue = ImageChops.difference(a, b).split()
+        return ImageChops.lighter(ImageChops.lighter(red, green), blue)
+
+    fine = much(was, piece).filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1))
+    # leaves and grass are never twice quite the same: only where a soft look also sees a change is there one
+    real = much(was.filter(soft), piece.filter(soft)).point(lambda v: 255 * (v > 5)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(2))
+    clear = ImageChops.multiply(fine.point(lambda v: 255 * smooth(5, 16, v)), real)
     out = piece.convert("RGBA")
     out.putalpha(clear)
     whole.paste(piece, at, clear)
@@ -1366,13 +1386,13 @@ def main():
             return places
         shot("")
         fall_dark()
-        shot("-night", quality=75)
+        shot("-night", quality=50)
         depth()
         return places
     if SCENE == "window":
         shot("")
         fall_dark()
-        shot("-night", quality=75)
+        shot("-night", quality=50)
         depth()
         return {}
 
@@ -1390,7 +1410,7 @@ def main():
     end = it["end"]
     # two numbers are a place on the ground; three, on what is built
     stands_at = lambda p: spot.matrix_world @ Vector(p) if len(p) == 3 else on_ground(home[0] + p[0], home[1] + p[1])
-    stops = [stands_at(p) for p in it["stops"]]
+    stops = {n: stands_at(p) for n, p in it["stops"].items()}  # where to go once so many parts stand
     until = it.get("until", {})
     ashore = spot.matrix_world.copy()
 
@@ -1408,10 +1428,10 @@ def main():
     def people():
         build(len(parts))
         return {
-            "stops": [person(p) for p in stops],
+            "stops": [[n, person(p)] for n, p in stops.items()],
             "end": person(stands_at(end)),
             "shadow": shadow(stops[0]),
-        }
+        } | {k: it[k] for k in ("fenced",) if k in it}
 
     if NO_PICTURES:
         return people()
@@ -1479,14 +1499,22 @@ def main():
     fall_dark()
     for n, name in ((0, "-night"), (len(parts), "-lit")):
         build(n)
-        shot(name, quality=75)
+        shot(name, quality=50)
     build(0)
     depth()
     return places
 
 
+def blurred():
+    """The view in a hundred or two of bytes, to be seen until the picture comes."""
+    im, out = Image.open(OUT / f"{SEASON}-{SCENE}.avif").convert("RGB"), io.BytesIO()
+    im.resize((16, round(16 * im.height / im.width)), Image.LANCZOS).save(out, "WEBP", quality=50, method=6)
+    return "data:image/webp;base64," + base64.b64encode(out.getvalue()).decode()
+
+
 places = main()
 if not QUICK:
+    places["blur"] = blurred()
     known, name = json.loads(PLACES.read_text()), f"{SEASON}-{SCENE}"
     PLACES.write_text(json.dumps(known | {name: (known[name] if NO_PICTURES else {}) | places}))
 else:

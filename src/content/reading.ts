@@ -4,16 +4,13 @@
  * and saying English words aloud, checked by speech recognition.
  */
 import type { QGen, QOption, TopicsBy } from '../types.ts';
-import { numOpts, one, others, pick, rnd, shuffle } from '../util.ts';
+import { forLevel, numOpts, one, others, pick, rnd, shuffle, wordOpts } from '../util.ts';
 import { G_ } from './games.ts';
 import { spk } from './learn-pages.ts';
 import { GL } from '../progress.ts';
 import { tip } from './early-years.ts';
 import { canTalk } from '../device/speech.ts';
 import { byFives, oneByOne } from './solution-steps.ts';
-
-const four = (ans: string, wrong: readonly string[], extra: Partial<QOption> = {}): QOption[] =>
-  shuffle([ans, ...pick(wrong, 3)]).map((v) => ({ v, l: v, w: 1, ...extra }));
 
 /* ---------- syllables: a letter with a vowel sign, read aloud ---------- */
 const CONS = ['בּ', 'מ', 'ל', 'ס', 'ר', 'נ', 'ד', 'תּ', 'שׁ', 'פּ', 'כּ', 'ג'];
@@ -48,7 +45,7 @@ const ksyl: QGen = (l) => {
     return {
       q: 'איזו מילה מתאימה לתמונה?',
       html: `<div class="big">${pic}</div>`,
-      opts: four(
+      opts: wordOpts(
         w,
         SHORT.map((x) => x[1]).filter((x) => x !== w),
       ),
@@ -64,7 +61,7 @@ const ksyl: QGen = (l) => {
     q: 'שומעים ובוחרים: איזו הברה שמעתם?',
     say: ans,
     html: '<div class="big">👂</div>',
-    opts: four(
+    opts: wordOpts(
       ans,
       wrong.filter((x) => x !== ans),
     ),
@@ -78,8 +75,12 @@ const frame = (a: number, b = 0) =>
     { length: 10 },
     (_, i) => `<i class="${i < a ? 'on' : i < a + b ? 'on two' : ''}"></i>`,
   ).join('')}</div>`;
-const kten: QGen = (l) => {
-  if (l === 1) {
+/** What the ten-frame asks at each level: how many dots, how many are missing, how many together. */
+const FRAME_ASKS = ['dots', 'dots', 'both', 'both', 'missing', 'missing', 'mixed', 'mixed', 'together', 'together'];
+const kten: QGen = (_, l) => {
+  const kind =
+    { both: one(['dots', 'missing']), mixed: one(['missing', 'together']) }[FRAME_ASKS[l - 1]!] ?? FRAME_ASKS[l - 1];
+  if (kind === 'dots') {
     const n = rnd(1, 10);
     return {
       q: 'כמה נקודות יש במסגרת?',
@@ -90,7 +91,7 @@ const kten: QGen = (l) => {
       how: ['שורה מלאה היא 5. סופרים ממנה והלאה.', byFives(n)],
     };
   }
-  if (l === 2) {
+  if (kind === 'missing') {
     const n = rnd(1, 9);
     return {
       q: 'כמה חסר עד 10?',
@@ -180,16 +181,80 @@ const LONG: [string, string, [string, string, string[]][]][] = [
       ['מה מאיה אוהבת, לפי הסיפור?', 'להתבונן בציפורים', ['לשחק כדור', 'לבשל', 'לשחות']],
     ],
   ],
+  [
+    'הבלון של אורי',
+    'אורי קנה בלון הליום אדום וקשר אותו לתיק. בדרך הביתה הקשר נפתח, והבלון עלה מעל העצים ומעל הבתים עד שנעשה נקודה קטנה. אורי היה עצוב, אבל אחותו אמרה: "עכשיו מישהו רחוק יסתכל למעלה ויחייך." באותו ערב כתב אורי סיפור על מסע של בלון.',
+    [
+      ['למה עף הבלון?', 'כי הקשר נפתח', ['כי הרוח קרעה את התיק', 'כי אורי שחרר אותו בכוונה', 'כי אחותו משכה אותו']],
+      [
+        'איך ניחמה אותו אחותו?',
+        'היא חשבה על מישהו שישמח לראות את הבלון',
+        ['היא קנתה לו בלון חדש', 'היא רצה אחרי הבלון', 'היא אמרה לו לא לבכות'],
+      ],
+      ['מדוע נראה הבלון כמו נקודה?', 'כי הוא התרחק מאוד', ['כי הוא התפוצץ', 'כי הוא התכווץ מהקור', 'כי ירד לילה']],
+      ['איך עזר לאורי מה שקרה?', 'הוא קיבל רעיון לסיפור', ['הוא למד לקשור קשר', 'הוא מצא את הבלון', 'הוא קיבל מתנה']],
+    ],
+  ],
+  [
+    'איך נוצרת פנינה',
+    'הצדפה חיה בקרקעית הים. לפעמים נכנס לתוכה גרגר זעיר שמפריע לה. היא לא יכולה להוציא אותו, ולכן היא עוטפת אותו בשכבה חלקה ומבריקה, ואחר כך בעוד שכבה ועוד אחת. אחרי כמה שנים נעשה הגרגר פנינה. ככל שעובר יותר זמן, הפנינה גדולה יותר.',
+    [
+      ['מה גורם לצדפה להתחיל ליצור פנינה?', 'גרגר זעיר שנכנס לתוכה', ['אור השמש', 'דג שעובר לידה', 'גל חזק']],
+      ['למה הצדפה עוטפת את הגרגר?', 'כי הוא מפריע לה', ['כדי לאכול אותו', 'כדי להתקשט', 'כדי למכור אותו']],
+      [
+        'מה אפשר להסיק על פנינה גדולה מאוד?',
+        'היא נוצרה במשך שנים רבות',
+        ['היא נוצרה ביום אחד', 'היא קלה מאוד', 'היא באה מצדפה צעירה'],
+      ],
+      ['מהי מטרת הקטע?', 'להסביר תהליך בטבע', ['לספר בדיחה', 'למכור תכשיטים', 'לתאר טיול לים']],
+    ],
+  ],
+  [
+    'ההצבעה בכיתה',
+    'בכיתה ד׳ 2 היה צריך לבחור לאן לתרום את הכסף מהיריד. חצי מהילדים רצו לתרום לכלבייה, וחצי – לספרייה. נגה הציעה: "נקנה ספרים על כלבים, נקרא אותם בספרייה, ואחר כך נתנדב בכלבייה." כולם הסכימו, ואף אחד לא הרגיש שהפסיד.',
+    [
+      ['על מה הייתה המחלוקת?', 'לאן לתרום את הכסף', ['איזה כלב לאמץ', 'מי ינהל את היריד', 'איזה ספר לקרוא']],
+      ['מה הייתה ההצעה של נגה?', 'פתרון שמשלב את שני הרעיונות', ['לא לתרום בכלל', 'להטיל מטבע', 'לתרום רק לספרייה']],
+      [
+        'למה אף אחד לא הרגיש שהפסיד?',
+        'כי התחשבו בשני הצדדים',
+        ['כי הכסף נגמר', 'כי כולם קיבלו פרס', 'כי המורה החליטה'],
+      ],
+      ['איזו מילה מתארת את נגה?', 'יצירתית', ['קמצנית', 'ביישנית', 'כועסת']],
+    ],
+  ],
+  [
+    'הסלע שבדרך',
+    'מלך אחד הניח סלע גדול באמצע הדרך והסתתר כדי לראות מה יקרה. סוחרים עשירים עקפו את הסלע והתלוננו. אז הגיעה איכרה עם סל ירקות כבד. היא הניחה את הסל, דחפה בכל כוחה והזיזה את הסלע הצידה. במקום שבו עמד הסלע מצאה ארנק עם מטבעות ופתק: "לכל מכשול יש הזדמנות."',
+    [
+      ['מי הזיז את הסלע?', 'האיכרה', ['המלך', 'הסוחרים', 'החיילים']],
+      ['למה הסתתר המלך?', 'כדי לראות איך אנשים ינהגו', ['כי הוא פחד', 'כדי לגנוב ירקות', 'כי ירד גשם']],
+      [
+        'במה היו הסוחרים שונים מהאיכרה?',
+        'הם התלוננו ולא עשו דבר',
+        ['הם עזרו לה לדחוף', 'הם היו עניים', 'הם הניחו את הסלע'],
+      ],
+      [
+        'מה פירוש הפתק?',
+        'מי שמתמודד עם קושי יכול להרוויח',
+        ['אסור לשים סלעים', 'כסף נמצא תמיד בדרך', 'עדיף לעקוף קשיים'],
+      ],
+    ],
+  ],
 ];
-const compx: QGen = () => {
-  const [title, text, qs] = one(LONG),
-    [q, ans, wrong] = one(qs);
+const compx: QGen = (_, l) => {
+  const [title, text, q, ans, wrong] = one(
+    forLevel(
+      LONG.flatMap(([title, text, qs]) => qs.map((x) => [title, text, ...x] as const)),
+      l,
+    ),
+  );
   return {
     q,
     say: text,
     noAuto: 1,
     html: `<div class="passage"><b>${title}</b><br>${text}</div>`,
-    opts: four(ans, wrong),
+    opts: wordOpts(ans, wrong),
     ans,
   };
 };
@@ -234,15 +299,22 @@ const CVC: [word: string, pic: string][] = [
   ['pot', '🍲'],
   ['leg', '🦵'],
   ['bug', '🐛'],
+  ['bag', '👜'],
+  ['web', '🕸️'],
+  ['map', '🗺️'],
+  ['nut', '🌰'],
+  ['van', '🚐'],
+  ['rat', '🐀'],
+  ['log', '🪵'],
 ];
-const ephon: QGen = (l) => {
+const ephon: QGen = (l, level) => {
   if (l === 1) {
-    const g = one(RHYMES),
+    const g = one(forLevel(RHYMES, level, 6)),
       [w, ans] = pick(g, 2) as [string, string],
       wrong = RHYMES.filter((x) => x !== g).flatMap((x) => x);
-    return { q: `איזו מילה מתחרזת עם ${w}?`, say: w, lang: 'en', opts: four(ans, wrong, { en: 1 }), ans };
+    return { q: `איזו מילה מתחרזת עם ${w}?`, say: w, lang: 'en', opts: wordOpts(ans, wrong, { en: 1 }), ans };
   }
-  const [w, pic] = one(CVC);
+  const [w, pic] = one(forLevel(CVC, level));
   if (l === 2) {
     const v = w[1]!;
     return {
@@ -250,7 +322,7 @@ const ephon: QGen = (l) => {
       say: w,
       lang: 'en',
       html: `<div class="big">${pic}</div><div class="big eword" dir="ltr">${w[0]} _ ${w[2]}</div>`,
-      opts: four(
+      opts: wordOpts(
         v,
         ['a', 'e', 'i', 'o', 'u'].filter((x) => x !== v),
         { en: 1 },

@@ -1,4 +1,5 @@
 // Every kind of answer in a practice round, by its own controls: a wrong try is marked and explained, a right one moves on.
+import { shortest } from '../unit/coding-answer.ts';
 import { draw, expect, inRound, test } from './site.mjs';
 
 const bare = (t) => t.normalize('NFD').replace(/[\u0591-\u05C7]/g, ''),
@@ -103,7 +104,7 @@ test('putting nikud on a word', async ({ page, site }) => {
       await mark.click();
       continue;
     }
-    await page.locator('#typed').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await page.locator('.kb.nik').evaluate((e) => e.scrollIntoView({ block: 'end' }));
     await page.waitForTimeout(100);
     const [a, b] = [await mark.boundingBox(), await letter.boundingBox()];
     expect(b.y, 'the word and the marks fit on a phone screen together').toBeGreaterThan(0);
@@ -311,3 +312,61 @@ test('saying a word', async ({ page, site }) => {
   await page.click('#sayb');
   await accepted(page);
 });
+
+/** Builds a program as a child does: tap by tap, and the number of a loop from its list. */
+async function build(page, steps) {
+  for (const s of steps) {
+    await page.click(`[data-kind="${s.do}"]`);
+    if (s.do !== 'repeat') continue;
+    const loop = page.locator('.program .blocklySelected').first();
+    await loop.locator('.blocklyDropdownField').first().click();
+    await page.locator('.blocklyMenuItem', { hasText: String(s.times) }).click();
+    await build(page, s.steps);
+    await loop.locator('.blocklyImageField').first().click(); // what comes next is after the loop
+  }
+}
+const heroAt = (page) => page.locator('.goes').getAttribute('data-at');
+for (const [topic, level, gr] of [
+  ['kcode', 1, 1],
+  ['code', 3, 3],
+  ['code', 9, 4],
+])
+  test(`coding: ${topic}, level ${level}`, async ({ page, site }) => {
+    await site.set({ gr, lv: { [`logic-${topic}`]: level } });
+    await open({ page, site }, `logic-${topic}`, () => G.q.type === 'code');
+    await expect(page.locator('[data-kind] img').first()).toBeVisible(); // the blocks are here
+    const trail = await page.evaluate(() => G.q.code),
+      start = trail.cells[0].join();
+    await page.click('#run');
+    await expect(fb(page)).toContainText(/\S/); // nothing to run yet
+    expect(await wrong(page)).toBe(0);
+
+    // on the way, but too short: the hero comes back and the program stays
+    const program = shortest(trail),
+      flat = shortest({ ...trail, blocks: trail.blocks.filter((b) => b !== 'repeat') });
+    await build(page, flat.slice(0, 1));
+    await page.click('#run');
+    await expect(fb(page)).toContainText(/\S/);
+    await expect(page.locator('#run')).toBeEnabled();
+    expect(await heroAt(page)).toBe(start);
+    expect(await wrong(page)).toBe(0);
+    await page.click('#unblock');
+    await expect(page.locator('#unblock')).toBeDisabled();
+
+    // off the trail
+    const off = trail.blocks.includes('ahead')
+      ? Array.from({ length: Math.min(trail.most, 6) }, () => ({ do: 'ahead' }))
+      : trail.blocks
+          .filter((b) => b !== flat[0].do && b !== 'repeat')
+          .slice(0, 1)
+          .map((b) => ({ do: b }));
+    await build(page, off);
+    await page.click('#run');
+    await expect.poll(() => wrong(page)).toBe(1);
+    await expect(page.locator('#run')).toBeEnabled();
+    for (const _ of off) await page.click('#unblock');
+
+    await build(page, program);
+    await page.click('#run');
+    await accepted(page);
+  });

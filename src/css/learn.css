@@ -820,13 +820,16 @@ button.bill:active {
 }
 .ilmap text {
   fill: #3b2414;
-  text-anchor: end;
+  text-anchor: start; /* a Hebrew name starts at the point, and goes left */
 }
 .ilmap .marks text {
   font-size: 7px;
 }
 .ilmap .sm {
   font-size: 4.2px;
+}
+.ilmap .east {
+  text-anchor: end;
 }
 /* the ten-frame: two rows of five */
 .tenf {

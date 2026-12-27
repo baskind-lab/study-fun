@@ -1,0 +1,144 @@
+/* Coding: the woods, seen from above and a little from the front. The ground lies back, and what stands on it stands up again. */
+.woods {
+  --cell: calc(100cqw / var(--cols));
+  --lies: 50deg;
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: calc(var(--cols) / (var(--rows) * 0.72));
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(#16301a, #2f5a26);
+  box-shadow: inset 0 0 0 2px rgba(40, 20, 5, 0.6);
+  perspective: 900px;
+  perspective-origin: 50% 20%;
+  direction: ltr;
+}
+.woods .ground {
+  position: absolute;
+  inset: auto calc(-3 * var(--cell)) 0;
+  height: calc(var(--rows) * var(--cell));
+  background: var(--grass) 0 0 / calc(3.2 * var(--cell));
+  transform-origin: 50% 100%;
+  transform: rotateX(var(--lies));
+  transform-style: preserve-3d;
+}
+/* the ground goes on into the dark of the woods */
+.woods .ground::before {
+  content: '';
+  position: absolute;
+  inset: calc(-5 * var(--cell)) 0 100%;
+  background: linear-gradient(rgba(12, 26, 12, 0.92), rgba(12, 26, 12, 0.25)), var(--grass);
+  background-size: auto, calc(3.2 * var(--cell));
+}
+.woods svg {
+  position: absolute;
+  left: calc(3 * var(--cell));
+  width: calc(var(--cols) * var(--cell));
+}
+.woods .stands,
+.woods .faces {
+  position: absolute;
+  left: calc((var(--x) + 3) * var(--cell));
+  top: calc(var(--y) * var(--cell));
+}
+.woods .stands {
+  height: calc(var(--high) * var(--cell));
+  translate: -50% -100%;
+  transform-origin: 50% 100%;
+  transform: rotateX(calc(-1 * var(--lies)));
+  filter: drop-shadow(0 2px 2px rgba(10, 20, 0, 0.45));
+}
+.woods .goes {
+  aspect-ratio: 0.8;
+}
+.woods .goes,
+.woods .faces {
+  transition:
+    left var(--ms) linear,
+    top var(--ms) linear,
+    rotate 0.3s;
+}
+.woods .goes img {
+  width: 100%;
+  height: 100%;
+}
+.woods .goes.mirrored img {
+  scale: -1 1;
+}
+/* where the next step leads */
+.woods .faces {
+  width: calc(0.34 * var(--cell));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.woods .faces::before {
+  content: '';
+  position: absolute;
+  inset: -150% 0 150%;
+  background: #ffd54a;
+  clip-path: polygon(50% 0, 100% 62%, 66% 62%, 66% 100%, 34% 100%, 34% 62%, 0 62%);
+}
+.coded {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 10px 0 0;
+}
+.coded .full {
+  color: var(--p-red);
+}
+.bench {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+.program {
+  position: relative;
+  min-height: 270px;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 2px rgba(90, 53, 25, 0.5);
+}
+.program.runs {
+  pointer-events: none;
+}
+/* the package measures it: always all of the bench */
+.program .injectionDiv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+/* the blocks are of painted wood */
+.program .blocklyDraggable {
+  filter: drop-shadow(0 2px 1px rgba(40, 15, 0, 0.4));
+}
+.kinds {
+  flex-direction: column;
+  justify-content: start;
+  margin: 0;
+  direction: rtl;
+}
+.kinds button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+  padding: 0 12px;
+  background: var(--grain-h), #3b8a3f;
+  color: #fff;
+  font-size: 1.1rem;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+}
+.kinds [data-kind^='turn'] {
+  background: var(--grain-h), #2f6fb0;
+}
+.kinds [data-kind='repeat'] {
+  background: var(--grain-h), #a8501a;
+}
+.kinds button:disabled {
+  opacity: 0.5;
+}
+.kinds img {
+  width: 24px;
+}

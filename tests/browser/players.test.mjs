@@ -16,14 +16,14 @@ import {
 const cards = (page) => page.locator('.pcard');
 
 test('after signing out the site asks who plays, and no screen opens without a player', async ({ page, site }) => {
-  await page.click('.menub');
+  await page.click('[popovertarget="mine"]');
   await page.click('[data-exit]');
   await expect(cards(page)).toHaveCount(1);
   await site.go('shop');
   await expect(cards(page)).toHaveCount(1);
 });
 test('a guest gets in with one choice, plays, and leaves nothing behind', async ({ page, site }) => {
-  await page.click('.menub');
+  await page.click('[popovertarget="mine"]');
   await page.click('[data-exit]');
   await cards(page).waitFor();
   await site.go('shop');
@@ -40,7 +40,7 @@ test('a guest gets in with one choice, plays, and leaves nothing behind', async 
 });
 test('another player: added and deleted behind the lock, and switched to with a code', async ({ page, site }) => {
   await site.go('players');
-  await page.click('.lotto');
+  await page.click('.join');
   await unlock(page);
   await signUp(page, { name: 'שני', sex: 'f', gr: 2, code: [5, 6, 7, 8] });
   await site.go('players');
@@ -107,6 +107,36 @@ test('a saved backup opens again behind the lock, and a wrong file is turned awa
   await helpers(page).go('report');
   await expect(page.locator('#bksave')).toBeVisible();
 });
+test('a forgotten code: behind the parents’ lock a new one is pressed twice, and the player is in', async ({
+  page,
+  site,
+}) => {
+  await site.go('players');
+  await page.locator('.pcard .hc').first().click();
+  await page.click('#forgot');
+  await unlock(page);
+  const codes = page.locator('#codes');
+  const press = async (...code) => {
+    for (const k of code) await codes.locator(`[data-k="${k}"]`).click();
+    await page.waitForTimeout(250);
+  };
+  await press(5, 6, 7, 8);
+  await press(5, 6, 7, 9);
+  await expect(codes).toContainText('לא היו אותו דבר');
+  await press(5, 6, 7, 8);
+  await press(5, 6, 7, 8);
+  await expect(codes).toHaveCount(0);
+  await expect(page.locator('.outside')).toBeVisible();
+  // and from the menu, back to the one before
+  await page.click('[popovertarget="mine"]');
+  await page.click('#newcode');
+  await unlock(page);
+  await press(1, 2, 3, 4);
+  await press(1, 2, 3, 4);
+  await expect(page.locator('.toast')).toContainText('הקוד הוחלף');
+  await site.go('players');
+  await signIn(page);
+});
 test('the secret code is four dots in a row, one for each digit', async ({ page, site }) => {
   await site.go('players');
   await page.locator('.pcard .hc').first().click();
@@ -119,4 +149,20 @@ test('the secret code is four dots in a row, one for each digit', async ({ page,
     [eight, zero, nine, erase] = await Promise.all(['8', '0', '9', '⌫'].map(place));
   expect([zero.x, erase.x], 'as on a phone: 0 under the 8, and the eraser on its right').toEqual([eight.x, nine.x]);
   expect(erase.y).toBe(zero.y);
+});
+
+test.describe('before anyone signs up', () => {
+  test.use({ child: null });
+  test('the pages on privacy and accessibility are open, and lead back to signing up', async ({ page, site }) => {
+    for (const [name, title] of [
+      ['privacy', 'פרטיות'],
+      ['a11y', 'נגישות'],
+    ]) {
+      await page.locator(`.foot a[href="#${name}"]`).click();
+      await expect(page.locator('h1')).toHaveText(title);
+      expect(await site.hash()).toBe(`#${name}`);
+      await page.locator('.top .back').click();
+      await expect(page.locator('#pname')).toBeVisible();
+    }
+  });
 });

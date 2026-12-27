@@ -15,7 +15,7 @@ export function clockSVG(h: number, m: number, num = true) {
   if (num)
     for (let n = 1; n <= 12; n++) {
       const p = P((n * Math.PI) / 6, 65);
-      s += `<text x="${p[0]}" y="${+p[1] + 7}" text-anchor="middle" font-size="22" font-weight="800" fill="#3a2414" font-family="Rubik,sans-serif">${n}</text>`;
+      s += `<text x="${p[0]}" y="${+p[1]! + 7}" text-anchor="middle" font-size="22" font-weight="800" fill="#3a2414" font-family="Rubik,sans-serif">${n}</text>`;
     }
   const hand = (a: number, r: number, w: number, c: string) => {
     const p = P(a, r);
@@ -38,11 +38,13 @@ export function timeWords(h: number, m: number) {
   if (m === 45) return `רבע ל${HN[nx]}`;
   return m < 30 ? `${HN[h]} ו־${m} דקות` : `${60 - m} דקות ל${HN[nx]}`;
 }
-/** A time to read: whole hours in kindergarten, halves and quarters in grades 1–2, minutes from grade 3. */
-export const randTime = (l: number): Time => {
+/** The minutes to read, from easy to hard: a whole hour, a half, quarters, five by five, any minute. */
+const MINUTES = [1, 2, 4, 12, 60].map((parts) => Array.from({ length: parts }, (_, i) => (i * 60) / parts));
+/** A time to read: whole hours in kindergarten, up to quarters in grades 1–2, any minute from grade 3. */
+export const randTime = (level: number): Time => {
   const g = grOf(),
-    t = g <= 1 ? 1 : g <= 3 ? Math.min(l, 2) : l;
-  return [rnd(1, 12), t === 1 ? 0 : t === 2 ? one([0, 15, 30, 45]) : g >= 4 ? rnd(0, 59) : rnd(0, 11) * 5];
+    hardest = g <= 1 ? 0 : g <= 3 ? 2 : 4;
+  return [rnd(1, 12), one(MINUTES[Math.min(hardest, Math.floor(level / 2))]!)];
 };
 export function timeSet(l: number, ans: Time) {
   const set = new Map([[fmt(...ans), ans]]);

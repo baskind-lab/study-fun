@@ -1,4 +1,5 @@
 /** 🌲 The heroes a child can be: the friends of the cabin in the woods. Here are their pictures; films.ts makes them move. */
+import { me } from '../core.ts';
 import { esc } from '../util.ts';
 
 /** Each hero's name, and the colour behind it in the avatar. */
@@ -33,6 +34,8 @@ const BEFORE: Record<string, string> = {
 };
 
 export const heroOf = (id: string) => HEROES.find((h) => h.id === (BEFORE[id] ?? id)) ?? HEROES[0]!;
+/** The hero who plays now. */
+export const heroNow = () => heroOf((me()?.avatar ?? '').replace('h:', '')).id;
 const pictureOf = (h: { id: string }) => PICTURES[`../images/friends/${h.id}.webp`]!;
 /** A hero from head to foot. */
 export const standingPic = (id: string) => PICTURES[`../images/friends/${id}-standing.webp`]!;
@@ -51,9 +54,3 @@ export const avHTML = (a: string | undefined, s = 30) =>
   a?.startsWith('h:')
     ? `<span class="hav" style="width:${s}px;height:${s}px">${heroBadge(a.slice(2))}</span>`
     : esc(a || '🙂');
-/** Hash of the 4-digit code, so it is not stored as plain text. */
-export const codeHash = (c: string) => {
-  let h = 5381;
-  for (const ch of 'hmf:' + c) h = ((h << 5) + h + ch.charCodeAt(0)) | 0;
-  return h.toString(36);
-};

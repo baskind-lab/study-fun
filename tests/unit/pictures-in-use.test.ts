@@ -36,9 +36,9 @@ const USED = {
   ],
   outdoors: Object.entries({ ...PLACES, ...WINDOWS })
     .flatMap(([scene, view]) => [
-      ...each(scene, ['.webp', '-night.webp', '-depth.webp']),
-      ...('parts' in view ? each(`${scene}-`, ['lit.webp', ...view.parts.map((_, i) => `${i + 1}.webp`)]) : []),
-      ...(['front', 'sails'] as const).filter((x) => x in view).map((x) => `${scene}-${x}.webp`),
+      ...each(scene, ['.avif', '-night.avif', '-depth.webp']),
+      ...('parts' in view ? each(`${scene}-`, ['lit.avif', ...view.parts.map((_, i) => `${i + 1}.avif`)]) : []),
+      ...(['front', 'sails'] as const).filter((x) => x in view).map((x) => `${scene}-${x}.avif`),
     ])
     .concat('lantern.webp'),
 };

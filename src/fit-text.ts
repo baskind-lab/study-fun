@@ -19,7 +19,7 @@ function fit() {
   let long = [...document.querySelectorAll<HTMLElement>(PLACES)];
   for (const e of long) e.style.fontSize = '';
   // a little smaller each turn; a turn measures everything and only then writes, so the page is laid out once a turn
-  for (let turn = 0; turn < 5; turn++) {
+  for (let turn = 0; turn < 7; turn++) {
     const sizes = long.filter(tooLong).map((e) => [e, parseFloat(getComputedStyle(e).fontSize)] as const);
     if (!sizes.length) return;
     for (const [e, size] of sizes) e.style.fontSize = `${size * 0.9}px`;
@@ -32,7 +32,7 @@ const soon = () => {
   cancelAnimationFrame(asked);
   asked = requestAnimationFrame(fit);
 };
-new MutationObserver(soon).observe(app, { childList: true, subtree: true });
+new MutationObserver(soon).observe(app, { childList: true, characterData: true, subtree: true });
 // the size of the text and the readable font are set on the page itself
 new MutationObserver(soon).observe(document.documentElement, { attributeFilter: ['class', 'style'] });
 onNewWidth(soon);

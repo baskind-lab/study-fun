@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 await import('./quiet-app.ts');
-const { addTo, esc, numOpts, one, others, pick, quizOpts, rnd, season, seeded, shake, shuffle, tips, today } =
+const { addTo, esc, forLevel, numOpts, one, others, pick, rnd, season, seeded, shake, shuffle, tips, today, wordOpts } =
   await import('../../src/util.ts');
 
 const times = <T>(n: number, f: () => T) => Array.from({ length: n }, f),
@@ -59,6 +59,22 @@ describe('chance', () => {
   });
 });
 
+describe('what suits a level, of a list from the easy to the hard', () => {
+  const list = Array.from({ length: 40 }, (_, i) => i);
+  it('goes from the first half to the last, a little with every level', () => {
+    expect(forLevel(list, 1)).toEqual(list.slice(0, 20));
+    expect(forLevel(list, 10)).toEqual(list.slice(20));
+    for (let level = 2; level <= 10; level++) {
+      expect(forLevel(list, level)).toHaveLength(20);
+      expect(forLevel(list, level)[0]).toBeGreaterThan(forLevel(list, level - 1)[0]!);
+    }
+  });
+  it('is never too short for a round', () => {
+    expect(forLevel(list.slice(0, 16), 1)).toHaveLength(12);
+    expect(forLevel(list.slice(0, 5), 10)).toEqual([0, 1, 2, 3, 4]);
+  });
+});
+
 describe('answer options', () => {
   it.each([
     [0, 4, 0],
@@ -79,15 +95,15 @@ describe('answer options', () => {
     if (ans > min) expect(Math.min(...all)).toBeLessThan(ans);
     if (ans < 5) expect(all).toContain(min); // the lowest is allowed too
   });
-  it('a reading question is topped up from the other questions, with nothing twice', () => {
-    const Q = ['מי?', 'דני', ['רותי']] as const,
-      all = [Q, ['א', 'דני', []], ['ב', 'רותי', []], ['ג', 'בבית', []], ['ד', 'בגן', []], ['ה', 'מחר', []]] as const;
-    for (let i = 0; i < 50; i++) {
-      const v = quizOpts(Q, all).map((o) => o.v);
+  it('of words: the answer and 3 different wrong ones, each in its turn', () => {
+    const wrong = ['רותי', 'יוסי', 'תמר', 'נועם'],
+      seen = times(100, () => wordOpts('דני', wrong).map((o) => o.v));
+    for (const v of seen) {
       expect(new Set(v).size).toBe(4);
-      expect(v).toEqual(expect.arrayContaining(['דני', 'רותי']));
+      expect(v).toContain('דני');
     }
-    expect(quizOpts(Q, all)[0]).toMatchObject({ w: 1 });
+    expect(new Set(seen.flat())).toEqual(new Set(['דני', ...wrong]));
+    expect(wordOpts('דני', wrong, { en: 1 })[0]).toMatchObject({ w: 1, en: 1 });
   });
 });
 

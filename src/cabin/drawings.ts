@@ -39,7 +39,7 @@ const rivets = (xs: number[], y: number) =>
   xs.map((x) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#a5a5ad"/>`).join('');
 const BOX = `<path d="M7 33h58v23q0 3-3 3H10q-3 0-3-3z" fill="url(#paint-wood)" stroke="#2e1a0b" stroke-width="1.5"/><path d="M8 41h56M8 50h56" stroke="#3b210d" stroke-width="1" opacity=".7"/><path d="M13 45q9-2 18 0t20 0M12 54q12-1 22 0t24-1" fill="none" stroke="#3b210d" stroke-width=".6" opacity=".5"/>
 <path d="M14 33h6v26h-6zM52 33h6v26h-6z" fill="url(#paint-iron)" stroke="#17171a" stroke-width=".6"/>${rivets([17, 55], 38)}${rivets([17, 55], 54)}`;
-/** The weekly chest: oak and iron, shut or open on its gold. */
+/** The chest at the end of the daily path: oak and iron, shut or open on its gold. */
 export const chestArt = (open: boolean) =>
   craft(
     '0 0 72 64',
@@ -63,13 +63,17 @@ export const satchelArt = craft(
   `<path d="M26 14q0-10 10-10t10 10" fill="none" stroke="#4a240c" stroke-width="4"/><rect x="10" y="14" width="52" height="45" rx="7" fill="url(#paint-leather)" stroke="#3a1b08" stroke-width="1.5"/><path d="M10 21q0-7 7-7h38q7 0 7 7v13q-13 7-26 7t-26-7z" fill="#a9602a" stroke="#3a1b08" stroke-width="1.5"/><path d="M13 21q0-4 4-4h38q4 0 4 4v11q-12 6-23 6t-23-6z" fill="none" stroke="#f0c48a" stroke-width="1" stroke-dasharray="3 2.5" opacity=".8"/>
 <g><path d="M20 30h7v18h-7zM45 30h7v18h-7z" fill="#5f2d0e" stroke="#3a1b08"/><g fill="none" stroke="#e3b040" stroke-width="2"><rect x="18.5" y="38" width="10" height="7" rx="1.5"/><rect x="43.5" y="38" width="10" height="7" rx="1.5"/></g></g>`,
 );
+export const keyArt = craft(
+  '0 0 72 64',
+  `<g transform="rotate(-38 36 32)"><path d="M33 28h33v7h-5v8h-6v-8h-5v6h-6v-6H33z" fill="url(#paint-lamp-brass)" stroke="#4a2a06" stroke-width="1.4"/><path d="M20 17a14.500 14.500 0 1 0 .1 0zM20 25a6.500 6.500 0 1 1-.1 0z" fill="url(#paint-lamp-brass)" fill-rule="evenodd" stroke="#4a2a06" stroke-width="1.4"/><path d="M36 30h28M9 27q3-7 11-7" fill="none" stroke="#fff3bd" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g>`,
+);
 /** Small signs burnt into the buttons of the top bar. */
 const burnt = (d: string) =>
   `<svg class="burnt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const flagArt = burnt(
   '<path d="M6 21.500V3"/><path d="M6 4c4-2 7 2 12 0v9c-5 2-8-2-12 0z" fill="#a8442f" stroke="#6e2a1c"/>',
 );
-/** The old oil lamp: an iron cage around a glass with soot on it. What glows (.glow) shows when it is lit. */
+/** The genie's old oil lamp: an iron cage around a glass with soot on it. */
 export const lampArt = craft(
   '0 0 60 92',
   `<path d="M13 30Q8 5 30 4t17 26" fill="none" stroke="#2a2a30" stroke-width="2.4"/><path d="M13 30Q8 5 30 4" fill="none" stroke="#8d8d96" stroke-width=".7"/>
@@ -82,10 +86,15 @@ export const lampArt = craft(
 <path d="M49 74h5" stroke="#2a2a30" stroke-width="2"/><circle cx="55.5" cy="74" r="3.2" fill="url(#paint-lamp-brass)" stroke="#4a2a06" stroke-width=".6"/>`,
 );
 /** Three brass bars: the menu. */
-export const menuArt = craft(
-  '0 0 40 40',
-  `<g fill="url(#paint-gold)" stroke="#4a2a06"><rect x="4" y="6" width="32" height="7" rx="3.5"/><rect x="4" y="17" width="32" height="7" rx="3.5"/><rect x="4" y="28" width="32" height="7" rx="3.5"/></g>`,
-);
+/** Cut into the wood of a button on top: in the shade, with light on the lower edge. */
+const carved = (d: string) =>
+  craft(
+    '0 0 40 40',
+    `<g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" transform="translate(0 1.6)" stroke="#ffeec8" stroke-opacity=".8"/><path d="${d}" stroke="#4a2410"/></g>`,
+  );
+export const menuArt = carved('M6 9h28M6 20h28M6 31h28');
+export const homeArt = carved('M4 21L20 7l16 14M9 19v15h22V19M20 34v-8');
+export const backArt = carved('M6 20h27M22 8l12 12-12 12');
 /** What stands on the menu's shelf: a brass bell, a clipboard and the accessibility plate. */
 export const bellArt = (muted: boolean) =>
   craft(
@@ -96,11 +105,6 @@ export const reportArt = craft(
   '0 0 48 60',
   `<path d="M6 10h36v47H6z" fill="url(#paint-wood)" stroke="#2e1a0b"/><path d="M10 15h28v38H10z" fill="#fdf6e0"/><path d="M17 6h14v8H17z" fill="url(#paint-gold)" stroke="#6b4a10"/><path d="M15 47V37M21 47V31M27 47v-7M33 47V25" stroke="#4f7d3a" stroke-width="4"/><path d="M13 48.500h22" stroke="#8a6a44" stroke-width="1.5"/>`,
 );
-export const accessArt = craft(
-  '0 0 48 60',
-  `<circle cx="24" cy="36" r="21" fill="url(#paint-gold)" stroke="#6b4a10"/><circle cx="24" cy="36" r="17.5" fill="none" stroke="#6b4a10" stroke-opacity=".5"/><g transform="translate(12 24)" fill="none" stroke="#3a2414" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="3.5" r="1.8" fill="#3a2414"/><path d="M11 8v6h5l2.5 5M11 10.500h4.500M8 11.500a5 5 0 1 0 6.5 6.5"/></g>`,
-);
-/** A brass plate with an i: who taps it calls the genie. */
 export const infoArt = craft(
   '0 0 48 60',
   `<circle cx="24" cy="36" r="21" fill="url(#paint-gold)" stroke="#6b4a10"/><circle cx="24" cy="36" r="17.5" fill="none" stroke="#6b4a10" stroke-opacity=".5"/><circle cx="24" cy="26" r="3" fill="#3a2414"/><path d="M20 33h5v13M19 47h11" fill="none" stroke="#3a2414" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,

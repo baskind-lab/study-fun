@@ -7,7 +7,7 @@ process.env.WEEKLY = '1'; // links and leaks are longer with it
 
 const LINKS = /links\.test/;
 /** What only Chromium has or is measured by: the looks, memory, time, 3D without a graphics chip, and a network that is cut. */
-const CHROME_ONLY = /(looks|leaks|speed|toys|update|voices)\.test/;
+const CHROME_ONLY = /(looks|leaks|lighthouse|speed|toys|update|voices)\.test/;
 const size = (name, viewport) => ({ name, testMatch: LINKS, use: { viewport } });
 
 export default defineConfig({

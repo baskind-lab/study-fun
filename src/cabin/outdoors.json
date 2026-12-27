@@ -6,7 +6,8 @@
     "door": [47.1, 63.08, 15.05],
     "away": [-15.19, 55.97, 11.61],
     "smoke": [77.21, 16.33],
-    "shadow": [-1.699, -0.046]
+    "shadow": [-1.699, -0.046],
+    "blur": "data:image/webp;base64,UklGRswAAABXRUJQVlA4IMAAAADwBACdASoQABoAPtFUo0uoJKMhsAgBABoJZgCdIEy4AWf+30Obc/Em00fjdfKyVwAA/pAcj3+L4pfzdtUWGvWQhRvl/q5LHt0cVJVDD8eJd4jkVWt6yrP5nlAduyIKMG/iSZ1JiQ1X0be45m48k9luOMKzJFVTAl3dlqbZMKiZmiHF2+DN2SFRGuEiE5AoAIAzbNtvUWZ2PyN5vfHijx/eZXEGiYYs9Uh9NajY31j5Ir9NbobP0MJozzgSceUAAAA="
   },
   "winter-sled": {
     "parts": [
@@ -23,10 +24,11 @@
     ],
     "end": [58.97, 56.01, 23.76],
     "stops": [
-      [21.98, 86.02, 34.42],
-      [83.87, 87.49, 35.01]
+      [0, [83.87, 87.49, 35.01]],
+      [5, [21.98, 86.02, 34.42]]
     ],
-    "shadow": [1.675, 0.458]
+    "shadow": [2.087, 0.473],
+    "blur": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAAAQBACdASoQABUAPtFUo0uoJKMhsAgBABoJQBdh2AGoUAWTE8p8M62J+AD+wSJt9itQ9+lSfHS17/xNGKKo88lDJbDLzvND5v3MEpIqOV+vqMIzxWFTzQPD6TvFCNMeRapyPp7BVrvafMVghY8muJEPEjV+Nsf9PZWelgJA3yYd+P8GsPgy4q6foJST8MAjwJXDZ/yAAAA="
   },
   "winter-cabin-wide": {
     "enter": [47.8, 28.27, 28.34, 52.18],
@@ -35,7 +37,8 @@
     "door": [59.53, 80.45, 20.54],
     "away": [22.56, 72.36, 15.67],
     "smoke": [69.86, 19.59],
-    "shadow": [-1.647, -0.031]
+    "shadow": [-1.647, -0.031],
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQAgCdASoQAAgAAsBMJYwCdAEQEori8HQAAP4nvxxF3I8qSycaHhrnuSSTIfDcqsm9O0uzTeijLq8+PRLreXU/sMuaJnOnGr1R2GSD5ygAAA=="
   },
   "winter-bridge": {
     "parts": [
@@ -51,12 +54,16 @@
       [0.0, 47.656, 97.917, 52.344]
     ],
     "stops": [
-      [85.34, 89.12, 23.78],
-      [83.8, 69.63, 22.28]
+      [0, [85.34, 89.12, 23.78]],
+      [1, [83.8, 69.63, 22.28]],
+      [7, [60.86, 63.54, 21.64]],
+      [8, [42.01, 61.12, 21.79]]
     ],
-    "end": [39.1, 61.08, 21.79],
+    "end": [14.55, 64.19, 21.6],
     "shadow": [-1.746, -0.052],
-    "front": [0, 52.0, 82.47, 20.07]
+    "front": [0, 52.0, 82.47, 20.07],
+    "fenced": 9,
+    "blur": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAACwBACdASoQABUAPtFUo0uoJKMhsAgBABoJQBOmUGMEz/gPeFBsJP1TknXqM+bAAPqf3xkAHcqfUrZoiTlJvYjNYFPD8XAvYU1xQ617WCG7/7kDRYlZDaVq1E8nXnOYdy5s1838//2dO5P+qs0OCABTc6k9chjTUcN9Wzrwsbp4QKai6pOOZWMAAAA="
   },
   "winter-mill": {
     "parts": [
@@ -74,10 +81,11 @@
     "end": [47.6, 75.38, 18.02],
     "sails": [10.31, 36.08, 70.17],
     "stops": [
-      [65.63, 79.66, 19.57],
-      [20.44, 78.61, 19.31]
+      [0, [65.63, 79.66, 19.57]],
+      [5, [20.44, 78.61, 19.31]]
     ],
-    "shadow": [0.754, -0.188]
+    "shadow": [0.754, -0.188],
+    "blur": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAACQBACdASoQABUAPtFUo0uoJKMhsAgBABoJagCdMoMjiYAAUudNKnXu7HLGGgAA/lHZtpYq+n8ZBREdbiXbZT/3EpwoPRY4LG51+Ut9emh8b0GjoABf9alyWIeojKuSuD3hBZjF10024Je2yT0yQD5EaGfmMrBzBYY6Rr8D1Sof9jr4AAA="
   },
   "spring-cabin-tall": {
     "enter": [23.48, 23.63, 67.77, 39.67],
@@ -86,7 +94,8 @@
     "door": [47.1, 63.08, 15.05],
     "away": [-15.19, 55.97, 11.61],
     "smoke": [77.21, 16.33],
-    "shadow": [-1.732, 0.0]
+    "shadow": [-1.732, 0.0],
+    "blur": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAACQBACdASoQABoAPtFUo0uoJKMhsAgBABoJZgCdMoMljEmjs+jaLEU6qKB6zgAA/upomotYG0u2RJF9n9CaMgxYTjbrptz0aMc31L7+7UGNLmu0Y3oBOYZTOAvLdoIrNjJG3iRwNuDOWjufftLo/KzDyjk2ok/DxkJ9DRmWHnxvq9dK8uFR3iXfKeXbFAH02AA="
   },
   "summer-cabin-tall": {
     "enter": [23.48, 23.63, 67.77, 39.67],
@@ -95,7 +104,8 @@
     "door": [47.1, 63.08, 15.05],
     "away": [-15.19, 55.97, 11.61],
     "smoke": [77.21, 16.33],
-    "shadow": [-1.0, -0.137]
+    "shadow": [-1.0, -0.137],
+    "blur": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAABwBACdASoQABoAPtFUo0uoJKMhsAgBABoJagCdMoADUE32ch6xVX7vQTIPAAD+j9xNvtyvedbfbpjPGnTBPwTznnDmv3vnXYASCWqdQhMJ60o2yqDm5pgCwcUeaWrWH4j4sSgIa64Ax1IXH1wsua7xgFOU/wO1anrxEHizve1Fnw/5Cw31f/CahpnrHzlsDIRhv7szhQ1yeJto3AAAAA=="
   },
   "autumn-cabin-tall": {
     "enter": [23.48, 23.63, 67.77, 39.67],
@@ -104,7 +114,8 @@
     "door": [47.1, 63.08, 15.05],
     "away": [-15.19, 55.97, 11.61],
     "smoke": [77.21, 16.33],
-    "shadow": [0.021, -0.539]
+    "shadow": [0.021, -0.539],
+    "blur": "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAAAwBACdASoQABoAPtFUo0uoJKMhsAgBABoJbACdMoR4GCWUnMgGACr2+yAAy0G08LaUOg4XB8IOcyK2Fi50w6kt3Uc3Ry3uBmU3k9M2ZyGLGd9foZluMJ21FCfxhGhyC24/AyC4UIYkqSftP2EqnbD81/Kk0b5oSGzDBSKFYzjROHCHNux+qd4govfGnCz7CmufeGKh+YQpAZ8E8unELKnAAAA="
   },
   "spring-cabin-wide": {
     "enter": [47.8, 28.27, 28.34, 52.18],
@@ -113,7 +124,8 @@
     "door": [59.53, 80.45, 20.54],
     "away": [22.56, 72.36, 15.67],
     "smoke": [69.86, 19.59],
-    "shadow": [-1.702, 0.0]
+    "shadow": [-1.702, 0.0],
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAwAgCdASoQAAgAAsBMJbACdAEQf7n8I+ArAAD+7a1I+bBZrw/pesllE9O2f5qD/yYDIQjce9sXQ9tXbhnoSWq/k9qotknYdQ0IAA=="
   },
   "summer-cabin-wide": {
     "enter": [47.8, 28.27, 28.34, 52.18],
@@ -122,7 +134,8 @@
     "door": [59.53, 80.45, 20.54],
     "away": [22.56, 72.36, 15.67],
     "smoke": [69.86, 19.59],
-    "shadow": [-0.909, -0.093]
+    "shadow": [-0.909, -0.093],
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAwAgCdASoQAAgAAsBMJbACdAEQFObe4re9wAD+W/GssnRdk+uOKjgxtMyo+YUv77U8kXQ2aZCjHwBFZznp+IGl5qnLUuoAAAA="
   },
   "autumn-cabin-wide": {
     "enter": [47.8, 28.27, 28.34, 52.18],
@@ -131,7 +144,8 @@
     "door": [59.53, 80.45, 20.54],
     "away": [22.56, 72.36, 15.67],
     "smoke": [69.86, 19.59],
-    "shadow": [0.36, -0.38]
+    "shadow": [0.36, -0.38],
+    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAQCdASoQAAgAAsBMJbACdADL18Z/GIAA/I/2J5zW5jSoLZzcXwBnF0rLb5LlZYEkEGLCKDtLHwRuSevvdSdtJc0BlRn+0cYNj/DWSgSARWp2A0qAAA=="
   },
   "autumn-bridge": {
     "parts": [
@@ -147,12 +161,16 @@
       [0.0, 47.83, 97.917, 52.17]
     ],
     "stops": [
-      [85.34, 89.12, 23.78],
-      [83.8, 69.63, 22.28]
+      [0, [85.34, 89.12, 23.78]],
+      [1, [83.8, 69.63, 22.28]],
+      [7, [60.86, 63.54, 21.64]],
+      [8, [42.01, 61.12, 21.79]]
     ],
-    "end": [39.1, 61.08, 21.79],
+    "end": [14.55, 64.19, 21.6],
     "shadow": [-0.105, -0.628],
-    "front": [0, 52.15, 82.46, 19.92]
+    "front": [0, 52.15, 82.46, 19.92],
+    "fenced": 9,
+    "blur": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAACQBACdASoQABUAPtFUo0uoJKMhsAgBABoJbACdMoR4HtABWHtD1HSftdIXq4AA+svfnrpcR2Xphb912OHcQvr1WN9ubtk/nM5UWeL90SOWFvuZV109dOltWPt8lU38dy4+EbtbCAX/M96Ug/iF7GuSm7Pup4bsf0yfGe+nuJQAAA=="
   },
   "autumn-mill": {
     "parts": [
@@ -170,10 +188,11 @@
     "end": [47.6, 75.38, 18.02],
     "sails": [10.31, 36.08, 70.17],
     "stops": [
-      [65.63, 79.66, 19.57],
-      [20.44, 78.61, 19.31]
+      [0, [65.63, 79.66, 19.57]],
+      [5, [20.44, 78.61, 19.31]]
     ],
-    "shadow": [1.145, -0.143]
+    "shadow": [1.145, -0.143],
+    "blur": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAADQAwCdASoQABUAPtFUo0uoJKMhsAgBABoJQBOgBDro5r6tqF0PbgAA/sOarOz3plZpSXgNr9wK1BTyMToD1wzACb+YaZQ+YbysDIMCvq2zxZR4vUJ0ySeavE/S0V7Fusr5QQlnin8BmWg7SeCla9cgAAA="
   },
   "autumn-boat": {
     "parts": [
@@ -191,10 +210,11 @@
     "end": [64.65, 68.44, 15.26],
     "front": [25.73, 58.49, 56.68, 11.01],
     "stops": [
-      [80.92, 92.27, 32.77],
-      [14.3, 93.44, 33.1]
+      [0, [80.92, 92.27, 32.77]],
+      [5, [14.3, 93.44, 33.1]]
     ],
-    "shadow": [1.397, -0.177]
+    "shadow": [1.397, -0.177],
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAwCdASoQABUALplotFoiqCgoCACYS1AFh2IdxVqhQywA/u1V+28vltI6iyqA+7lioUabAX30QlWRCHtu1kZoJAzePxwsT+An2XwXbdrOcGfA0rwfXAAA"
   },
   "spring-bridge": {
     "parts": [
@@ -210,12 +230,16 @@
       [0.0, 47.83, 97.917, 52.17]
     ],
     "stops": [
-      [85.34, 89.12, 23.78],
-      [83.8, 69.63, 22.28]
+      [0, [85.34, 89.12, 23.78]],
+      [1, [83.8, 69.63, 22.28]],
+      [7, [60.86, 63.54, 21.64]],
+      [8, [42.01, 61.12, 21.79]]
     ],
-    "end": [39.1, 61.08, 21.79],
+    "end": [14.55, 64.19, 21.6],
     "shadow": [-1.762, 0.0],
-    "front": [0, 52.15, 82.46, 19.92]
+    "front": [0, 52.15, 82.46, 19.92],
+    "fenced": 9,
+    "blur": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADwAwCdASoQABUAPtFUo0uoJKMhsAgBABoJaACdACG08MbPMaUeBCcAAP7tRu9RoUzHyrON3PLafaxyP7WQAea6M+al8vAzLC/rDjGhJz6Nk+aaThUchQzNzHHJALR/XQbeYjmVU30V8aZjgAA="
   },
   "spring-mill": {
     "parts": [
@@ -233,10 +257,11 @@
     "end": [47.6, 75.38, 18.02],
     "sails": [10.31, 36.08, 70.17],
     "stops": [
-      [65.63, 79.66, 19.57],
-      [20.44, 78.61, 19.31]
+      [0, [65.63, 79.66, 19.57]],
+      [5, [20.44, 78.61, 19.31]]
     ],
-    "shadow": [1.472, -0.079]
+    "shadow": [1.472, -0.079],
+    "blur": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAABQBACdASoQABUAPtFUo0uoJKMhsAgBABoJYgCdMoAC++OmWRZHihCdCdeAAP7qvOim6HASn2uzgRJFuAUpFQznpZIQ9p27P7ImJJteezmIQx0yUqRsgFKcjJlDvaffKRdMMk70SEK0UEhgpAA="
   },
   "spring-boat": {
     "parts": [
@@ -254,10 +279,11 @@
     "end": [64.65, 68.44, 15.26],
     "front": [25.73, 58.49, 56.68, 11.01],
     "stops": [
-      [80.92, 92.27, 32.77],
-      [14.3, 93.44, 33.1]
+      [0, [80.92, 92.27, 32.77]],
+      [5, [14.3, 93.44, 33.1]]
     ],
-    "shadow": [1.384, 0.336]
+    "shadow": [1.384, 0.336],
+    "blur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACQAwCdASoQABUALplotFoiqCgoCACYS0AE6ZQYwAScingzdE0AAP7gC9HhCQ5hvZ4+EYEFrVUbwz70dv7vHCgnbHTKmaSW2erwoO4lvld5vrA5U9m56jJbITwWy3NPA+WQ2gAA"
   },
   "summer-bridge": {
     "parts": [
@@ -273,12 +299,16 @@
       [0.0, 47.83, 97.917, 52.17]
     ],
     "stops": [
-      [85.34, 89.12, 23.78],
-      [83.8, 69.63, 22.28]
+      [0, [85.34, 89.12, 23.78]],
+      [1, [83.8, 69.63, 22.28]],
+      [7, [60.86, 63.54, 21.64]],
+      [8, [42.01, 61.12, 21.79]]
     ],
-    "end": [39.1, 61.08, 21.79],
+    "end": [14.55, 64.19, 21.6],
     "shadow": [-1.061, -0.154],
-    "front": [0, 52.15, 82.46, 19.92]
+    "front": [0, 52.15, 82.46, 19.92],
+    "fenced": 9,
+    "blur": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADwAwCdASoQABUAPtFUo0uoJKMhsAgBABoJbACdMoADThFG08FR+jrwAP7FQ3/nP+QD+b5mlNKihOjGJecOUGJTXIFd81uUkbyaY8qQO5iocpyvgeqrtUdTHi6NsB0lQO5snYpVSclpzt2fdRLOG6zB7HdBQAAA"
   },
   "summer-mill": {
     "parts": [
@@ -296,10 +326,11 @@
     "end": [47.6, 75.38, 18.02],
     "sails": [10.31, 36.08, 70.17],
     "stops": [
-      [65.63, 79.66, 19.57],
-      [20.44, 78.61, 19.31]
+      [0, [65.63, 79.66, 19.57]],
+      [5, [20.44, 78.61, 19.31]]
     ],
-    "shadow": [0.221, -0.145]
+    "shadow": [0.221, -0.145],
+    "blur": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAQBACdASoQABUAPtFUo0uoJKMhsAgBABoJagCdMoADTdlHbl8WsQvllgD93POJm4kmen2dy0j2WSM1yIx67PMaAKKrp8FsfXUvzgNs3hB6Fe8SeYSO+v4xYtQ85RYrbw1+sm2y1yk1WM/OaNDQZfxBAGzOYhBA4AA="
   },
   "summer-boat": {
     "parts": [
@@ -317,13 +348,22 @@
     "end": [64.65, 68.44, 15.26],
     "front": [25.73, 58.49, 56.68, 11.01],
     "stops": [
-      [80.92, 92.27, 32.77],
-      [14.3, 93.44, 33.1]
+      [0, [80.92, 92.27, 32.77]],
+      [5, [14.3, 93.44, 33.1]]
     ],
-    "shadow": [1.384, 0.336]
+    "shadow": [1.384, 0.336],
+    "blur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAAAQBACdASoQABUAPtFcpkyoJSOiMAgBABoJaACdMoMrZEnHo9/YWxbEAAD+xgYd0CGMe5b8vpzYSUCMkEqn5YFPeBCr5fJIJV5sHk7YWQDxeasz65bRHvbcFZxAAAAA"
   },
-  "winter-window": {},
-  "spring-window": {},
-  "summer-window": {},
-  "autumn-window": {}
+  "winter-window": {
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoQABAAAsBMJaACdAEPEJgL/g4QAP6QZi+0vwelF2jfSa8HprbSuXyhDvYb1Pr8ihgn023ghVRGCqyQb0m9cS4NvlsWW54lBoE3wAAA"
+  },
+  "spring-window": {
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoQABAAAsBMJagCdAD0iJmU6CaAAP7zmsls+o+SX+0yciz9cPVpdDk5mBrIT7MxXpa9pcAGdjr5dGIbluOxE1xhNKVIIAAA"
+  },
+  "summer-window": {
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACwAQCdASoQABAAAsBMJbACdAEOtuXAAP6QAcq3CXZHbV5j7HsZZPzoWeStBF+sAFHKvzm8NflT6bEDQP0KZlehNfs/e9rn8YAAAA=="
+  },
+  "autumn-window": {
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAACQAgCdASoQABAAAsBMJbACdGsAYQAB1cUnD0dFMAD+4KuYeNrrMtFwX93Z07Lvf13Fxj5ndrYH9inJ1+H3G4OT3/ew/Fs9wiM933nOmB/dggAA"
+  }
 }

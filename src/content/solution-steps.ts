@@ -33,7 +33,7 @@ const parts = (n: number) =>
 
 function add(a: number, b: number): string[] {
   const [big, small] = a >= b ? [a, b] : [b, a],
-    end = `${m(`${a} + ${b} = ${n2(a + b)}`)}`;
+    end = m(`${a} + ${b} = ${n2(a + b)}`);
   if (!small) return ['מוסיפים אפס – והמספר לא משתנה.', end];
   if (big + small <= 10) return ['סופרים את כל העיגולים:', `${counters(a, b)} ${end}`];
   if (small < 10) {
@@ -108,7 +108,7 @@ function mul(a: number, b: number): string[] {
       groups,
       `קודם 5 קבוצות: ${m(`5 × ${b} = ${5 * b}`)}`,
       `ועוד ${a - 5 === 1 ? 'קבוצה אחת' : `${a - 5} קבוצות`}: ${m(`${a - 5} × ${b} = ${(a - 5) * b}`)}`,
-      `${m(`${5 * b} + ${(a - 5) * b} = ${a * b}`)}`,
+      m(`${5 * b} + ${(a - 5) * b} = ${a * b}`),
     ];
   }
   // a big number is taken apart: 72 × 8 = 70 × 8 + 2 × 8
@@ -165,6 +165,13 @@ function decimals(a: string, op: string, b: string): string[] {
   ];
 }
 const OPS: Record<string, (a: number, b: number) => string[]> = { '+': add, '−': sub, '×': mul, ':': div, '÷': div };
+/** The places of a number's digits, from the right; and how one of each is said. */
+export const PLACE = ['יחידות', 'עשרות', 'מאות', 'אלפים', 'עשרות אלפים', 'מאות אלפים'];
+const SINGLE = ['יחידה אחת', 'עשרת אחת', 'מאה אחת', 'אלף אחד', 'עשרת אלפים', 'מאה אלף'];
+export const inPlace = (digit: number, place: number) => (digit === 1 ? SINGLE[place]! : `${digit} ${PLACE[place]}`);
+/** "3 tens and 5 ones". */
+export const tensAndOnes = (n: number) =>
+  `${inPlace(Math.floor(n / 10), 1)} ו${n % 10 === 1 ? '' : '־'}${inPlace(n % 10, 0)}`;
 export const solve = (a: number, op: string, b: number) => OPS[op]!(a, b);
 
 /** The steps for a sum as it is written on the screen, if it is one. */

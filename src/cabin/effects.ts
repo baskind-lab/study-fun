@@ -1,7 +1,7 @@
 /** Visual effects: night, particle bursts and the hero "buddy" that cheers in games. */
 import { lightAt, one, rnd } from '../util.ts';
 import { lookOutside, outside, sky } from './weather.svelte.ts';
-import { me, setFx, setQuiet, still } from '../core.ts';
+import { me, setFx, still } from '../core.ts';
 import { heroPic } from './heroes.ts';
 import { addCoins } from '../shop.ts';
 import { bringToLife } from './films.ts';
@@ -20,7 +20,6 @@ const light = () => {
   root.remove(sky.light);
   root.add((sky.light = lightAt()));
   root.toggle('winter', outside().looks === 'winter');
-  setQuiet();
 };
 light();
 setInterval(light, 60_000);

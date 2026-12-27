@@ -2,7 +2,7 @@
  * Knowledge subjects (science, homeland): each topic is a set of learn cards and a bank of questions.
  * A topic becomes a "learn" page (cards read aloud) and a question generator (more options at higher levels).
  */
-import { one, pick, shuffle } from '../util.ts';
+import { forLevel, grow, one, pick, shuffle } from '../util.ts';
 import { note } from './learn-pages.ts';
 import type { QGen, Topic } from '../types.ts';
 
@@ -31,11 +31,8 @@ export interface KBody {
 }
 
 const PIC = /^\p{Extended_Pictographic}/u;
-/** How often each tier asks a question that takes thinking. */
-const DEEP = [0, 0.5, 0.8];
-/** What was learned, or what follows from it: more of the second as the tier (1–3) rises. */
-export const byTier = <T>(known: T[], deep: T[] | undefined, tier: number): T =>
-  one(deep && Math.random() < DEEP[tier - 1]! ? deep : known);
+/** What was learned, and what follows from it and takes thinking: with every level less of the first and more of the second. */
+export const byLevel = <T>(known: T[], deep: T[] = [], level: number): T => one(forLevel([...known, ...deep], level));
 /** A question from a bank: the answer and three wrong ones. */
 const fromBank = ([q, e, ans, wrong]: Ask): ReturnType<QGen> => {
   return {
@@ -70,16 +67,21 @@ export const contentReady = () => loaded;
 /** A generator that asks from bank `g` (the content has loaded by the time a round starts). */
 export const bankOf =
   (g: string): QGen =>
-  (tier) =>
-    fromBank(byTier(BANK[g]!.asks, BANK[g]!.deep, tier));
+  (_, level) =>
+    fromBank(byLevel(BANK[g]!.asks, BANK[g]!.deep, level));
+/** Asks from bank `g` or, more and more, questions that are worked out, with numbers that grow. */
+const bankAnd =
+  (g: string, workedOut: QGen): QGen =>
+  (tier, level) =>
+    (Math.random() < grow(level, 30, 80) / 100 ? workedOut : bankOf(g))(tier, level);
 
 /** Skill names of the knowledge generators, for the parent report. */
 export const KSKILL: Record<string, string> = {};
 
 /** A topic whose cards and bank arrive with the content; its generator goes into `gens` as `<prefix>_<id>`. */
-export function kTopic(prefix: string, k: KMeta, gens: Record<string, QGen>): Topic {
+export function kTopic(prefix: string, k: KMeta, gens: Record<string, QGen>, workedOut?: QGen): Topic {
   const g = `${prefix}_${k.id}`;
-  gens[g] = bankOf(g);
+  gens[g] = workedOut ? bankAnd(g, workedOut) : bankOf(g);
   KSKILL[g] = k.skill;
   return { id: k.id, t: k.t, ic: k.ic, d: k.d, gr: k.gr, learn: (el) => learn(BODY[g]!)(el), g: [g] };
 }

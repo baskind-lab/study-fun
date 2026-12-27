@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** The home screen as a room: four windows with shutters, two doors on the floor, a stove, and one menu on top. */
+/** The home screen as a room: four windows with shutters, two doors on the floor, a stove, and two menus on top. */
 import { readFileSync } from 'node:fs';
 import { beforeEach, expect, it, vi } from 'vitest';
 
@@ -54,9 +54,18 @@ it('a board under the greeting leads back to the topic that was started last, fi
 it('the buttons on top are in the same order on every screen', () => {
   for (const screen of ['', 'search', 'outside', 'math', 'shop']) {
     show(screen);
-    const order = [...all('.top')[0]!.children].filter((x) => !x.matches('nav')).map((x) => x.classList[0]);
-    expect(order, screen).toEqual(['back', 'ttl', 'menub']);
+    const order = [...all('.top')[0]!.querySelectorAll(':scope > :not(nav, .corner), .back')].map(
+      (x) => x.getAttribute('popovertarget') ?? x.classList[0],
+    );
+    // the first screen has nowhere to go back to
+    expect(order, screen).toEqual([...(screen === 'outside' ? [] : ['back']), 'plank', 'mine', 'menu']);
   }
+});
+it('a child who leaves before the journey was fetched does no harm', async () => {
+  show('outside');
+  enter();
+  await vi.advanceTimersByTimeAsync(100); // an error here fails the test
+  expect(me()).toBeUndefined();
 });
 it('a candle for each night, and the one that lights them', () => {
   const now = new Date();
@@ -75,32 +84,27 @@ it('a tapped window opens, its things jump out, and then the subject comes', asy
   await vi.advanceTimersByTimeAsync(300);
   expect(location.hash).toBe('#math');
 });
-it('one menu on every screen: first what belongs to the player, then to the site', () => {
+it('two menus on every screen: what belongs to the player, and what belongs to the site', () => {
+  const inside = (menu: string) =>
+    all(`${menu} > :is(a, button)`).map((b) => b.id || b.getAttribute('href') || b.textContent.trim());
   for (const hash of ['', 'math', 'shop', 'report']) {
     show(hash);
-    expect(all('#menu'), hash).toHaveLength(1);
-    expect(all('#menu > :is(a, button)').map((b) => b.id || b.getAttribute('href') || b.textContent.trim())).toEqual([
+    expect(inside('#mine'), hash).toEqual([
       '#daily',
       '#shop',
       '#story',
       '#draw',
       '#report',
-      'chest',
       'grade',
-      'יציאה',
-      '#outside',
-      '#search',
-      'אור',
-      'צלילים',
-      'עזרה',
-      '#a11y',
+      'newcode',
+      'החלפת שחקן',
     ]);
+    expect(inside('#menu'), hash).toEqual(['#search', 'צלילים', 'עזרה']);
   }
   enter();
   show('players');
-  expect(all('#menu a[href="#a11y"]')).toHaveLength(1);
-  expect(all('#menu a[href="#daily"]')).toHaveLength(0);
-  expect(all('#menu > .lamp')).toHaveLength(1);
+  expect(all('#mine')).toHaveLength(0);
+  expect(inside('#menu'), 'nobody plays: nothing to look for yet').toEqual(['צלילים', 'עזרה']);
 });
 it('coins are counted in the menu, and in the shop too', () => {
   show('shop');
@@ -108,7 +112,7 @@ it('coins are counted in the menu, and in the shop too', () => {
   expect(all('.coins').map((c) => c.textContent)).toEqual(['7', '7']);
 });
 it('the way out of the menu leads to "who plays"', async () => {
-  all('#menu [data-exit]')[0]!.click();
+  all('#mine [data-exit]')[0]!.click();
   await vi.advanceTimersByTimeAsync(10);
   expect(me()).toBeUndefined();
   expect(all('.door')).toHaveLength(0);

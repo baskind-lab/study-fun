@@ -1,9 +1,10 @@
 /** Grades 3–4, more maths: division with a remainder and long division, two-digit multiplication,
  *  the missing number, converting units, and decimal fractions. */
 import type { QGen, QOption, TopicsBy } from '../types.ts';
-import { eq, one, rnd, shuffle, tips } from '../util.ts';
+import { eq, grow, one, rnd, shuffle, tips, wordOpts } from '../util.ts';
 import { G_ } from './games.ts';
 import { GL } from '../progress.ts';
+import { NUMW } from './early-years.ts';
 import { opts4 } from './grades34.ts';
 import { inOrder, m, n2 } from './solution-steps.ts';
 
@@ -28,7 +29,7 @@ const divrem: QGen = (l) => {
   return {
     q: 'כמה זה? (חילוק עם שארית)',
     html: eq(`${a} : ${b} = ?`),
-    opts: textOpts(say(q, r), wrong),
+    opts: wordOpts(say(q, r), wrong),
     ans: say(q, r),
   };
 };
@@ -45,8 +46,13 @@ const ldiv: QGen = (l) => {
 };
 
 /* ---------- multiplying two-digit numbers ---------- */
-const mul2: QGen = (l) => {
-  const [a, b] = l === 1 ? [rnd(12, 49), rnd(2, 9)] : l === 2 ? [rnd(11, 25), rnd(11, 19)] : [rnd(21, 99), rnd(11, 39)],
+const mul2: QGen = (l, level) => {
+  const [a, b] =
+      l === 1
+        ? [rnd(12, 49), rnd(2, 9)]
+        : l === 2
+          ? [rnd(4 * level - 5, 8 * level - 6), rnd(11, 19)]
+          : [rnd(21, 99), rnd(11, 39)],
     ans = a * b;
   return {
     q: 'כפל במאונך – כמה זה?',
@@ -95,16 +101,18 @@ const UNITS: [big: string, small: string, k: number][] = [
 ];
 /** The unit, when there is one of it. */
 const ONE: Record<string, string> = { שעות: 'שעה', דקות: 'דקה', שקלים: 'שקל' };
-const conv: QGen = (l) => {
+/** Numbers with their units are read from right to left, as words are. */
+const units = (t: string) => eq(`<bdi dir="rtl">${t}</bdi>`);
+const conv: QGen = (l, level) => {
   const [B, s, k] = one(l === 1 ? UNITS.filter((u) => u[2] === 100 || u[2] === 60) : UNITS),
-    n = rnd(2, l === 3 ? 12 : 6),
+    n = rnd(grow(level, 2, 5), grow(level, 6, 20)),
     unit = `זוכרים: ב־1 ${ONE[B] ?? B} יש ${m(k)} ${s}`;
   if (l === 3 && Math.random() < 0.5) {
     const extra = rnd(1, k - 1),
       ans = n * k + extra;
     return {
       q: `כמה ${s} יש ב־${n} ${B} ו־${extra} ${s}?`,
-      html: eq(`${n} ${B} + ${extra} ${s}`),
+      html: units(`${n} ${B} + ${extra} ${s}`),
       opts: opts4(ans, [n * 10 + extra, n + extra, ans + k, ans - k]),
       ans,
       how: [unit, m(`${n} × ${k} = ${n2(n * k)}`), m(`${n2(n * k)} + ${extra} = ${n2(ans)}`)],
@@ -113,14 +121,14 @@ const conv: QGen = (l) => {
   if (Math.random() < 0.5)
     return {
       q: `כמה ${s} יש ב־${n} ${B}?`,
-      html: eq(`${n} ${B} = ? ${s}`),
+      html: units(`${n} ${B} = ? ${s}`),
       opts: opts4(n * k, [n * 10, n * 100, n * 1000, n * 60]),
       ans: n * k,
       how: [unit, m(`${n} × ${k} = ${n2(n * k)}`)],
     };
   return {
     q: `כמה ${B} הם ${n * k} ${s}?`,
-    html: eq(`${n * k} ${s} = ? ${B}`),
+    html: units(`${n * k} ${s} = ? ${B}`),
     opts: opts4(n, [n * 10, n + 1, n - 1, n * 2]),
     ans: n,
     how: [unit, m(`${n2(n * k)} : ${k} = ${n}`)],
@@ -136,6 +144,11 @@ const DEC_NAMES: [string, string][] = [
   ['0.1', 'עשירית'],
   ['0.2', 'חמישית'],
   ['0.01', 'מאית'],
+  ...[3, 4, 6, 7, 8, 9].map((n): [string, string] => [`0.${n}`, `${NUMW[n]} עשיריות`]),
+  ...[3, 4, 6, 7, 8, 9, 11, 12, 13, 15, 17, 19].map((n): [string, string] => [
+    `0.${String(n).padStart(2, '0')}`,
+    `${NUMW[n]} מאיות`,
+  ]),
 ];
 const decHow = (d: string, name: string) => {
   const [, digits = ''] = d.split('.');
@@ -144,8 +157,8 @@ const decHow = (d: string, name: string) => {
     `${m(d)} זה ${Number(digits)} ${digits.length === 1 ? 'עשיריות' : 'מאיות'}, כלומר ${name}`,
   ];
 };
-const decRead: QGen = () => {
-  const [d, name] = one(DEC_NAMES);
+const decRead: QGen = (_, l) => {
+  const [d, name] = one(DEC_NAMES.slice(0, grow(l, 10, DEC_NAMES.length)));
   if (Math.random() < 0.5)
     return {
       q: 'איזה שבר זה?',
@@ -162,11 +175,11 @@ const decRead: QGen = () => {
     how: decHow(d, name),
   };
 };
-const decCmp: QGen = (l) => {
+const decCmp: QGen = (l, level) => {
   // tenths, hundredths, and a mix that tricks the eye (0.3 is more than 0.25)
   const d = l === 1 ? 1 : 2,
     set = new Set<number>();
-  while (set.size < 4) set.add(rnd(1, d === 1 ? 9 : 99) / 10 ** d + (l === 3 ? rnd(0, 2) : 0));
+  while (set.size < 4) set.add(rnd(1, d === 1 ? 9 : 99) / 10 ** d + rnd(0, l === 1 ? level : l - 1));
   const all = [...set].map((x) => Math.round(x * 100) / 100),
     max = Math.max(...all),
     show = (x: number) => String(x);
@@ -177,7 +190,7 @@ const decCmp: QGen = (l) => {
     ans: show(max),
     how: [
       'משווים קודם את המספר השלם, אחר כך את העשיריות, ורק אז את המאיות.',
-      ...(l === 3 ? ['אפשר להוסיף אפס בסוף בלי לשנות: 0.3 = 0.30'] : []),
+      ...(l === 3 ? [`אפשר להוסיף אפס בסוף בלי לשנות: ${m('0.3 = 0.30')}`] : []),
       inOrder(all),
     ],
   };
@@ -221,8 +234,8 @@ export const TOPICS: TopicsBy = {
       gr: [4, 5],
       g: ['divrem', 'ldiv'],
       learn: tips(
-        '🍪 17 עוגיות לחלק ל־5 ילדים: כל ילד מקבל 3 (כי 3 × 5 = 15), ונשארות 2. כותבים: <b>17 : 5 = 3 שארית 2</b>. השארית תמיד קטנה מהמספר שמחלקים בו.',
-        '✍️ חילוק ארוך: <b>84 : 4</b> – קודם העשרות: 8 : 4 = 2, אחר כך היחידות: 4 : 4 = 1. התשובה <b>21</b>. בודקים בכפל: 21 × 4 = 84 ✔',
+        '🍪 17 עוגיות לחלק ל־5 ילדים: כל ילד מקבל 3 (כי <b class="eq">3 × 5 = 15</b>), ונשארות 2. כותבים: <b class="eq">17 : 5 = 3</b> שארית 2. השארית תמיד קטנה מהמספר שמחלקים בו.',
+        '✍️ חילוק ארוך: <b class="eq">84 : 4</b> – קודם העשרות: <b class="eq">8 : 4 = 2</b>, אחר כך היחידות: <b class="eq">4 : 4 = 1</b>. התשובה <b>21</b>. בודקים בכפל: <b class="eq">21 × 4 = 84</b> ✔',
       ),
     },
     {
@@ -233,7 +246,7 @@ export const TOPICS: TopicsBy = {
       gr: [5, 5],
       g: ['mul2'],
       learn: tips(
-        '✖️ <b>23 × 14</b> = 23 × 10 + 23 × 4 = 230 + 92 = <b>322</b>. מפרקים את אחד המספרים לעשרות ויחידות, כופלים כל חלק, ומחברים.',
+        '✖️ <b class="eq">23 × 14 = 23 × 10 + 23 × 4 = 230 + 92 = 322</b>. מפרקים את אחד המספרים לעשרות ויחידות, כופלים כל חלק, ומחברים.',
       ),
     },
     {
@@ -244,7 +257,7 @@ export const TOPICS: TopicsBy = {
       gr: [4, 5],
       g: ['missNum'],
       learn: tips(
-        '❓ <b>? + 8 = 15</b> – חושבים הפוך: 15 − 8 = 7. <b>? × 6 = 42</b> – מחלקים: 42 : 6 = 7. כפל וחילוק הם "פעולות הפוכות", וגם חיבור וחיסור.',
+        '❓ <b class="eq">? + 8 = 15</b> – חושבים הפוך: <b class="eq">15 − 8 = 7</b>. <b class="eq">? × 6 = 42</b> – מחלקים: <b class="eq">42 : 6 = 7</b>. כפל וחילוק הם "פעולות הפוכות", וגם חיבור וחיסור.',
       ),
     },
     {

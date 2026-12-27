@@ -34,16 +34,18 @@
       .finally(() => (ready = true));
   }
   function choose(i: number) {
-    if (G!.busy || falls) return;
-    fb = '';
+    if (G!.busy) return;
     if (on.includes(i)) {
+      if (falls) return;
+      fb = '';
       on = on.filter((x) => x !== i);
       more = false;
       falls = !!view;
       view?.take(i);
       return;
     }
-    held = i;
+    if (!falls) fb = '';
+    held = i; // the next one may be hung while the last still falls
     view?.hang(i, stock[i]!);
   }
   function drop() {

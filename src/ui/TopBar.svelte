@@ -1,4 +1,4 @@
-<!-- The top of every screen of a child who is in: the cabin's eave, with the menu of the child. -->
+<!-- The top of every screen: the cabin's eave, with the menu of the child. Before anyone is in, without it. -->
 <script lang="ts">
   import type { ComponentProps } from 'svelte';
   import { me } from '../core.ts';
@@ -6,8 +6,8 @@
   import PlayerMenu from './PlayerMenu.svelte';
 
   const rest: ComponentProps<typeof Eave> = $props();
-  const p = me()!;
+  const p = me();
 </script>
 
-{#snippet menu()}<PlayerMenu {p} />{/snippet}
+{#snippet menu()}{#if p}<PlayerMenu {p} />{/if}{/snippet}
 <Eave {...rest} {menu} />

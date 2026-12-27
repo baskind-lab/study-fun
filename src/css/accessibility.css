@@ -48,6 +48,10 @@
 .statement {
   line-height: 1.7;
 }
+.statement a {
+  color: inherit;
+  text-decoration: underline;
+}
 .statement ul {
   padding-inline-start: 20px;
 }

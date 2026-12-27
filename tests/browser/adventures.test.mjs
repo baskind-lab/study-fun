@@ -12,13 +12,13 @@ async function task(page, subject, right) {
     G.good = good - 1;
     correct();
   }, right);
-  await page.locator('.subjects, #newtrip').first().waitFor();
+  await page.locator('.journey').waitFor();
   await page.waitForTimeout(400);
   return was;
 }
 
 test('from the window out, in through the door, and away on a journey', async ({ page, site }) => {
-  await page.click('.goout');
+  await page.click('.top .back');
   await page.click('.way.in');
   await expect(page.locator('.door').first()).toBeVisible();
   expect(await site.hash()).toBe('');
@@ -30,7 +30,10 @@ test('from the window out, in through the door, and away on a journey', async ({
   await expect(page.locator('.part.next')).toBeVisible();
   await expect(page.locator('.part')).toHaveCount(1);
 });
-test('a task passed builds a part, a failed one breaks it, and the tenth ends the journey', async ({ page, site }) => {
+test('a task passed builds a part, a failed one breaks it, and the way goes on by itself to its end', async ({
+  page,
+  site,
+}) => {
   await site.go('journey');
   const [subject, questions, first] = await task(page, 'eng', 4);
   expect([subject, questions]).toEqual(['eng', 6]);
@@ -41,20 +44,28 @@ test('a task passed builds a part, a failed one breaks it, and the tenth ends th
   await expect(page.locator('.part.broke')).toHaveCount(1);
   expect(await page.evaluate(() => me().hist.at(-1).sub)).toBe('math');
 
-  const { purse, build } = await page.evaluate(() => {
-    me().trip.n = 9;
-    return { purse: me().coins, build: me().trip.build };
-  });
+  // the last task here, and the way goes on by itself, with nothing to press
+  await page.evaluate(() => (me().trip = { build: 'mill', season: 'summer', n: 9 }));
   await site.go('');
   await site.go('journey');
   const [, , last] = await task(page, 'eng', 6);
   expect(last, 'the tasks get harder on the way').toBeGreaterThan(first);
-  expect(await page.evaluate(() => me().coins)).toBeGreaterThanOrEqual(purse + 50);
+  await expect.poll(async () => (await trip(page)).build, { timeout: 15_000 }).toMatch(/boat|sled/); // a sled when there is snow
+  await expect(page.locator('.subjects')).toBeVisible();
+  // and at the end: home, where the friends wait
+  const purse = await page.evaluate(() => {
+    me().trip.n = 9;
+    return me().coins;
+  });
+  await site.go('');
+  await site.go('journey');
+  await task(page, 'eng', 6);
+  await expect(page.locator('#newtrip')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.walker')).toHaveCount(5);
+  expect(await page.evaluate(() => me().coins)).toBeGreaterThanOrEqual(purse + 150);
   await page.click('.celebr', { timeout: 2000 }).catch(() => {}); // it leaves by itself too
   await page.click('#newtrip');
-  const next = await trip(page);
-  expect(next.n).toBe(0);
-  expect(next.build).not.toBe(build);
+  expect(await trip(page)).toMatchObject({ build: 'bridge', n: 0 });
 });
 test('a story of the child’s own is read to its end, which is kept', async ({ page, site }) => {
   await site.go('story');
@@ -93,7 +104,7 @@ test('a place of the journey that was seen before is there at once, and does not
   await page.evaluate(() => {
     globalThis.first = undefined;
     new MutationObserver((_, watch) => {
-      const place = document.querySelector('.soil');
+      const place = document.querySelector('.soil .landscape');
       if (!place) return;
       watch.disconnect();
       globalThis.first = getComputedStyle(place).opacity;
@@ -102,23 +113,41 @@ test('a place of the journey that was seen before is there at once, and does not
   await site.go('journey');
   await expect.poll(() => page.evaluate(() => globalThis.first)).toBe('1');
 });
-test('once a part is built the hero walks on to the next, and turns to it', async ({ page, site }) => {
+test('the hero stays by the work, is glad of every part, and walks only when the work moves', async ({
+  page,
+  site,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' }); // the weekly tests ask for little motion, and then no film is shown
   await page.evaluate(() => (me().trip = { build: 'mill', season: 'summer', n: 3 }));
   await site.go('journey');
   const hero = page.locator('.walker'),
     doing = (what) =>
       expect(hero.locator('> img').last()).toHaveAttribute('src', new RegExp(`-standing-${what}-.*avif`));
+  // the cheer is short, and may be over before a busy computer looks
+  await page.evaluate(() => {
+    globalThis.cheers = 0;
+    new MutationObserver((seen) => {
+      for (const { target } of seen)
+        if (target.closest('.walker') && target.dataset.doing === 'cheer') globalThis.cheers++;
+    }).observe(document.body, { subtree: true, attributeFilter: ['data-doing'] });
+  });
   await doing('rest');
   const left = () => hero.evaluate((x) => x.offsetLeft),
     from = await left();
-  await expect(hero, 'the mill is on the right').toHaveClass(/mirrored/);
+  await expect(hero, 'the mill is on the left').not.toHaveClass(/mirrored/);
+  await task(page, 'math', 6);
+  await expect(page.locator('.part.grows')).toHaveCount(1);
+  await expect(page.locator('.part.next'), 'what is seen through stays under the part that grows').toHaveCount(1);
+  await expect.poll(() => page.evaluate(() => globalThis.cheers)).toBeGreaterThan(0);
+  await doing('rest');
+  expect(await left(), 'no walk without a reason').toBe(from);
   await task(page, 'math', 6);
   await doing('walk');
   await doing('rest');
-  await expect.poll(left).toBeGreaterThan(from + 50);
-  await expect(hero, 'and now on the left').not.toHaveClass(/mirrored/);
+  await expect.poll(left).toBeLessThan(from - 50);
+  await expect(hero, 'and now on the right').toHaveClass(/mirrored/);
 });
-test('at night the hero gets a lantern after the first task, and all is seen well, also when the cabin is quiet', async ({
+test('at night the hero gets a lantern after the first task, and all is seen well, also late in the evening', async ({
   page,
   site,
 }) => {
@@ -131,8 +160,7 @@ test('at night the hero gets a lantern after the first task, and all is seen wel
     await page.reload();
     if (await page.locator('.pcard').count()) await signIn(page);
     await site.go('journey');
-    await page.evaluate(() => document.documentElement.classList.add('quiet'));
-    await expect(page.locator('.soil.whole')).toHaveCSS('opacity', '1');
+    await expect(page.locator('.soil.whole .landscape')).toHaveCSS('opacity', '1');
     const picture = (await page.locator('.site').screenshot()).toString('base64');
     return page.evaluate(async (data) => {
       const img = new Image();

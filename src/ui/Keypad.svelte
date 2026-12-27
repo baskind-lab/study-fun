@@ -7,8 +7,10 @@
   function press(k: string | number) {
     tone([[500 + Math.random() * 200, 0.05]]);
     if (k === '⌫') code = code.slice(0, -1);
-    else if (code.length < 4) code += k;
-    if (code.length === 4) setTimeout(full, 150);
+    else if (code.length < 4) {
+      code += k;
+      if (code.length === 4) setTimeout(full, 150);
+    }
   }
 </script>
 

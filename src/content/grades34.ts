@@ -1,12 +1,12 @@
 /** Grades 3–4, after the Ministry of Education curriculum: big numbers, ×/÷, order of operations, fractions, area,
  *  roots and word families, reading without nikud, and first English sentences. */
 import type { QGen, QOption, TopicsBy } from '../types.ts';
-import { eq, numOpts, one, pick, quizOpts, rnd, shuffle, tips } from '../util.ts';
-import { TEXTS, VOCAB, WORDS } from './word-banks.ts';
+import { eq, forLevel, grow, numOpts, one, pick, wordOpts, rnd, shuffle, tips } from '../util.ts';
+import { QUIZZES, VOCAB, WORDS } from './word-banks.ts';
 import { G_, means } from './games.ts';
 import { GL } from '../progress.ts';
 import { grOf } from '../core.ts';
-import { inOrder, m, n2, solve } from './solution-steps.ts';
+import { PLACE, inOrder, inPlace, m, n2, solve } from './solution-steps.ts';
 
 /** Unique number options from candidates (topped up around the answer). */
 export const opts4 = (ans: number, near: number[]): QOption[] => {
@@ -18,13 +18,12 @@ export const opts4 = (ans: number, near: number[]): QOption[] => {
 };
 
 /* ---------- big numbers: place value, comparing, rounding, divisibility ---------- */
-const PLACE = ['יחידות', 'עשרות', 'מאות', 'אלפים', 'עשרות אלפים', 'מאות אלפים'];
 const BIG = [100, 1000, 10000, 1000000];
 /** Grade 3 reaches 10,000; grade 4 (the top level) a million. */
 const bigOf = (l: number) => rnd(BIG[l - 1]!, BIG[l]! - 1);
 const bigpv: QGen = (l) => {
   const n = bigOf(l),
-    ds = String(n).split('').reverse().map(Number);
+    ds = String(n).split('').toReversed().map(Number);
   if (Math.random() < 0.5) {
     const i = rnd(0, ds.length - 1);
     return {
@@ -38,8 +37,8 @@ const bigpv: QGen = (l) => {
       how: [`סופרים מימין: ${PLACE.slice(0, i + 1).join(', ')}`, `במקום ה${PLACE[i]} כתוב ${m(ds[i]!)}`],
     };
   }
-  const parts = ds.map((d, i) => `${d} ${PLACE[i]}`).reverse(),
-    swap = Number(String(n).split('').reverse().join('')),
+  const parts = ds.map(inPlace).toReversed(),
+    swap = Number(String(n).split('').toReversed().join('')),
     near = [swap, n + 10 ** rnd(0, ds.length - 1), n - 10 ** rnd(0, ds.length - 2)];
   return {
     q: `איזה מספר: ${parts.join(', ')}?`,
@@ -111,7 +110,7 @@ const estim: QGen = (l) => {
   return {
     q: 'בערך כמה זה? לא מחשבים בדיוק!',
     html: eq(`${a} ${op} ${b} ≈ ?`),
-    opts: opts4(ans, minus ? [ans - to, ans + to, ans + 2 * to] : [ans - 2 * to, ans + 2 * to, ans + 4 * to]),
+    opts: opts4(ans, [ans - 2 * to, ans + 2 * to, ans + 4 * to]),
     ans,
     how: [
       `מעגלים כל מספר: ${m(`${a} ≈ ${r(a)}`)}, ${m(`${b} ≈ ${r(b)}`)}`,
@@ -197,8 +196,8 @@ const fr = (k: number, m: number) =>
 const frOpt = (k: number, m: number): QOption => ({ v: `${k}/${m}`, h: fr(k, m) });
 const bar = (k: number, m: number) =>
   `<svg class="fbar" viewBox="0 0 ${m * 30} 34" aria-hidden="true">${Array.from({ length: m }, (_, i) => `<rect x="${i * 30 + 1}" y="1" width="28" height="32" rx="3" fill="${i < k ? '#d9822b' : '#fff8e8'}" stroke="#3a2414" stroke-width="2"/>`).join('')}</svg>`;
-const fpart: QGen = (l) => {
-  const m = rnd(3, l === 1 ? 5 : 10),
+const fpart: QGen = (_, l) => {
+  const m = rnd(grow(l, 3, 7), grow(l, 6, 12)),
     k = rnd(1, m - 1),
     cand = [
       [m - k, m],
@@ -225,9 +224,9 @@ const fpart: QGen = (l) => {
   };
 };
 const UNIT = ['', '', 'חצי', 'שליש', 'רבע', 'חמישית', 'שישית', 'שביעית', 'שמינית', 'תשיעית', 'עשירית'];
-const fof: QGen = (l) => {
-  const m = rnd(2, l === 1 ? 4 : 10),
-    ans = rnd(2, l === 3 ? 12 : 6),
+const fof: QGen = (_, l) => {
+  const m = rnd(2, grow(l, 4, 10)),
+    ans = rnd(grow(l, 2, 5), grow(l, 6, 14)),
     n = ans * m;
   return {
     q: `כמה זה ${UNIT[m]} מ־${n}?`,
@@ -254,31 +253,35 @@ const fcmp: QGen = (l) => {
       how: ['המספרים למטה שווים: כל החלקים באותו גודל. אז רק סופרים כמה חלקים יש.', inOrder(ks)],
     };
   }
-  // one piece of a cake: the more pieces, the smaller each one
-  const ms = pick([2, 3, 4, 5, 6, 8, 10], 4),
+  // so many pieces of a cake: the more it is cut into, the smaller each one
+  const k = l === 2 ? 1 : rnd(2, 4),
+    ms = pick(
+      [2, 3, 4, 5, 6, 7, 8, 9, 10, 12].filter((m) => m > k),
+      4,
+    ),
     ans = big ? Math.min(...ms) : Math.max(...ms);
   return {
     q: big ? 'איזה שבר הכי גדול?' : 'איזה שבר הכי קטן?',
     html: '',
-    opts: shuffle(ms.map((m) => frOpt(1, m))),
-    ans: `1/${ans}`,
+    opts: shuffle(ms.map((m) => frOpt(k, m))),
+    ans: `${k}/${ans}`,
     how: [
-      'בכל שבר יש רק חלק אחד. ככל שמחלקים את העוגה ליותר חלקים – כל חלק קטן יותר!',
-      `${fr(1, Math.min(...ms))} הוא הגדול, ${fr(1, Math.max(...ms))} הוא הקטן`,
+      `בכל השברים אותו מספר חלקים: ${k}. ככל שמחלקים את העוגה ליותר חלקים – כל חלק קטן יותר!`,
+      `${fr(k, Math.min(...ms))} הוא הגדול, ${fr(k, Math.max(...ms))} הוא הקטן`,
     ],
   };
 };
 
 /** Adding and taking away parts of the same size: only the number on top changes. */
-const fadd: QGen = (l) => {
+const fadd: QGen = (l, level) => {
   const minus = l > 1 && Math.random() < 0.5,
-    m = rnd(l === 1 ? 3 : 5, l === 1 ? 6 : 10),
+    m = rnd(grow(level, 4, 7), grow(level, 7, 13)),
     whole = rnd(2, m - 1),
     a = rnd(1, whole - 1),
     [x, y, k] = minus ? [whole, a, whole - a] : [a, whole - a, whole];
   return {
     q: 'כמה זה?',
-    html: `<div class="big">${fr(x, m)} ${minus ? '−' : '+'} ${fr(y, m)}</div>`,
+    html: `<div class="big eq">${fr(x, m)} ${minus ? '−' : '+'} ${fr(y, m)}</div>`,
     // both numbers added (or only the bottom one) is the usual mistake
     opts: shuffle([frOpt(k, m), frOpt(k, 2 * m), frOpt(k + 1, m), frOpt(k, m + 1)]),
     ans: `${k}/${m}`,
@@ -290,9 +293,9 @@ const fadd: QGen = (l) => {
 };
 
 /* ---------- area and perimeter ---------- */
-const area: QGen = (l) => {
-  const w = rnd(2, l === 3 ? 12 : 7),
-    h = rnd(2, l === 3 ? 9 : 5),
+const area: QGen = (l, level) => {
+  const w = rnd(grow(level, 2, 5), grow(level, 6, 14)),
+    h = rnd(2, grow(level, 4, 10)),
     per = Math.random() < 0.5,
     ans = per ? 2 * (w + h) : w * h,
     u = 22,
@@ -339,10 +342,18 @@ const ROOTS: [root: string, words: string[]][] = [
   ['צבע', ['צובע', 'צבעוני', 'צבעים']],
   ['חשב', ['חושב', 'מחשבה', 'חשבון']],
   ['גדל', ['גדול', 'גודל', 'מגדל']],
+  ['פתח', ['פותח', 'מפתח', 'פתיחה']],
+  ['סגר', ['סוגר', 'סגירה', 'מסגרת']],
+  ['רכב', ['רוכב', 'רכיבה', 'מרכבה']],
+  ['שכן', ['שכנים', 'שכונה', 'משכן']],
+  ['בשל', ['מבשל', 'בישול', 'תבשיל']],
+  ['דלק', ['מדליק', 'הדלקה', 'דליקה']],
+  ['ישב', ['יושב', 'מושב', 'התיישבות']],
+  ['ירד', ['יורד', 'ירידה', 'הורדה']],
 ];
 const dash = (r: string) => r.split('').join('־');
-const root: QGen = () => {
-  const [r, ws] = one(ROOTS),
+const root: QGen = (_, l) => {
+  const [r, ws] = one(forLevel(ROOTS, l)),
     others = pick(
       ROOTS.filter((x) => x[0] !== r),
       3,
@@ -355,8 +366,8 @@ const root: QGen = () => {
     how: [`אומרים עוד מילים מאותה משפחה: ${ws.join(', ')}`, `האותיות שחוזרות בכולן: <b>${dash(r)}</b>`],
   };
 };
-const fam: QGen = () => {
-  const [r, ws] = one(ROOTS),
+const fam: QGen = (_, l) => {
+  const [r, ws] = one(forLevel(ROOTS, l)),
     [a, b] = pick(ws, 2),
     others = pick(
       ROOTS.filter((x) => x[0] !== r),
@@ -374,8 +385,8 @@ const fam: QGen = () => {
 /* ---------- reading without nikud ---------- */
 /** Text without vowel marks (the maqaf stays). */
 const plain = (s: string) => s.replace(/[\u0591-\u05BD\u05BF-\u05C7]/g, '');
-const plainw: QGen = () => {
-  const [w, ...rest] = pick(WORDS, 4);
+const plainw: QGen = (_, l) => {
+  const [w, ...rest] = pick(forLevel(WORDS, l), 4);
   return {
     q: 'איזו תמונה מתאימה למילה?',
     html: `<div class="big">${plain(w![1])}</div>`,
@@ -384,23 +395,33 @@ const plainw: QGen = () => {
     how: ['קוראים לאט, אות אחרי אות, ומנחשים את הניקוד.', `עם ניקוד: <b>${w![1]}</b>`],
   };
 };
-const plaint: QGen = () => {
-  const [text, quiz] = one(TEXTS),
-    Q = one(quiz),
-    strip = (x: (typeof quiz)[number]) => [plain(x[0]), plain(x[1]), x[2].map(plain)] as const;
-  const opts = quizOpts(strip(Q), quiz.map(strip));
-  return { q: plain(Q[0]), html: `<div class="passage">${plain(text)}</div>`, opts, ans: plain(Q[1]) };
+const plaint: QGen = (_, l) => {
+  const { text, quiz } = one(forLevel(QUIZZES, l)),
+    [q, ans, wrong] = quiz;
+  return {
+    q: plain(q),
+    html: `<div class="passage">${plain(text)}</div>`,
+    opts: wordOpts(plain(ans), wrong.map(plain)),
+    ans: plain(ans),
+  };
 };
 
 /* ---------- English sentences ---------- */
-const esent: QGen = () => {
-  const four = pick(VOCAB, 4),
+const esent: QGen = (l, level) => {
+  const four = pick(forLevel(VOCAB, level), 4),
     [w, , pic] = four[0]!,
-    art = w === 'sun' ? 'the' : /^[aeiou]/.test(w!) ? 'an' : 'a',
-    t =
-      w === 'bread' || w === 'milk'
-        ? `I like ${w}.`
-        : one([`I can see ${art} ${w}.`, `This is my ${w}.`, `Look at the ${w}.`]).replace('my sun', 'the sun');
+    onlyOne = w === 'sun' || w === 'moon',
+    art = onlyOne ? 'the' : /^[aeiou]/.test(w) ? 'an' : 'a',
+    uncountable = ['bread', 'milk', 'cheese'].includes(w),
+    t = one(
+      [
+        uncountable
+          ? [`I like ${w}.`]
+          : [`I can see ${art} ${w}.`, `This is ${onlyOne ? 'the' : 'my'} ${w}.`, `Look at the ${w}.`],
+        [`Where is the ${w}?`, `The ${w} is here.`, `Do you like the ${w}?`],
+        [`I am looking for the ${w}.`, `Can you show me the ${w}?`, `We want to draw the ${w}.`],
+      ][l - 1]!,
+    );
   return {
     q: 'איזו תמונה מתאימה למשפט?',
     say: t,
@@ -496,7 +517,7 @@ export const TOPICS: TopicsBy = {
       learn: (el) => {
         el.innerHTML = `<div class="tip">🍰 שבר הוא חלק מהשלם. המספר למטה אומר לכמה חלקים שווים חילקנו, והמספר למעלה – כמה חלקים לקחנו.</div>
       <div class="big">${bar(3, 5)} ${fr(3, 5)}</div>
-      <div class="tip">🔎 שליש מ־12: מחלקים 12 לשלוש קבוצות שוות – בכל קבוצה <b>4</b>.<br>🍕 ככל שמחלקים ליותר חלקים, כל חלק קטן יותר: ${fr(1, 2)} גדול מ־${fr(1, 8)}.<br>➕ כשהמספר למטה שווה, מחברים רק את המספרים למעלה: ${fr(1, 5)} + ${fr(2, 5)} = ${fr(3, 5)}.</div>`;
+      <div class="tip">🔎 שליש מ־12: מחלקים 12 לשלוש קבוצות שוות – בכל קבוצה <b>4</b>.<br>🍕 ככל שמחלקים ליותר חלקים, כל חלק קטן יותר: ${fr(1, 2)} גדול מ־${fr(1, 8)}.<br>➕ כשהמספר למטה שווה, מחברים רק את המספרים למעלה: ${m(`${fr(1, 5)} + ${fr(2, 5)} = ${fr(3, 5)}`)}.</div>`;
       },
     },
     {

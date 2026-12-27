@@ -25,7 +25,7 @@ test('a parent sets a topic’s level, and the lock is asked once', async ({ pag
 test('a mistake reported from a question reaches the report, and can be cleared', async ({ page, site }) => {
   await site.go('math-addsub-play');
   await inRound(page);
-  await page.click('.menub');
+  await page.click('[popovertarget="menu"]');
   await page.click('[data-flag]');
   await page.click('.flagd[open] label:nth-child(2)');
   await page.fill('.flagd[open] textarea', 'ניקוד');

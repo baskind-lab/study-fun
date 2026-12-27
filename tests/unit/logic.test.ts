@@ -8,10 +8,10 @@ const { G_ } = await import('../../src/content/games.ts');
 const box = (k: number) => ((k >> 3) << 1) | ((k & 3) >> 1);
 it.each([1, 2, 3])('sudoku level %i', (l) => {
   for (let n = 0; n < 300; n++) {
-    const q = G_.logic_sudoku!(l),
+    const q = G_.logic_sudoku!(l, l * 3),
       el = document.createElement('div');
     el.innerHTML = q.html!;
-    const cells = [...el.querySelectorAll('.sudo span')].map((c) => c.textContent!),
+    const cells = [...el.querySelectorAll('.sudo span')].map((c) => c.textContent),
       k = cells.indexOf('❓');
     const shown = cells.map((v, j) => (j === k ? String(q.ans) : v));
     const peers = (j: number) =>

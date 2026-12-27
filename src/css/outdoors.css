@@ -19,6 +19,7 @@
   }
 }
 .landscape {
+  background: center / cover;
   isolation: isolate;
   overflow: hidden;
 }
@@ -200,15 +201,17 @@
 .walker.mirrored img {
   scale: -1 1;
 }
-/* what the sun throws on the ground: the hero, laid down along its rays */
+/* what the sun throws on the ground: the hero, laid down along its rays. A picture is flat and a body is not: under a sun
+   from the side its width lies into the picture, or the shadow would be a thin line */
 .walker .shade {
+  --deep: max(0, 0.26 - max(var(--down), -1 * var(--down)));
   transform-origin: 50% 96%;
-  transform: matrix(1, 0, calc(-1 * var(--right)), calc(-1 * var(--down)), 0, 0);
+  transform: matrix(1, var(--deep), calc(-1 * var(--right)), calc(-1 * var(--down)), 0, 0);
   filter: brightness(0) blur(1.5px);
   opacity: 0.45;
 }
 .walker.mirrored .shade {
-  transform: matrix(1, 0, var(--right), calc(-1 * var(--down)), 0, 0);
+  transform: matrix(1, calc(-1 * var(--deep)), var(--right), calc(-1 * var(--down)), 0, 0);
 }
 /* at night in front of the light on the ground, which would shine through them; so is a rail they stand behind */
 .night .walker,
@@ -289,45 +292,44 @@
 }
 /* it covers the frame; what is cut off is the sky, and the ground in front of the feet of the hero */
 .soil {
+  --shape: 0.75;
   --frame: calc(100cqh - var(--edge));
-  --wide: max(100cqw, var(--frame) * 0.75 / var(--feet));
+  --wide: max(100cqw, var(--frame) * var(--shape) / var(--feet));
   position: absolute;
   left: 50%;
-  top: calc(var(--frame) - var(--wide) / 0.75 * var(--feet));
+  top: calc(var(--frame) - var(--wide) / var(--shape) * var(--feet));
   width: var(--wide);
   translate: -50%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: var(--shape);
   transform-origin: 48% calc(var(--feet) * 100%);
-  opacity: 0;
-  transition:
-    scale 1.3s ease-in-out,
-    opacity 0.3s;
+  background: center / cover;
+  transition: scale 1.3s ease-in-out;
 }
-.soil.whole {
+/* the blur of the view is there at once, and the view comes over it */
+.soil .landscape {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.soil.whole .landscape {
   opacity: 1;
 }
 .part {
   position: absolute;
 }
-.part.lands {
-  animation: settle 0.7s cubic-bezier(0.4, 0, 0.7, 1);
+/* it is built from the ground up */
+.part.grows {
+  mask: linear-gradient(transparent 45%, #000 55%) 0 100% / 100% 220%;
+  animation: grows var(--ms) ease-in-out;
 }
-@keyframes settle {
+@keyframes grows {
   from {
-    translate: 0 -12%;
-    opacity: 0;
-  }
-  70% {
-    translate: 0;
-    opacity: 1;
-  }
-  82% {
-    translate: 0 -1.5%;
+    mask-position: 0 0;
   }
 }
 /* the part to be built now */
 .part.next {
   opacity: 0.65;
+  animation: appear 0.6s;
 }
 .night .part.next {
   filter: brightness(1.3);
@@ -388,9 +390,30 @@
   margin-inline: auto;
   text-align: center;
 }
+/* a message comes over the panel, not over what is being built */
+:has(.journey) ~ .toast {
+  top: 62%;
+}
 .guide h2 {
   margin: 0 0 6px;
   font-size: 1.15rem;
+}
+/* the whole way: the places, and the ten steps of the one being built */
+.route {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 8px;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.route .ahead {
+  filter: grayscale(0.8);
+  opacity: 0.55;
+}
+.route .steps {
+  flex: 1;
+  margin: 0;
 }
 /* ten steps, those behind are golden */
 .steps {
@@ -500,21 +523,4 @@
 }
 .planks .off {
   background: #8c8074;
-}
-
-/* on the home screen: a small signboard in the window, to what is seen through it */
-.goout {
-  position: absolute;
-  right: 6px;
-  top: 14px;
-  padding: 6px 22px 6px 12px;
-  color: #2a1404;
-  font: 800 1rem/1.3 var(--fun);
-  background: var(--pine);
-  clip-path: polygon(0 0, 86% 0, 100% 50%, 86% 100%, 0 100%);
-}
-.goout::after {
-  content: '';
-  position: absolute;
-  inset: -8px;
 }

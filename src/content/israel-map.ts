@@ -2,7 +2,7 @@
  * An interactive map of Israel for homeland studies: what is the marked place, where is a place,
  * and which is furthest north or south. Drawn from real longitude and latitude.
  */
-import { shuffle } from '../util.ts';
+import { pick, shuffle } from '../util.ts';
 import { G_ } from './games.ts';
 import { L_ } from './learn-pages.ts';
 import { GL } from '../progress.ts';
@@ -74,8 +74,9 @@ function mapSVG(marks: [number, string][], labels = false) {
     .join('');
   const all = labels
     ? PLACES.map(([n, , lo, la]) => {
-        const [x, y] = xy(lo, la);
-        return `<circle cx="${x}" cy="${y}" r="1.6"/><text x="${x - 3}" y="${y + 1.4}" class="sm">${n}</text>`;
+        const [x, y] = xy(lo, la),
+          east = lo > 35.2; // its name goes out over the Jordan, away from the towns of the coast
+        return `<circle cx="${x}" cy="${y}" r="1.6"/><text x="${east ? x + 3 : x - 3}" y="${y + 1.4}" class="${east ? 'sm east' : 'sm'}">${n}</text>`;
       }).join('')
     : '';
   return `<svg class="ilmap" viewBox="-22 -6 ${labels ? 112 : 92} 170" role="img" aria-label="מפת ישראל">
@@ -105,20 +106,20 @@ const ilmap: QGen = (l) => {
       ans: tags[four.indexOf(i)]!,
     };
   }
-  const four = shuffle(PLACES.map((_, k) => k)).slice(0, 4),
-    north = Math.random() < 0.5,
-    best = four.reduce((a, b) => (PLACES[b]![3] > PLACES[a]![3] === north ? b : a));
+  const north = Math.random() < 0.5,
+    far = (k: number) => PLACES[k]![3];
+  let four: number[];
+  // from the answer on; Haifa and Tiberias are equally far north, so the first must stand out on the map
+  do four = pick([...PLACES.keys()], 4).toSorted((a, b) => (north ? far(b) - far(a) : far(a) - far(b)));
+  while (Math.abs(far(four[0]!) - far(four[1]!)) < 0.2);
   return {
     q: `מה הכי ${north ? 'צפוני' : 'דרומי'}?`,
     html: mapSVG([]),
-    opts: say(four.map((k) => names[k]!)),
-    ans: names[best]!,
+    opts: say(shuffle(four.map((k) => names[k]!))),
+    ans: names[four[0]!]!,
     how: [
       'במפה הצפון למעלה והדרום למטה.',
-      `מצפון לדרום: ${four
-        .toSorted((a, b) => PLACES[b]![3] - PLACES[a]![3])
-        .map((k) => names[k])
-        .join(', ')}`,
+      `${north ? 'מצפון לדרום' : 'מדרום לצפון'}: ${four.map((k) => names[k]).join(', ')}`,
     ],
   };
 };

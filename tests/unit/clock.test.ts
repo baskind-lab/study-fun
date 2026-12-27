@@ -81,11 +81,13 @@ describe('times to read', () => {
     [1, 10, [0]],
     [2, 1, [0]],
     [2, 10, [0, 15, 30, 45]],
-    [3, 2, [0, 15, 30, 45]],
+    [3, 2, [0, 30]],
     [4, 1, [0]],
-    [4, 2, [0, 15, 30, 45]],
+    [4, 2, [0, 30]],
+    [4, 4, [0, 15, 30, 45]],
+    [4, 6, FIVES],
   ])('stage %i, level %i', (gr, l, all) => expect(minutes(gr, l)).toEqual(all));
-  it('from grade 3 any minute', () => expect(minutes(4, 5).some((m) => !FIVES.includes(m))).toBe(true));
+  it('from grade 3 any minute', () => expect(minutes(4, 8).some((m) => !FIVES.includes(m))).toBe(true));
 
   beforeEach(() => void newPlayer({ gr: 4 }));
   it.each([1, 2, 6])('level %i: four different times, the right one first', (l) => {

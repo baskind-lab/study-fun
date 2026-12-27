@@ -1,7 +1,7 @@
 /** Math topics from the newer schoolbooks: places and directions, balanced sums, buildings of cubes, and numbers below zero. */
 import grain from '../images/textures/pine-horizontal.webp';
 import type { QGen, QOption, TopicsBy } from '../types.ts';
-import { numOpts, one, pick, rnd, shuffle, tips } from '../util.ts';
+import { grow, numOpts, one, pick, rnd, shuffle, tips } from '../util.ts';
 import { G_ } from './games.ts';
 import { GL } from '../progress.ts';
 import { chain, m, solve } from './solution-steps.ts';
@@ -116,14 +116,26 @@ function building(h: number[][]) {
     top = -(high - 1) * up - d - 4;
   return `<svg class="mpic wide wood" viewBox="${left} ${top} ${(rows + cols) * w + 8} ${(rows + cols) * d + high * up + 8}" role="img" aria-label="מבנה מקוביות" stroke="#5a3413" stroke-width=".8" stroke-linejoin="round">${WOOD}${out.join('')}</svg>`;
 }
-const cubes: QGen = (l) => {
-  const rows = l === 1 ? 1 : 2,
-    cols = l === 3 ? 3 : 2,
+/** How big a building is at each level. */
+const PLANS: [rows: number, cols: number, high: number][] = [
+  [1, 2, 5],
+  [1, 3, 3],
+  [1, 3, 4],
+  [2, 2, 3],
+  [2, 2, 4],
+  [2, 3, 3],
+  [2, 3, 4],
+  [3, 3, 3],
+  [3, 3, 4],
+  [3, 4, 4],
+];
+const cubes: QGen = (_, l) => {
+  const [rows, cols, high] = PLANS[l - 1]!,
     h: number[][] = [];
   // towers only get lower towards the viewer, so every one of them can be seen
   for (let y = 0; y < rows; y++) {
     h.push([]);
-    for (let x = 0; x < cols; x++) h[y]!.push(rnd(1, Math.min(h[y]![x - 1] ?? 4, h[y - 1]?.[x] ?? 4)));
+    for (let x = 0; x < cols; x++) h[y]!.push(rnd(1, Math.min(h[y]![x - 1] ?? high, h[y - 1]?.[x] ?? high)));
   }
   const towers = h.flat(),
     ans = towers.reduce((s, n) => s + n, 0);
@@ -156,7 +168,21 @@ const near = (ans: number) => [
     3,
   ),
 ];
-const neg: QGen = (l) => {
+const neg: QGen = (l, level) => {
+  if (l === 1 && Math.random() < 0.6) {
+    // from a number so many steps along the line, over the zero too
+    const by = rnd(1, level + 2),
+      left = Math.random() < 0.5,
+      from = left ? rnd(by - 10, 4) : rnd(-9, 5 - by),
+      ans = left ? from - by : from + by;
+    return {
+      q: `עומדים על המספר ${m(signed(from))}. הולכים ${by === 1 ? 'צעד אחד' : `${by} צעדים`} ${left ? 'שמאלה' : 'ימינה'}. לאן מגיעים?`,
+      html: `<div class="slate">${zeroLine(from)}</div>`,
+      opts: signedOpts(near(ans)),
+      ans,
+      how: ['ימינה המספרים גדלים, ושמאלה הם קטנים.', `${zeroLine(ans)} ${m(signed(ans))}`],
+    };
+  }
   if (l === 1) {
     const ans = rnd(-9, -1);
     return {
@@ -171,7 +197,10 @@ const neg: QGen = (l) => {
     const cold = Math.random() < 0.5,
       // two below zero and two above
       ns = [-1, -1, 1, 1].reduce<number[]>(
-        (all, side) => [...all, one([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => n * side).filter((n) => !all.includes(n)))],
+        (all, side) => [
+          ...all,
+          one(Array.from({ length: grow(level, 1, 30) }, (_, n) => (n + 1) * side).filter((n) => !all.includes(n))),
+        ],
         [],
       ),
       ans = cold ? Math.min(...ns) : Math.max(...ns);
@@ -233,7 +262,7 @@ export const TOPICS: TopicsBy = {
       gr: [3, 5],
       g: ['cubes'],
       learn: tips(
-        `${building([[3, 2]])}`,
+        building([[3, 2]]),
         '👀 קֻבִּיָּה לֹא יְכוֹלָה לַעֲמֹד בָּאֲוִיר. מִתַּחַת לְכָל קֻבִּיָּה גְּבוֹהָה יֵשׁ עוֹד קֻבִּיּוֹת.',
         'סוֹפְרִים כָּל מִגְדָּל, וּמְחַבְּרִים: <b class="eq">3 + 2 = 5</b>.',
       ),

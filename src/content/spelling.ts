@@ -4,16 +4,16 @@ import { G_ } from './games.ts';
 import { L_, merged, spk } from './learn-pages.ts';
 import { NIKUD, nikudMistakes, parseW, stripN } from './nikud.ts';
 import type { Topic, TopicsBy, Word } from '../types.ts';
-import { esc, one, pick, shuffle } from '../util.ts';
+import { esc, forLevel, one, pick, shuffle } from '../util.ts';
 
 /** A picture word as a dictation word. */
 const picWord = (x: (typeof WORDS)[number]): Word => [stripN(x[1]), x[1], x[0]];
-G_.spell = (l) => {
+G_.spell = (l, level) => {
   let w: Word,
     M: ReturnType<typeof nikudMistakes>,
     n0 = 0;
   do {
-    w = Math.random() < (OWN_WORDS ? +(n0++ < 20) : 0.65) ? one(WINTER) : picWord(one(WORDS));
+    w = Math.random() < (OWN_WORDS ? +(n0++ < 20) : 0.65) ? one(WINTER) : picWord(one(forLevel(WORDS, level)));
     M = nikudMistakes(w[1]);
     // few mistakes to make in it: make two at once
     if (M.length < 3)
@@ -23,7 +23,7 @@ G_.spell = (l) => {
   } while (M.length < 3); // a word with too few look-alike spellings cannot fill 4 options
   const T = w[1].normalize('NFC');
   // letters first when it is easy, nikud first when it is hard
-  const first = shuffle(M).sort((a, b) => (l === 2 ? 0 : (+(b.t === 'L') - +(a.t === 'L')) * (2 - l))),
+  const first = shuffle(M).toSorted((a, b) => (l === 2 ? 0 : (+(b.t === 'L') - +(a.t === 'L')) * (2 - l))),
     ds = first.slice(0, 3);
   return {
     q: l === 3 ? 'איזה ניקוד נכון?' : 'איך כותבים נכון?',
@@ -68,10 +68,10 @@ const SOUND: Record<string, string[]> = {
   ל: ['נ'],
   פ: ['ב'],
 };
-G_.missing = (l) => {
-  const w = OWN_WORDS || Math.random() < 0.5 ? one(WINTER) : picWord(one(WORDS));
+G_.missing = (l, level) => {
+  const w = OWN_WORDS || Math.random() < 0.5 ? one(WINTER) : picWord(one(forLevel(WORDS, level)));
   const C = parseW(w[1]);
-  const idx = C.map((c, i) => i).filter((i) => i < C.length - 1 && SOUND[C[i]!.b]);
+  const idx = C.map((_, i) => i).filter((i) => i < C.length - 1 && SOUND[C[i]!.b]);
   const i = idx.length ? one(idx) : 0;
   const ans = C[i]!.b;
   const shown = C.map((c, k) => (k === i ? `<span class="gap">◌${c.m.join('')}</span>` : c.b + c.m.join(''))).join('');
@@ -123,14 +123,14 @@ const KB = [
   'ש',
   'ת',
 ];
-G_.write = (l) => {
+G_.write = (l, level) => {
   const W1 = WINTER.filter((x) => !/\s/.test(x[0]));
   const w =
     (OWN_WORDS || Math.random() < 0.6) && W1.length
       ? one(W1)
       : (() => {
-          const x = one(WORDS);
-          return [stripN(x[1]), x[1], x[0]];
+          const x = one(forLevel(WORDS, level));
+          return [stripN(x[1]), x[1], x[0]] as const;
         })();
   const nik = l === 3 && w[1] !== stripN(w[1]), // a teacher's list may come without nikud
     target = nik ? w[1] : w[0];
@@ -166,7 +166,11 @@ L_.write = (el) => {
  <div class="tip">💡 <b>וּ</b> (שׁוּרוּק) = ו + דָּגֵשׁ. &nbsp; <b>וֹ</b> (חוֹלָם מָלֵא) = ו + חוֹלָם.</div>`;
 };
 /** Dictation: the word is only heard, with no picture to lean on. */
-G_.dictate = (l) => ({ ...G_.write!(l), q: 'הכתבה: שומעים וכותבים', html: '<div class="big">👂</div>' });
+G_.dictate = (tier, level) => ({
+  ...G_.write!(tier, level),
+  q: 'הכתבה: שומעים וכותבים',
+  html: '<div class="big">👂</div>',
+});
 /** Typing with nikud; it joins handwriting in one topic (letter-tracing.ts). */
 export const typing: Topic = {
   id: 'write',

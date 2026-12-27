@@ -31,11 +31,13 @@
     if (up.length < 2) return;
     tries++;
     const [a, z] = up as [number, number];
-    if (cards[a]!.say !== cards[z]!.say)
-      return setTimeout(() => {
+    if (cards[a]!.say !== cards[z]!.say) {
+      setTimeout(() => {
         sNo();
         up = [];
       }, 1100);
+      return;
+    }
     sOk();
     got = [...got, a, z];
     up = [];

@@ -80,8 +80,8 @@ G_.kwrite = ((l) => {
   };
 }) satisfies QGen;
 /** Grades 1–2: the same, in handwriting letters. */
-G_.kscript = ((l) => {
-  const q = G_.kwrite!(l);
+G_.kscript = ((tier, level) => {
+  const q = G_.kwrite!(tier, level);
   return { ...q, q: `כותבים בכתב יד את האות ${LNAME[q.target!]}`, script: true };
 }) satisfies QGen;
 /** Letters with few strokes, for the first steps. */
@@ -333,7 +333,7 @@ L_.pencil = (el) => {
   let t = one(LETTERS);
   const draw = () => {
     el.innerHTML = `<div class="tip">✏️ כּוֹתְבִים עִם הָאֶצְבַּע (אוֹ עִם עֵט לְטַאבְּלֶט) עַל הַלּוּחַ.<br>⭐ בָּרָמָה הַקַּלָּה עוֹבְרִים עַל אוֹת סְגֻלָּה – וְהַמַּחְשֵׁב בּוֹדֵק אִם עָבַרְתֶּם עַל כֻּלָּהּ.<br>⭐⭐ ⭐⭐⭐ כּוֹתְבִים לְבַד, וּבוֹדְקִים מוּל הַתְּשׁוּבָה.</div>
-  <h3>לוּחַ אִמּוּן – עִבְרוּ עַל הָאוֹת ${LNAME[t]} ${spk(LNAME[t])}</h3><div class="pad" id="pad"><canvas id="padbg"></canvas><canvas id="padink"></canvas></div>
+  <h3>לוּחַ אִמּוּן – עִבְרוּ עַל הָאוֹת ${LNAME[t]} ${spk(LNAME[t]!)}</h3><div class="pad" id="pad"><canvas id="padbg"></canvas><canvas id="padink"></canvas></div>
   <div class="center"><button class="btn2 alt" data-c>🧽 נַקֵּה</button><button class="btn2" data-n>🔄 אוֹת אַחֶרֶת</button></div>`;
     const P = padSetup(el.querySelector<HTMLElement>('#pad')!, { mode: 'trace', target: t });
     el.querySelector<HTMLElement>('[data-c]')!.onclick = P.clear;
@@ -353,7 +353,7 @@ L_.kscript = (el) => {
 export const TOPICS: TopicsBy = {
   heb: [
     merged({ id: 'write', t: 'כותבים', ic: '🖍️', d: 'בעיפרון ובמקלדת עם ניקוד' }, [
-      { id: 'pencil', t: 'כותבים בעיפרון', ic: '✏️', learn: L_.pencil!, g: ['pencil'] },
+      { id: 'pencil', t: 'כותבים בעיפרון', ic: '✏️', learn: L_.pencil, g: ['pencil'] },
       typing,
     ]),
     {

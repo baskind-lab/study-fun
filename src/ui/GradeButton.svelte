@@ -21,7 +21,7 @@
 </script>
 
 <button id="grade" onclick={() => dlg!.showModal()}>{@html satchelArt}<span>{GRADES[gr]}</span></button>
-<dialog class="flagd" bind:this={dlg}>
+<dialog class="flagd" aria-label="באיזו כיתה?" bind:this={dlg}>
   <form method="dialog">
     <h2>{@html satchelArt} באיזו כיתה?</h2>
     <p class="sub">הכיתה קובעת אילו נושאים מופיעים ומאיזו רמה מתחילים.</p>

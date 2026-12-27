@@ -1,4 +1,4 @@
-// Coins, the shop, the collection of squishies and the weekly chest.
+// Coins, the shop and the collection of squishies.
 import { expect, test } from './site.mjs';
 
 test('buying: the change question gives a bonus, and the squishy joins the collection until it bursts', async ({
@@ -43,25 +43,4 @@ test('a pressed button keeps the size of its text', async ({ page, site }) => {
     });
   expect(ripple).toBe(true);
   expect(after).toBe(before);
-});
-test('five days of practice in a week open the chest', async ({ page, site }) => {
-  const owned = await page.evaluate(() => {
-    const p = me(),
-      sun = new Date();
-    sun.setHours(12, 0, 0, 0);
-    sun.setDate(sun.getDate() - sun.getDay());
-    for (let d = 0; d < 5; d++) p.hist.push({ sub: 'math', tp: 'add', l: 1, s: 90, t: +sun + d * 864e5 });
-    p.chest = undefined;
-    save();
-    return p.squishies.length;
-  });
-  await site.go('shop');
-  await site.go('');
-  await page.click('.menub.ready');
-  await page.click('#chest.ready');
-  await expect.poll(() => page.evaluate(() => me().squishies.length)).toBe(owned + 1);
-  await page.locator('#menu').waitFor({ state: 'hidden' });
-  await page.click('.menub');
-  await page.click('#chest');
-  await expect(page.locator('.toast')).toContainText('יום ראשון'); // when the next one comes
 });

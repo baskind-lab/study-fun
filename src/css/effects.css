@@ -124,12 +124,12 @@
   scale: -1 1;
   --sun: 255, 140, 60;
 }
-/* at night, or when the light is out, fireflies in place of the dust */
-:is(.night, .quiet) #dust {
+/* at night, fireflies in place of the dust */
+.night #dust {
   z-index: 1; /* in front of the dark */
   mask: none;
 }
-:is(.night, .quiet) #dust::after {
+.night #dust::after {
   --fly: #f4ffb0, rgba(215, 250, 90, 0.9) 2px, rgba(180, 235, 50, 0.3) 5px, transparent 14px;
   background:
     radial-gradient(circle, var(--fly)) 0 0 / 311px 300px,
@@ -145,12 +145,12 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #dust::after,
-  :is(.night, .quiet) #bg::after {
+  .night #bg::after {
     animation: none;
   }
 }
 /* night: the lamp is lower and the moon shines in */
-:is(.night, .quiet) #bg::after {
+.night #bg::after {
   mix-blend-mode: normal;
   background:
     radial-gradient(55% 45% at 50% 0%, rgba(255, 170, 70, 0.3), transparent 75%),
@@ -211,6 +211,10 @@
 #buddy .bb.show {
   opacity: 1;
   transform: none;
+}
+/* it speaks where the board's own words are */
+.board:has(.bb.show) .sqlab {
+  visibility: hidden;
 }
 #buddy.ok .bh {
   animation: jump 0.7s cubic-bezier(0.3, 1.6, 0.5, 1);
@@ -410,12 +414,12 @@
 #visitor.east img {
   animation-direction: reverse;
 }
-/* upside down from the roof, so it stays there when the page scrolls */
+/* upside down from the roof, and goes under it when the page scrolls */
 #visitor.roof {
   width: 130px;
   position: absolute;
   top: 82px;
-  left: 42vw;
+  left: 42%;
   overflow: hidden;
 }
 #visitor.roof img {
@@ -452,7 +456,7 @@
     radial-gradient(90% 55% at 50% -8%, rgba(255, 214, 150, 0.14), transparent 65%),
     radial-gradient(160% 120% at 50% 40%, transparent 55%, rgba(30, 12, 0, 0.22)); /* plain layers: a blend mode is worked out again for the whole screen in every frame */
 }
-:is(.night, .quiet) #lamp {
+.night #lamp {
   background:
     radial-gradient(70% 45% at 50% -6%, rgba(255, 190, 110, 0.14), transparent 60%),
     radial-gradient(140% 110% at 50% 40%, transparent 45%, rgba(10, 6, 20, 0.3));
@@ -463,24 +467,6 @@
   padding: 6px;
   margin: 4px auto 12px;
   direction: ltr;
-}
-/* the light is out: the whole cabin is dim */
-html.quiet::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  background: radial-gradient(
-    90vmin 60vmin at 50% 88%,
-    rgba(120, 60, 20, 0.3),
-    rgba(24, 14, 58, 0.58)
-  ); /* the fire still glows */
-  mix-blend-mode: multiply;
-}
-/* outside it is dark by itself */
-html.quiet.outdoors::after {
-  opacity: 0.25;
 }
 @keyframes fall {
   to {

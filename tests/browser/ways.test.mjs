@@ -92,40 +92,44 @@ test('"back" answers a tap the moment a screen opens', async ({ hasTouch, page, 
     await expect.poll(site.hash).toBe('#math');
   }
 });
-test('the way back is on the right of every screen, up to the list of players', async ({ page, site }) => {
+test('the way back is on the right of every screen but the first', async ({ page, site }) => {
   const back = page.locator('.top .back');
   for (const screen of [
     'shop',
     'report',
     'a11y',
+    'privacy',
     'daily',
     'draw',
     'story',
     'journey',
     'math',
     'math-addsub-learn',
-    'outside',
     '',
   ]) {
     await site.go(screen, 300);
     const box = await back.boundingBox();
     expect(box.x, screen).toBeGreaterThan(page.viewportSize().width / 2);
   }
-  for (const next of ['#outside', '#players']) {
-    await back.click();
-    await expect.poll(site.hash).toBe(next);
-  }
+  await back.click();
+  await expect.poll(site.hash).toBe('#outside');
+  await expect(page.locator('.menub').first()).toBeVisible();
+  await expect(back).toHaveCount(0);
+  await site.go('players');
   await page.click('#guest');
   await back.click(); // from the tour to the list
   await expect(page.locator('.pcard')).toHaveCount(1);
   await back.click(); // and to the one who still plays
   await expect.poll(site.hash).toBe('#outside');
 });
-test('the buttons on top never move: the same size and the same place on every screen', async ({ page, site }) => {
+test('the sign and the buttons on top never move: the same size and the same place on every screen', async ({
+  page,
+  site,
+}) => {
   const places = () =>
     page.evaluate(() =>
-      ['.back', '.menub'].map((x) => {
-        const { left, top, width, height } = document.querySelector(`.top ${x}`).getBoundingClientRect();
+      [...document.querySelectorAll('.top :is(.back, .plank, .menub)')].map((x) => {
+        const { left, top, width, height } = x.getBoundingClientRect();
         return [left, top, width, height].map(Math.round).join(' ');
       }),
     );
@@ -143,17 +147,44 @@ test('the buttons on top never move: the same size and the same place on every s
     'story',
     'journey',
     'a11y',
+    'privacy',
   ]) {
     await site.go(screen, 400);
     await page.evaluate(() => scrollTo(0, 0));
-    expect(await places(), screen).toEqual(first);
-    const sign = page.locator('.top .ttl');
-    if (!(await sign.count())) continue; // a round shows how far it is instead
-    const [middle, whole] = await sign.evaluate((el) => {
-      const { left, right } = el.getBoundingClientRect();
-      return [(left + right) / 2 - document.documentElement.clientWidth / 2, el.scrollWidth <= el.clientWidth];
-    });
-    expect(Math.abs(middle), `${screen}: the name of the screen is in the middle`).toBeLessThan(2);
+    expect(await places(), screen).toEqual(screen === 'outside' ? first.slice(1) : first);
+    const whole = await page.locator('.top .ttl').evaluate((el) => el.scrollWidth <= el.clientWidth);
     expect(whole, `${screen}: the name of the screen is not cut`).toBe(true);
   }
+});
+test('when the page scrolls the bar on top stays whole, in one piece, and all on it can be pressed', async ({
+  page,
+  site,
+}) => {
+  await page.setViewportSize({ width: 390, height: 560 });
+  for (const screen of ['', 'math', 'math-addsub-learn', 'shop', 'report', 'daily', 'a11y']) {
+    await site.go(screen, 400);
+    await page.evaluate(() => scrollTo(0, 300));
+    await expect.poll(() => page.evaluate(() => scrollY), `${screen}: scrolls`).toBeGreaterThan(30);
+    const hidden = await page.evaluate(() =>
+      [...document.querySelectorAll('.top :is(.back, .menub, .home)')]
+        .filter((x) => {
+          const { left, top, width, height } = x.getBoundingClientRect();
+          return top < 0 || !x.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+        })
+        .map((x) => x.className),
+    );
+    expect(hidden, screen).toEqual([]);
+  }
+  await page.evaluate(() => scrollTo(0, 100));
+  // pressed where it is, as by a finger: page.click may scroll first
+  const { x, y, width, height } = await page.locator('.top [popovertarget="menu"]').boundingBox();
+  await page.mouse.click(x + width / 2, y + height / 2);
+  const gap = () =>
+    page.evaluate(
+      () =>
+        document.getElementById('menu').getBoundingClientRect().top -
+        document.querySelector('.top').getBoundingClientRect().bottom,
+    );
+  await expect.poll(async () => Math.abs(await gap()), 'the shelf hangs right under the bar').toBeLessThan(22);
+  expect(await page.evaluate(() => scrollY), 'the page stays where it was').toBe(100);
 });

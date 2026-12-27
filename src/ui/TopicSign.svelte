@@ -8,15 +8,15 @@
     name,
     learn,
     play,
-    badge,
+    next = false,
     small,
   }: {
     ic: string;
     name: string;
     learn: string;
     play?: string;
-    /** the child's level here, or "next" for the topic to try next */
-    badge?: string;
+    /** the topic to try next */
+    next?: boolean;
     /** a line under the name */
     small?: string;
   } = $props();
@@ -33,12 +33,7 @@
 </script>
 
 <div class={['topic', { swing }]}>
-  {#if badge}<span
-      class={['tlv', { next: badge === 'next' }]}
-      aria-label={badge === 'next' ? undefined : `שלב ${badge}`}
-    >
-      {badge === 'next' ? '👣 הבא' : `⭐ ${badge}`}
-    </span>{/if}
+  {#if next}<span class="tlv">👣 הבא</span>{/if}
   {@html topicIcon(ic)}<b>{name}</b>
   {#if small}<small>{small}</small>{/if}
   <div class="two">

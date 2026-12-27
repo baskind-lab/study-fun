@@ -20,7 +20,7 @@
   {@html topicIcon(t.ic)}
   <div>
     <h1>{t.t}</h1>
-    {#if t.d}<p>{t.d}</p>{/if}
+    {#if t.d}<p><bdi>{t.d}</bdi></p>{/if}
   </div>
 </div>
 <div class="panel learnp" id="lp" {@attach fill}></div>

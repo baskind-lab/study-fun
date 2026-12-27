@@ -10,7 +10,7 @@ test('sign-up is asked for first', async ({ page }) => {
 test('six doors, the cuckoo clock that leads to Time, and today’s path', async ({ page, site }) => {
   await expect(doors(page)).toHaveCount(6);
   await expect(page.locator('a.cuckoo[href="#time"]')).toHaveCount(1);
-  await expect(page.locator('#menu a[href="#daily"]')).toHaveCount(1);
+  await expect(page.locator('#mine a[href="#daily"]')).toHaveCount(1);
   await expect(page.locator('.hometiles')).toHaveCount(0);
   await expect(page).toHaveTitle(/לומדים בכיף/);
   // the younger see only doors with topics for them
@@ -44,7 +44,7 @@ test('time, money and thinking lead back to where they open from', async ({ page
 });
 test('the search hangs what it finds in place of the doors', async ({ page, site }) => {
   const search = async () => {
-    await page.click('.menub');
+    await page.click('[popovertarget="menu"]');
     await page.click('#menu [href="#search"]');
     await page.fill('.find', 'כפל');
   };
@@ -71,27 +71,33 @@ test('a round is played in the room that was seen through the door', async ({ pa
   await site.go('');
   await expect.poll(() => picture('#bg')).not.toBe(seen);
 });
-test('the menu is on every screen, and leads to the first screen even out of a round', async ({ page, site }) => {
+test('the house on the sign is on every screen, and leads home even out of a round', async ({ page, site }) => {
   for (const h of ['math', 'math-addsub-learn', 'math-addsub-play', 'report', 'shop', 'players']) {
     await site.go(h);
-    await page.click('.menub');
-    await page.click('#menu [href="#outside"]');
+    await page.click('.top .home');
     await expect(page.locator('.outside')).toBeVisible();
   }
 });
-test('the lamp in the menu puts the light out and on again', async ({ site: { page } }) => {
-  await page.click('.menub');
-  for (const out of [true, false]) {
-    await page.click('#menu > .lamp');
-    expect(await page.evaluate(() => document.documentElement.classList.contains('quiet'))).toBe(out);
-  }
+test('the whole sign leads home; in a round only the house on it does', async ({ page, site }) => {
+  const name = page.locator('.top .ttl');
+  await site.go('math-addsub-play');
+  await name.click({ force: true });
+  expect(await site.hash()).toBe('#game');
+  await site.go('math');
+  await name.click({ force: true });
+  await expect.poll(site.hash).toBe('#outside');
 });
-test('the one menu has all that is for the player and for the site, whole on the screen, and the genie tells how the site works', async ({
+test('each menu is whole on the screen under its button, and the genie tells how the site works', async ({
   site: { page },
 }) => {
-  await page.click('.menub');
-  await expect(page.locator('#menu > :is(a, button):visible')).toHaveCount(14);
-  await expect(page.locator('#menu')).toBeInViewport({ ratio: 1 });
+  for (const [menu, things] of [
+    ['mine', 8],
+    ['menu', 3],
+  ]) {
+    await page.click(`[popovertarget="${menu}"]`);
+    await expect(page.locator(`#${menu} > :is(a, button):visible`)).toHaveCount(things);
+    await expect(page.locator(`#${menu}`)).toBeInViewport({ ratio: 1 });
+  }
   await page.click('[popovertarget="howto"]');
   await expect(page.locator('#howto .hpic')).toBeVisible();
   await page.keyboard.press('Escape');

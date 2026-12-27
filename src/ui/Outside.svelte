@@ -3,10 +3,23 @@
   import { MediaQuery } from 'svelte/reactivity';
   import { creak } from '../cabin/door-creak.ts';
   import { hearNature, heardAt } from '../cabin/nature-sounds.ts';
-  import { WIDE, at, cabinScene, pictureOf, viewOf, walkTo, type CabinView } from '../cabin/outdoors.ts';
+  import {
+    WIDE,
+    at,
+    blurOf,
+    bring,
+    buildPictures,
+    cabinScene,
+    pictureOf,
+    viewOf,
+    walkTo,
+    type CabinView,
+  } from '../cabin/outdoors.ts';
   import { goOut } from '../cabin/rooms.ts';
   import { outside, sky } from '../cabin/weather.svelte.ts';
-  import { still } from '../core.ts';
+  import { me, still } from '../core.ts';
+  import { journeyOf, seasonOf } from '../journey.ts';
+  import { idle } from '../util.ts';
   import Landscape from './Landscape.svelte';
   import TopBar from './TopBar.svelte';
   import Walker from './Walker.svelte';
@@ -15,8 +28,14 @@
     { looks, hot, rain } = $derived(outside()),
     scene = $derived(cabinScene(wide.current)),
     view = $derived(viewOf<CabinView>(looks, scene));
-  $effect(() => goOut(pictureOf(looks, scene)!));
+  $effect(() => goOut(pictureOf(looks, scene)!, blurOf(looks, scene)));
   $effect(() => hearNature(heardAt(scene, looks, { night: sky.light === 'night', rain })));
+  // the journey is next: it is brought while the child is still here
+  const p = me()!;
+  idle(() => {
+    const trip = journeyOf(p); // whoever plays may have gone by now
+    void bring(buildPictures(seasonOf(trip), trip.build, trip.n));
+  });
   let to = $state<'door' | 'away'>();
 
   /** The hero walks there first. */
@@ -31,7 +50,7 @@
   }
 </script>
 
-<TopBar back="players" />
+<TopBar />
 <h1 class="sr">מחוץ לבקתה</h1>
 <div class="outside">
   <div class={['vista', { wide: wide.current }]}>

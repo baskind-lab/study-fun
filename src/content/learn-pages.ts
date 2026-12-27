@@ -20,6 +20,7 @@ import {
   WORDS,
 } from './word-banks.ts';
 import { clockSVG, fmt, timeWords } from './clock.ts';
+import { m, tensAndOnes } from './solution-steps.ts';
 
 /** What the page's buttons do, each by its name. */
 export const onButtons = (el: HTMLElement, press: (name: string) => void) => {
@@ -57,7 +58,7 @@ export function carryEx(l: number): { t: string; s: number; a: number; b: number
 export const engCard = ([en, he, pic]: readonly string[]) =>
   `<button class="wcard" data-say="${en}" data-lang="en"><span>${pic}</span><b class="en">${en}</b><small>${he}</small></button>`;
 export const spk = (t: string, lang = 'he', cls = 'say') =>
-  `<button class="${cls}" data-say="${esc(t)}" data-lang="${lang}">🔊</button>`;
+  `<button class="${cls}" data-say="${esc(t.replace(/<[^>]*>/g, ''))}" data-lang="${lang}">🔊</button>`;
 /** A note on a learn page: a picture, a title, the text, and a button that reads it aloud. */
 export const note = (pic: string, text: string, title = '') =>
   `<div class="story"><span>${pic}</span><div>${spk(title ? `${title}. ${text}` : text)}${title && `<b>${title}</b>`}<p>${text}</p></div></div>`;
@@ -102,10 +103,10 @@ export const L_: Record<string, (el: HTMLElement) => void> = {
         ta = Math.floor(a / 10),
         tb = Math.floor(b / 10);
       const S = [
-        `נחבר ${a} + ${b}. קודם כותבים אחד מתחת לשני: עשרות מתחת לעשרות, יחידות מתחת ליחידות.`,
-        `מחברים את היחידות: ${ua} + ${ub} = ${ua + ub}`,
+        `נחבר ${m(`${a} + ${b}`)}. קודם כותבים אחד מתחת לשני: עשרות מתחת לעשרות, יחידות מתחת ליחידות.`,
+        `מחברים את היחידות: ${m(`${ua} + ${ub} = ${ua + ub}`)}`,
         `${ua + ub} יחידות = עשרת אחת ו־${(ua + ub) % 10} יחידות. כותבים ${(ua + ub) % 10} ומעבירים את העשרת למעלה, לטור העשרות. זו ההמרה! 🔁`,
-        `מחברים את העשרות: ${ta} + ${tb} + 1 (מההמרה) = ${ta + tb + 1}`,
+        `מחברים את העשרות, ועוד 1 מההמרה: ${m(`${ta} + ${tb} + 1 = ${ta + tb + 1}`)}`,
         `התשובה: ${s} 🎉`,
       ];
       el.innerHTML = `<div class="tip">🔁 <b>המרה</b> – כשיש 10 יחידות או יותר, מחליפים 10 יחידות בעשרת אחת ומעבירים אותה לטור העשרות.</div>
@@ -129,14 +130,14 @@ export const L_: Record<string, (el: HTMLElement) => void> = {
       c = 4,
       sel: number[] | null = null;
     const draw = () => {
-      el.innerHTML = `<div class="tip">✖️ <b>כפל</b> הוא חיבור חוזר של קבוצות שוות.<br>${r} קבוצות של ${c} = ${Array(r).fill(c).join(' + ')} = <b class="eq">${r} × ${c} = ${r * c}</b></div>
+      el.innerHTML = `<div class="tip">✖️ <b>כפל</b> הוא חיבור חוזר של קבוצות שוות.<br>${r} קבוצות של ${c}: ${m(`${Array(r).fill(c).join(' + ')} = ${r} × ${c} = ${r * c}`)}</div>
   <div class="lab"><div class="step"><button data-x="r-">−</button><b>${r} קבוצות</b><button data-x="r+">+</button></div>
   <div class="step"><button data-x="c-">−</button><b>${c} בכל קבוצה</b><button data-x="c+">+</button></div></div>
   <div class="dotgrid">${Array(r)
     .fill(`<div>${'<i></i>'.repeat(c)}</div>`)
     .join('')}</div>
   <h3>📋 לוח הכפל – לחצו על משבצת</h3><div class="ttable eq">${[...Array(10)].map((_, i) => [...Array(10)].map((_, j) => `<button class="${sel && (sel[0] === i + 1 || sel[1] === j + 1) ? (sel[0] === i + 1 && sel[1] === j + 1 ? 'hit' : 'hl') : ''}" data-t="${i + 1},${j + 1}">${(i + 1) * (j + 1)}</button>`).join('')).join('')}</div>
-  ${sel ? eq(`${sel[0]} × ${sel[1]} = ${sel[0] * sel[1]}`) : ''}`;
+  ${sel ? eq(`${sel[0]} × ${sel[1]} = ${sel[0]! * sel[1]!}`) : ''}`;
       onButtons(el, (k) => {
         if (k === 'r+' && r < 10) r++;
         if (k === 'r-' && r > 1) r--;
@@ -158,14 +159,14 @@ export const L_: Record<string, (el: HTMLElement) => void> = {
     let n = 47;
     const draw = () => {
       el.innerHTML = `<div class="tip">🔟 כל מספר דו־ספרתי בנוי מ<b>עשרות</b> ו<b>יחידות</b>.<br>🐊 התנין תמיד פותח את הפה למספר <b>הגדול</b>: <span class="eq">47 &gt; 23</span></div>
-  <div class="tip big2"><span class="eq">${n}</span> = ${Math.floor(n / 10)} עשרות ו־${n % 10} יחידות ${spk(String(n))}</div>${blocks(n)}
+  <div class="tip big2"><span class="eq">${n}</span> = ${tensAndOnes(n)} ${spk(String(n))}</div>${blocks(n)}
   <h3>💯 לוח המאה – לחצו על מספר</h3><div class="hundred eq">${[...Array(100)].map((_, i) => `<button class="${i + 1 === n ? 'hit' : ''}" data-n="${i + 1}">${i + 1}</button>`).join('')}</div>`;
       el.querySelectorAll<HTMLElement>('[data-n]').forEach(
         (x) =>
           (x.onclick = () => {
             n = Number(x.dataset.n);
             draw();
-            speak(String(n));
+            void speak(String(n));
           }),
       );
     };
@@ -205,14 +206,14 @@ export const L_: Record<string, (el: HTMLElement) => void> = {
     const draw = () => {
       const w = s && WORDS.find((x) => x[2] === s);
       el.innerHTML = `<div class="tip">לַחֲצוּ עַל אוֹת כְּדֵי לִשְׁמֹעַ אֶת הַשֵּׁם שֶׁלָּהּ וְלִרְאוֹת מִלָּה שֶׁמַּתְחִילָה בָּהּ.</div>
-  ${s ? `<div class="tip big2"><span class="big">${s}</span> ${LNAME[s]} ${w ? `– ${w[0]} ${w[1]}` : ''} ${spk(LNAME[s])}</div>` : ''}
+  ${s ? `<div class="tip big2"><span class="big">${s}</span> ${LNAME[s]} ${w ? `– ${w[0]} ${w[1]}` : ''} ${spk(LNAME[s]!)}</div>` : ''}
   <div class="abc">${LETTERS.map((x) => `<button class="${x === s ? 'hit' : ''}" data-l="${x}">${x}</button>`).join('')}</div>`;
       el.querySelectorAll<HTMLElement>('[data-l]').forEach(
         (x) =>
           (x.onclick = () => {
             s = x.dataset.l!;
             draw();
-            speak(LNAME[s]);
+            void speak(LNAME[s]!);
           }),
       );
     };
@@ -267,7 +268,7 @@ export function merged(nt: Pick<Topic, 'id' | 't' | 'ic' | 'd' | 'gr'>, parts: T
       el.innerHTML = parts
         .map((p, i) => `<div class="lsec"><h2>${p.ic} ${p.t}</h2><div id="lsec${i}"></div></div>`)
         .join('<hr class="lhr">');
-      parts.forEach((p, i) => p.learn?.($(`#lsec${i}`)!));
+      parts.forEach((p, i) => p.learn?.($(`#lsec${i}`)));
     },
   };
 }

@@ -68,7 +68,8 @@ an option says what that wrong answer is.
 `gr` is the school stages it is for (0 pre-K, 1 kindergarten, 2–5 grades 1–4). The board, practice, levels, the daily path, the
 report and the bonus games follow by themselves; `npm test` says what is missing.
 
-**A science or homeland topic.** Its name in `content/science.ts` / `content/homeland.ts`, its cards and questions in the `-cards.ts` beside it.
+**A science or homeland topic.** Its name in `content/science.ts` / `content/homeland.ts`, its cards and questions in the `-cards.ts` beside it. The questions go from the easy
+to the hard, `asks` and then `deep`: each level asks from its own part of them (`forLevel` in `util.ts`).
 
 **A kind of answer** (besides choosing, typing, paying…). A component that takes `{ q }` and calls `correct()` or `miss()` from
 `round.ts`; add it to `ANSWERS` in `ui/Round.svelte` and to `type` in `types.ts`.
@@ -111,6 +112,13 @@ and from which side each is heard.
 
 **A new emoji** – write it as usual, then run `python3 tools/emoji_fonts.py`: it makes the 3D picture (Microsoft Fluent Emoji, MIT
 licence) that the site shows in its place, as a tiny font. A unit test tells when one is missing.
+
+**Coding.** `content/coding.ts` makes the trails, `program.ts` is what the blocks do, `cabin/code-blocks.ts` the blocks themselves
+([Blockly](https://www.blockly.com), Apache 2.0, fetched only when a coding question opens) and `ui/CodePath.svelte` the woods they are
+walked in. The pictures in `images/trail` are of [Poly Haven](https://polyhaven.com) (CC0), by `tools/window-sill.mjs`; the ground is its
+`forrest_ground_01` and `dirt_floor`.
+
+**Lighthouse.** Every push measures the first screen (`tests/browser/lighthouse.test.mjs`): speed, accessibility and good practice.
 
 ## Content checks
 

@@ -1,6 +1,6 @@
 /** Core services every screen uses: saved data, sounds, levels and small effects. */
 import './trusted.ts'; // before anything that draws
-import { fingerprint, lightAt, one, rnd, today } from './util.ts';
+import { fingerprint, one, rnd } from './util.ts';
 import type { Player } from './types.ts';
 
 /* ---------------- saved data (localStorage) ---------------- */
@@ -9,8 +9,6 @@ interface Store {
   mute?: boolean;
   /** text size for the whole site (1 = normal) */
   zoom?: number;
-  /** bedtime as chosen for one evening (that evening's date); otherwise it comes on by itself from 19:00 to 6:00 */
-  quiet?: { on: boolean; d: string };
   /** the visits from this device are not counted (see visits.ts) */
   uncounted?: boolean;
   /** accessibility settings (see a11y.ts) */
@@ -36,37 +34,6 @@ export function store(key: string, value: unknown): boolean {
 }
 
 export const S: Store = load('hmf1', { players: [] });
-// Players saved by older versions may miss newer fields.
-for (const p of S.players) {
-  p.hist ??= [];
-  p.squishies ??= [];
-  if (typeof p.coins !== 'number') p.coins = 0;
-  // stars were a second currency: they become coins
-  const old = p as typeof p & { stars?: number };
-  if (old.stars) p.coins += old.stars;
-  delete old.stars;
-}
-/** Topics that were joined into others: what a child earned in the old one counts in the new one. */
-const JOINED: Record<string, string> = {
-  'eng-wbody': 'eng-wfood',
-  'eng-whome': 'eng-wclothes',
-  'mol-home': 'mol-fam',
-  'math-symm': 'math-vol',
-};
-for (const p of S.players) {
-  const h = p.hist.at(-1);
-  if (h) p.last ??= `${h.sub}-${h.tp}`;
-  for (const [was, now] of Object.entries(JOINED)) {
-    if (p.lv?.[was]) {
-      p.lv[now] = Math.max(p.lv[now] ?? 1, p.lv[was]);
-      delete p.lv[was];
-    }
-    if (p.focus === was) p.focus = now;
-    if (p.last === was) p.last = now;
-  }
-  for (const h of p.hist)
-    [h.sub, h.tp] = (JOINED[`${h.sub}-${h.tp}`] ?? `${h.sub}-${h.tp}`).split('-') as [string, string];
-}
 /** Recently asked questions, so the same one does not come back too soon: their fingerprints, the oldest first. */
 const recent = new Set(load<string[]>('hmf_recent', []));
 export const askedLately = (key: string) => recent.has(fingerprint(key));
@@ -138,27 +105,15 @@ export function watchIdle(gone: () => void) {
   setInterval(check, 30_000);
 }
 
-/** The light is out: dim, no sound effects, no motion. By itself from 19:00 to 6:00, or with the lamp (ui/Lamp.svelte). */
-const isNight = () => lightAt() === 'night';
-/** This day or this night: what the lamp was told by day does not count for the night. */
-const watch = () => (isNight() ? 'night ' : 'day ') + today(new Date().getHours() < 6 ? 1 : 0);
-export const isQuiet = (): boolean => (S.quiet?.d === watch() ? S.quiet.on : isNight());
-/** Put the light out or on until the day or the night ends (or just apply the current state). */
-export function setQuiet(on?: boolean) {
-  if (on != null) S.quiet = { on, d: watch() };
-  document.documentElement.classList.toggle('quiet', isQuiet());
-}
-export const isMuted = (): boolean => !!S.mute || isQuiet();
+export const isMuted = (): boolean => !!S.mute;
 /** Timed games run twice as long with the "more time" setting. */
 export const slowX = () => (S.a11y?.slow ? 2 : 1);
 /** Nothing may move: the "stop animations" setting or the device's reduce-motion setting. */
-const frozen = () => !!S.a11y?.still || matchMedia('(prefers-reduced-motion: reduce)').matches;
-/** No moving effects: also when the light is out (only the fire burns on). */
-export const still = () => frozen() || isQuiet();
+export const still = () => !!S.a11y?.still || matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Apply the saved text size (the whole page scales, layout included). */
 export function applyZoom(z = S.zoom ?? 1) {
   S.zoom = z;
-  document.documentElement.style.zoom = String(z);
+  document.documentElement.style.setProperty('--zoom', String(z));
   // the top bar keeps to what matters, also when the browser's own text is large
   const text = (z * parseFloat(getComputedStyle(document.documentElement).fontSize)) / 16;
   document.documentElement.classList.toggle('tight', innerWidth / text < 345);
@@ -180,7 +135,9 @@ export function audio() {
     ac ??= new AudioContext();
     if (ac.state === 'suspended') void ac.resume();
     return ac;
-  } catch {}
+  } catch {
+    return undefined;
+  }
 }
 /** Make a sound (silent when muted, and on a device without audio). */
 export function play(sound: (ac: AudioContext) => void) {
@@ -302,6 +259,8 @@ export function lvStep(p: Player, key: string, by: 1 | -1) {
 /** Level to play now: the fraction is the chance of the next level up. */
 export const lvPick = (x: number): number =>
   Math.min(MAX_LV, Math.floor(x) + (Math.random() < x - Math.floor(x) ? 1 : 0));
+/** The level at which a topic earns its sticker. */
+export const STICKER_LV = 5;
 /** About three right answers in a row climb a level; a mistake slips back half a level. */
 export function lvAdj(key: string, ok: boolean) {
   const p = me();
@@ -310,14 +269,10 @@ export function lvAdj(key: string, ok: boolean) {
   const old = lvGet(key);
   const next = Math.max(1, Math.min(MAX_LV + 0.99, old + (ok ? 0.34 : -0.5)));
   p.lv[key] = next;
-  if (Math.floor(next) > Math.floor(old))
+  // a topic (subject-topic, not a game mode) that reaches it earns a sticker; the level itself is nobody's business
+  if (old < STICKER_LV && next >= STICKER_LV && key.split('-').length === 2)
     setTimeout(() => {
-      // a topic (subject-topic, not a game mode) that reaches level 5 earns a sticker
-      const sticker = Math.floor(next) === 5 && key.split('-').length === 2 ? ' 🏅 מדבקה חדשה!' : '';
-      toast(
-        `⬆️ ${gx('עָלִיתָ', 'עָלִית')} לְשָׁלָב ${Math.floor(next)} ${STAGES[Math.min(MAX_LV, Math.floor(next)) - 1]}${sticker}`,
-        'fire',
-      );
+      toast('🏅 מדבקה חדשה!', 'fire');
       tone([
         [523, 0.1],
         [784, 0.1],
@@ -325,5 +280,3 @@ export function lvAdj(key: string, ok: boolean) {
       ]);
     }, 500);
 }
-/** Ten stages, each an animal that grows stronger, so children see more than a bare number. */
-const STAGES = '🐣 🐰 🦊 🐼 🐬 🐯 🦁 🦅 🐉 🦄'.split(' ');

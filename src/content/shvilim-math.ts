@@ -3,7 +3,7 @@
  * primes and powers, symmetry, data and chance, and box volume (grade 4).
  */
 import type { QGen, QOption, TopicsBy } from '../types.ts';
-import { addTo, numOpts, one, others, pick, rnd, shuffle } from '../util.ts';
+import { addTo, grow, numOpts, one, others, pick, rnd, shuffle } from '../util.ts';
 import { G_ } from './games.ts';
 import { shapesLearn } from './grade2.ts';
 import { GL } from '../progress.ts';
@@ -36,7 +36,8 @@ const SOLIDHOW: Record<string, string> = {
   כדור: 'עגול מכל הכיוונים, בלי פאות שטוחות – כדור',
   חרוט: 'עיגול למטה ונקודה אחת למעלה, כמו גביע גלידה – חרוט',
 };
-const solidParts: QGen = (l) => {
+const MANY: Record<string, string> = { קובייה: 'קוביות', תיבה: 'תיבות', פירמידה: 'פירמידות' };
+const solidParts: QGen = (l, level) => {
   if (l === 1) {
     const [n, , , , k] = one(SOLIDS);
     return {
@@ -51,44 +52,42 @@ const solidParts: QGen = (l) => {
     };
   }
   const [n, f, e, c, k] = one(SOLIDS.slice(0, 3)),
+    many = rnd(1, grow(level, 1, 6)),
     [what, ans] = one([
       ['פאות', f],
       ['מקצועות', e],
       ['קודקודים', c],
     ] as const);
   return {
-    q: `כמה ${what} יש ל${n}? (מסובבים כדי לראות גם מאחור)`,
+    q: `כמה ${what} יש ${many === 1 ? `ל${n}` : `ל־${many} ${MANY[n]} ביחד`}? (מסובבים כדי לראות גם מאחור)`,
     html: solidSlot(k),
-    opts: numOpts(ans, 4, 1),
-    ans,
+    opts: numOpts(ans * many, 4, 1),
+    ans: ans * many,
     how: [
       {
         פאות: 'פאה היא צד שטוח. סופרים: למעלה, למטה, ומסביב.',
         מקצועות: 'מקצוע הוא הקו שבו שתי פאות נפגשות. סופרים: למטה, למעלה, ומה שמחבר.',
         קודקודים: 'קודקוד הוא הפינה החדה. סופרים: למטה ואז למעלה.',
       }[what],
-      `ל${n} יש ${m(ans)} ${what}`,
+      `ל${n} אחת יש ${m(ans)} ${what}`,
+      ...(many === 1 ? [] : [m(`${many} × ${ans} = ${many * ans}`)]),
     ],
   };
 };
 
 /* ---------- angles and triangles ---------- */
-const ANGLES: [name: string, from: number, to: number][] = [
-  ['זווית חדה', 25, 70],
-  ['זווית ישרה', 90, 90],
-  ['זווית קהה', 110, 160],
-  ['זווית שטוחה', 180, 180],
-];
-const angleDeg: QGen = () => {
-  const [name, a, b] = one(ANGLES),
-    deg = rnd(a, b);
+const ANGLES = ['זווית חדה', 'זווית ישרה', 'זווית קהה', 'זווית שטוחה'];
+const angleDeg: QGen = (_, l) => {
+  // with the levels, closer to a right angle or to a flat one
+  const near = grow(l, 40, 10),
+    name = one([...ANGLES, ANGLES[0]!, ANGLES[2]!]),
+    deg = [rnd(90 - near - 25, 90 - near), 90, rnd(90 + near, Math.min(165, 90 + near + 25)), 180][
+      ANGLES.indexOf(name)
+    ]!;
   return {
     q: 'איזו זווית זו?',
     html: svg('0 0 120 80', `${sticks(60, 70, 50, deg)}${deg === 90 ? '<path d="M74 70v-14h-14" fill="none"/>' : ''}`),
-    opts: words(
-      name,
-      ANGLES.map((x) => x[0]),
-    ),
+    opts: words(name, ANGLES),
     ans: name,
     how: [
       'משווים לפינה של דף, שהיא זווית ישרה (90 מעלות).',
@@ -123,40 +122,25 @@ function triangle(a: number, b: number, c: number, labels: boolean) {
 <path class="lit" d="M${P.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L')}z"/>${lab}</svg>`;
 }
 type Sides = [number, number, number];
-const BY_SIDES: [string, Sides[]][] = [
-  [
-    'שווה צלעות',
-    [
-      [5, 5, 5],
-      [7, 7, 7],
-      [6, 6, 6],
-    ],
-  ],
-  [
-    'שווה שוקיים',
-    [
-      [5, 5, 7],
-      [7, 7, 4],
-      [6, 6, 9],
-    ],
-  ],
-  [
-    'שונה צלעות',
-    [
-      [4, 5, 6],
-      [5, 6, 8],
-      [3, 5, 7],
-      [6, 7, 9],
-    ],
-  ],
-];
+/** Every triangle with whole sides from 4 to 12 that is not too thin to see. */
+const TRIANGLES = Array.from({ length: 9 ** 3 }, (_, i): Sides => [
+  4 + Math.floor(i / 81),
+  4 + (Math.floor(i / 9) % 9),
+  4 + (i % 9),
+]).filter(([a, b, c]) => a <= b && Math.abs(a - b) + 2 <= c && c + 2 <= a + b);
+/** By how many of its sides are different. */
+const BY_SIDES = ['שווה צלעות', 'שווה שוקיים', 'שונה צלעות'].map((name, i): [string, Sides[]] => [
+  name,
+  TRIANGLES.filter((sides) => new Set(sides).size === i + 1),
+]);
 const BY_ANGLES: [string, Sides[]][] = [
   [
     'ישר זווית',
     [
       [3, 4, 5],
-      [6, 8, 10],
       [5, 12, 13],
+      [8, 15, 17],
+      [4, 3, 5],
     ],
   ],
   [
@@ -165,6 +149,8 @@ const BY_ANGLES: [string, Sides[]][] = [
       [5, 6, 7],
       [6, 6, 5],
       [7, 8, 9],
+      [8, 8, 7],
+      [7, 6, 8],
     ],
   ],
   [
@@ -173,17 +159,21 @@ const BY_ANGLES: [string, Sides[]][] = [
       [3, 5, 7],
       [4, 6, 9],
       [5, 5, 9],
+      [4, 5, 8],
+      [7, 4, 10],
     ],
   ],
 ];
-const tri: QGen = (l) => {
+const tri: QGen = (l, level) => {
   const sides = l === 1 || Math.random() < 0.5,
     groups = sides ? BY_SIDES : BY_ANGLES,
     i = rnd(0, groups.length - 1),
     // an equilateral triangle is also isosceles, so it never stands as a wrong answer to "isosceles"
     others = groups.filter((_, j) => j !== i && !(sides && i === 1 && j === 0)).flatMap((g) => g[1]),
-    right = one(groups[i]![1]),
-    O = [right, ...pick(others, 3)].map((s) => s.join('-'));
+    // the sides get longer with the levels
+    fit = (all: Sides[]) => (sides ? all.filter((s) => Math.max(...s) <= grow(level, 7, 12)) : all),
+    right = one(fit(groups[i]![1])),
+    O = [right, ...pick(fit(others), 3)].map((s) => s.join('-'));
   return {
     q: `איזה משולש הוא ${groups[i]![0]}?`,
     html: '',
@@ -247,10 +237,22 @@ const GEM_WORDS = [
   'מלך',
   'נר',
   'שיר',
+  'חג',
+  'שם',
+  'עם',
+  'יום',
+  'פרח',
+  'ילד',
+  'שלום',
+  'חתול',
+  'תורה',
+  'אריה',
+  'ירוק',
+  'שולחן',
 ];
-const gem: QGen = (l) => {
+const gem: QGen = (l, level) => {
   if (l === 1) {
-    const i = rnd(0, 21);
+    const i = rnd(0, [13, 18, 21][level - 1]!);
     return {
       q: `כמה שווה האות ${LET[i]} בגימטרייה?`,
       html: `<div class="big">${LET[i]}</div>`,
@@ -260,9 +262,10 @@ const gem: QGen = (l) => {
     };
   }
   if (l === 2) {
-    const n = rnd(11, 99),
+    const near = () => rnd(11, 24 * (level - 3) + 3),
+      n = near(),
       s = new Set([n]);
-    while (s.size < 4) s.add(rnd(11, 99));
+    while (s.size < 4) s.add(near());
     return {
       q: `איך כותבים את המספר ${n} באותיות?`,
       html: '',
@@ -271,12 +274,13 @@ const gem: QGen = (l) => {
       how: [
         `מפרקים לעשרות ויחידות: ${m(n % 10 && n > 10 ? `${n - (n % 10)} + ${n % 10}` : n)}`,
         n === 15 || n === 16
-          ? `מקרה מיוחד! ${n} כותבים 9 + ${n - 9}: <b>${lettersOf(n)}</b>`
+          ? `מקרה מיוחד! ${n} כותבים ${m(`9 + ${n - 9}`)}: <b>${lettersOf(n)}</b>`
           : `כותבים אות לעשרות ואות ליחידות: <b>${lettersOf(n)}</b>`,
       ],
     };
   }
-  const w = one(GEM_WORDS),
+  // longer words
+  const w = one(GEM_WORDS.filter((x) => (level === 10 ? x.length > 2 : x.length <= level - 6))),
     ans = gemOf(w);
   return {
     q: `כמה שווה המילה ${w} בגימטרייה?`,
@@ -293,9 +297,9 @@ const gem: QGen = (l) => {
 /* ---------- primes and powers ---------- */
 const isPrime = (n: number) => n > 1 && [...Array(Math.floor(Math.sqrt(n)) - 1).keys()].every((i) => n % (i + 2) !== 0);
 const factor = (n: number) => [2, 3, 5, 7].find((d) => n % d === 0) ?? n;
-const prime: QGen = (l) => {
-  const top = [30, 60, 100][l - 1]!,
-    all = [...Array(top - 3).keys()].map((i) => i + 4),
+const prime: QGen = (_, l) => {
+  const from = grow(l, 4, 30),
+    all = [...Array(grow(l, 30, 100) - from + 1).keys()].map((i) => i + from),
     P = all.filter(isPrime),
     C = all.filter((n) => !isPrime(n)),
     want = Math.random() < 0.5,
@@ -314,18 +318,21 @@ const prime: QGen = (l) => {
     ],
   };
 };
-const SUP = ['', '', '²', '³', '⁴'];
-const power: QGen = (l) => {
+const SUP = ['', '', '²', '³', '⁴', '⁵'];
+const power: QGen = (l, level) => {
   const [b, e] =
     l === 1
-      ? [rnd(2, 10), 2]
+      ? [rnd(level + 1, 9 + level), 2]
       : l === 2
-        ? [rnd(2, 5), 3]
+        ? one<[number, number]>([
+            [rnd(2, level - 1), 3],
+            [rnd(level + 1, 8 + level), 2],
+          ])
         : one<[number, number]>([
-            [10, rnd(2, 4)],
-            [2, 4],
-            [3, 4],
-            [rnd(2, 4), 3],
+            [10, rnd(2, 5)],
+            [2, rnd(4, 5)],
+            [rnd(3, 5), 4],
+            [rnd(3, level), 3],
           ]);
   const ans = b ** e;
   return {
@@ -358,8 +365,8 @@ const SYMM: [name: string, lines: number, draw: string][] = [
   ['כוכב', 5, '<path d="M50 5l13 30 32 3-24 21 7 32-28-17-28 17 7-32L5 38l32-3z"/>'],
   ['מקבילית', 0, '<path d="M25 25h65L75 75H10z"/>'],
 ];
-const symm: QGen = () => {
-  const [n, k, d] = one(SYMM);
+const symm: QGen = (_, l) => {
+  const [n, k, d] = one(SYMM.slice(grow(l, 0, 5), grow(l, 9, SYMM.length)));
   return {
     q: `כמה קווי סימטרייה יש ל${n}?`,
     html: svg('0 0 100 100', `<g class="lit" fill="#d99a52" stroke="#6b3f1c">${d}</g>`),
@@ -367,7 +374,7 @@ const symm: QGen = () => {
     ans: k,
     how: [
       'קו סימטרייה הוא קו שאפשר לקפל לאורכו, ושני החצאים מתלכדים. מנסים: לאורך, לרוחב ובאלכסון.',
-      `ל${n} יש ${m(k)} קווים כאלה`,
+      k ? `ל${n} יש ${k === 1 ? 'קו אחד כזה' : `${m(k)} קווים כאלה`}` : `ל${n} אין אף קו כזה`,
     ],
   };
 };
@@ -375,13 +382,13 @@ const symm: QGen = () => {
 /* ---------- data and chance ---------- */
 const FAV = ['🍎', '🍌', '🍇', '🍓', '🍉', '🍒'];
 const BLOCKS = ['#4aa3d4', '#ea6f55', '#7dba45', '#efb02a'];
-const chartRead: QGen = (l) => {
+const chartRead: QGen = (l, level) => {
   const items = pick(FAV, 4),
     unit = l === 3 ? 10 : 1,
-    n = items.map(() => rnd(1, 9) * unit),
+    n = items.map(() => rnd(1, grow(level, 6, 15)) * unit),
     // all different, so "most" and "how many more" have one answer
     ok = new Set(n).size === 4;
-  if (!ok) return chartRead(l);
+  if (!ok) return chartRead(l, level);
   const top = Math.max(...n),
     bars = items
       .map(
@@ -434,9 +441,10 @@ const chartRead: QGen = (l) => {
   };
 };
 const CHANCE = ['אדום', 'כחול', 'סיכוי שווה', 'אי אפשר לשלוף'];
-const chance: QGen = () => {
-  const r = rnd(0, 6),
-    b = rnd(0, 6) || 1,
+const chance: QGen = (_, l) => {
+  // more and more marbles, and their numbers closer
+  const r = rnd(grow(l, 0, 5), grow(l, 6, 10)),
+    b = rnd(grow(l, 1, 5), grow(l, 6, 10)),
     ans = r > b ? 'אדום' : r < b ? 'כחול' : 'סיכוי שווה';
   return {
     q: 'שולפים כדור אחד מהשקית בלי להסתכל. איזה צבע יותר סביר?',
@@ -451,8 +459,8 @@ const chance: QGen = () => {
 };
 
 /* ---------- box volume ---------- */
-const vol: QGen = (l) => {
-  const [a, b, c] = [rnd(2, l === 1 ? 4 : 9), rnd(2, l === 1 ? 3 : 6), rnd(2, l === 1 ? 3 : 5)],
+const vol: QGen = (_, l) => {
+  const [a, b, c] = [rnd(grow(l, 2, 4), grow(l, 5, 10)), rnd(2, grow(l, 4, 7)), rnd(2, grow(l, 3, 6))],
     ans = a * b * c;
   return {
     q: 'מה הנפח של התיבה (בקוביות של סנטימטר)?',
@@ -598,7 +606,7 @@ export const TOPICS: TopicsBy = {
       gr: [5, 5],
       g: ['prime', 'power'],
       learn: tip(
-        'מספר ראשוני מתחלק רק ב־1 ובעצמו, כמו 2, 3, 5, 7, 11. מספר פריק מתחלק גם במספרים אחרים, כמו 4, 6, 9. חזקה היא כפל חוזר: 2³ = 2 × 2 × 2 = 8.',
+        'מספר ראשוני מתחלק רק ב־1 ובעצמו, כמו 2, 3, 5, 7, 11. מספר פריק מתחלק גם במספרים אחרים, כמו 4, 6, 9. חזקה היא כפל חוזר: <b class="eq">2³ = 2 × 2 × 2 = 8</b>.',
       ),
     },
     {
@@ -632,7 +640,7 @@ export const TOPICS: TopicsBy = {
       gr: [5, 5],
       g: ['word2'],
       learn: tip(
-        'בבעיה בשני שלבים שואלים: מה אני יודע? מה צריך למצוא קודם? למשל: 3 קופסאות של 4 עוגיות, ואכלנו 2. קודם 3 × 4 = 12, ואחר כך 12 − 2 = 10.',
+        'בבעיה בשני שלבים שואלים: מה אני יודע? מה צריך למצוא קודם? למשל: 3 קופסאות של 4 עוגיות, ואכלנו 2. קודם <b class="eq">3 × 4 = 12</b>, ואחר כך <b class="eq">12 − 2 = 10</b>.',
       ),
     },
   ],

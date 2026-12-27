@@ -37,6 +37,19 @@ export const others = <T>(a: readonly T[], not: T, n = 3): T[] =>
     n,
   );
 export const one = <T>(a: readonly T[]): T => a[rnd(0, a.length - 1)]!;
+/** What is `from` at level 1 and `to` at level 10, and on its way between them. */
+export const grow = (level: number, from: number, to: number): number =>
+  Math.round(from + ((to - from) * (level - 1)) / 9);
+
+/** The part of a list, written from the easy to the hard, that a level asks from: half of it (or `size`), moving on from level to level. */
+export const forLevel = <T>(
+  list: readonly T[],
+  level: number,
+  size = Math.max(12, Math.ceil(list.length / 2)),
+): readonly T[] => {
+  const from = grow(level, 0, Math.max(0, list.length - size));
+  return list.slice(from, from + size);
+};
 
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 /** Escape text for safe use inside HTML. */
@@ -56,17 +69,9 @@ export function numOpts(ans: number, n = 4, min = 0): QOption[] {
   return shuffle([...s]).map((v) => ({ v, l: v }));
 }
 
-/** A reading question's 4 options: its answer, its wrong answers, topped up with answers to the other questions on the same text. */
-export function quizOpts(
-  Q: readonly [string, string, readonly string[]],
-  all: readonly (readonly [string, string, readonly string[]])[],
-): QOption[] {
-  const more = shuffle(all.map((x) => x[1]).filter((a) => a !== Q[1] && !Q[2].includes(a)));
-  return txtOpts(Q[1], [...Q[2], ...more].slice(0, 3));
-}
-/** Word options: the answer plus the distractors, shuffled. */
-const txtOpts = (a: string, arr: readonly string[], extra: Partial<QOption> = {}): QOption[] =>
-  shuffle([a, ...arr.filter((x) => x !== a)]).map((v) => ({ v, l: v, w: 1, ...extra }));
+/** Word options: the answer and 3 of the wrong answers, shuffled. */
+export const wordOpts = (ans: string, wrong: readonly string[], extra: Partial<QOption> = {}): QOption[] =>
+  shuffle([ans, ...pick(wrong, 3)]).map((v) => ({ v, l: v, w: 1, ...extra }));
 
 /** A repeatable random sequence in [0, 1) from a 32-bit seed (mulberry32). */
 export function seeded(seed: number): () => number {

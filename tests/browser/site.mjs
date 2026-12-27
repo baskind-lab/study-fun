@@ -1,5 +1,6 @@
 // What the browser tests share: a page that fails its test for any error, a child who is signed up, and moving around the site.
 import { test as base, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { add } from './coverage.mjs';
 
 export { expect };
@@ -40,6 +41,7 @@ export const test = base.extend({
     await use(page);
     if (covers) await add(await page.coverage.stopJSCoverage());
     expect(wrong, 'no page errors, and nothing asked of other servers').toEqual([]);
+    expect(await page.context().cookies(), 'as the privacy page says').toEqual([]);
   },
   site: async ({ page, child }, use) => {
     await page.goto('?e2e');
@@ -47,6 +49,23 @@ export const test = base.extend({
     await use(helpers(page));
   },
 });
+
+/** What on this screen keeps someone out, by the rules of WCAG 2.2 AA (IS 5568). */
+export async function barriers(page) {
+  // the screen slides in half transparent
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.animationName !== 'enter'));
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  return violations.map((v) => `${new URL(page.url()).hash}: ${v.id} (${v.nodes[0]?.html.slice(0, 200)})`);
+}
+/** The topics that this stage is the first to see: a walk over all the stages passes each topic once. */
+export const newTopics = (page, gr) =>
+  page.evaluate((gr) => {
+    const seen = (g) => SUBJECTS.flatMap((s) => topicsFor(s, g).map((t) => `${s.id}-${t.id}`)),
+      before = new Set(Array.from({ length: gr }, (_, g) => seen(g)).flat());
+    return seen(gr).filter((t) => !before.has(t));
+  }, gr);
 
 /** The first screen of a child who is in is outside the cabin; tests go on from the doors inside. */
 export async function goIn(page) {
@@ -82,7 +101,7 @@ export async function unlock(page, right = true) {
 }
 /** A parent picks another grade in the menu, on any screen that has it (or fails the lock). */
 export async function pickGrade(page, gr, right = true) {
-  await page.click('.menub');
+  await page.click('[popovertarget="mine"]');
   await page.click('#grade');
   await page.click(`dialog [data-gr="${gr}"]`);
   await unlock(page, right);
@@ -145,7 +164,9 @@ export async function draw(page, pad, points) {
 
 /** Texts on the screen that spill out of it, or out of their button or sheet: "where, by how much, what". */
 export const spills = (page) =>
-  page.evaluate(() => {
+  page.evaluate(async () => {
+    // long words are made to fit when the screen is painted, which takes a busy computer a while
+    for (let frame = 0; frame < 2; frame++) await new Promise(requestAnimationFrame);
     const out = [],
       walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT),
       range = document.createRange();
@@ -155,7 +176,7 @@ export const spills = (page) =>
       if (!p.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
       range.selectNodeContents(n);
       const t = range.getBoundingClientRect(),
-        box = p.closest('button, a, .ttl, .opt, .plaque, .panel')?.getBoundingClientRect();
+        box = p.closest('button, a, .plank, .opt, .plaque, .panel')?.getBoundingClientRect();
       if (t.width < 2) continue;
       const over = Math.max(-t.left, t.right - innerWidth, box ? box.left - t.left : 0, box ? t.right - box.right : 0);
       if (over > 2) out.push(`${location.hash} +${Math.round(over)}px "${n.data.trim().slice(0, 20)}"`);

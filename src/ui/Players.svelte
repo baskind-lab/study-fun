@@ -2,10 +2,11 @@
 <script lang="ts">
   import { one } from '../util.ts';
   import { S, confetti, enter, gx, me, save, toast, tone } from '../core.ts';
-  import { HEROES, avHTML, codeHash, heroBadge, heroOf, heroPic } from '../cabin/heroes.ts';
+  import { HEROES, avHTML, heroBadge, heroOf, heroPic } from '../cabin/heroes.ts';
   import { bringToLife } from '../cabin/films.ts';
   import { coinArt } from '../cabin/drawings.ts';
   import { adultGate } from '../parent-lock.ts';
+  import { codeHash, newCode } from '../secret-code.ts';
   import type { Player } from '../types.ts';
   import Eave from './Eave.svelte';
   import Keypad from './Keypad.svelte';
@@ -70,17 +71,24 @@
     players = [...S.players];
     if (!players.length) mode = 'new';
   }
+  /** A parent picks another code, and then the player is in. */
+  async function forgot() {
+    const p = S.players[sel]!;
+    if (!(await newCode(p))) return;
+    enter(p);
+    after();
+  }
   /** Five wrong codes in a row, and guessing has to wait half a minute. */
   let wrong = 0,
     waitTill = 0;
-  function signIn() {
+  function signIn(): void {
     const p = S.players[sel]!,
       tried = code;
     code = '';
-    if (Date.now() < waitTill) return (err = 'הרבה ניסיונות! מחכים חצי דקה ומנסים שוב ⏳');
+    if (Date.now() < waitTill) return void (err = 'הרבה ניסיונות! מחכים חצי דקה ומנסים שוב ⏳');
     if (codeHash(tried) !== p.code) {
       if (++wrong % 5 === 0) waitTill = Date.now() + 30_000;
-      return (err = 'הקוד לא נכון, נסו שוב 🙂');
+      return void (err = 'הקוד לא נכון, נסו שוב 🙂');
     }
     wrong = 0;
     enter(p);
@@ -177,13 +185,14 @@
     </div>
     {#if sel >= 0 && players[sel]?.code}
       <div class="center">
-        <div class="q">הקוד הסודי של {players[sel].name}</div>
+        <div class="q">הקוד הסודי של {players[sel]!.name}</div>
         <Keypad bind:code full={signIn} />
         <div class="fb">{err}</div>
+        <button class="btn2 alt" id="forgot" onclick={forgot}>🔑 שכחתי את הקוד</button>
       </div>
     {/if}
   </div>
-  <div class="center"><button class="btn2 lotto" onclick={newPlayer}>✨ שחקן חדש – נרשמים!</button></div>
+  <div class="center"><button class="btn2 join" onclick={newPlayer}>✨ שחקן חדש – נרשמים!</button></div>
   {@render guestButton()}
 {:else}
   <div class="reg">

@@ -37,6 +37,12 @@ const names = await page.evaluate(async () => {
   /** Everything that can stand there. */
   const THINGS = {
     lantern: () => [photo('Lantern_01', 1)], // not on the sill: the hero carries it at night
+    // along the trail of the coding game
+    'trail/fir': () => [photo('fir_sapling_medium', 2, undefined, 0, [0])],
+    'trail/fern': () => [photo('fern_02', 2, undefined, 0, [0])],
+    'trail/rock': () => [photo('boulder_01', 2)],
+    'trail/stump': () => [photo('tree_stump_01', 2)],
+    'trail/treasure': () => [photo('treasure_chest', 2, undefined, -0.4)],
     winter: () => [
       photo('tea_set_01', 1.5, [-0.35, 0, -0.2], Math.PI / 2, [5, 9], RED),
       photo('tea_set_01', 0.85, [0.75, 0, 0.35], 0, [7], RED),
@@ -238,6 +244,7 @@ const names = await page.evaluate(async () => {
 mkdirSync(out, { recursive: true });
 for (const name of names.filter((n) => !only.length || only.includes(n))) {
   const url = await page.evaluate((n) => shoot(n), name).catch((e) => console.error(name, String(e)));
-  if (url) writeFileSync(new URL(name === 'lantern' ? '../outdoors/lantern.webp' : `${name}.webp`, out), fileOf(url));
+  const file = name === 'lantern' ? '../outdoors/lantern' : name.includes('/') ? `../${name}` : name;
+  if (url) writeFileSync(new URL(`${file}.webp`, out), fileOf(url));
 }
 await browser.close();

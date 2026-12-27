@@ -1,11 +1,11 @@
 /** 📜 The Torah stories by grade, from the Creation to the Exodus. */
 import { DAYS, type Quiz } from './word-banks.ts';
 import { G_ } from './games.ts';
-import { byTier } from './knowledge.ts';
+import { byLevel } from './knowledge.ts';
 import { note } from './learn-pages.ts';
 import { speak } from '../device/voice.ts';
 import type { QGen, Topic, TopicsBy } from '../types.ts';
-import { pick, quizOpts, shuffle } from '../util.ts';
+import { pick, wordOpts, shuffle } from '../util.ts';
 
 /** A picture of a story, and what happens in it. */
 type Scene = [emoji: string, text: string];
@@ -21,10 +21,10 @@ export const STORIES: Record<string, Story> = {};
 
 const play =
   (id: string, ic: string): QGen =>
-  (tier) => {
+  (_, level) => {
     const { q, deep } = STORIES[id]!,
-      Q = byTier(q, deep, tier);
-    return { q: Q[0], html: `<div class="big">${ic}</div>`, opts: quizOpts(Q, q), ans: Q[1] };
+      [ask, ans, wrong] = byLevel(q, deep, level);
+    return { q: ask, html: `<div class="big">${ic}</div>`, opts: wordOpts(ans, wrong), ans };
   };
 /** The pictures of a story, mixed up, to put in the order they happened: 3 for the youngest, up to 5. */
 const scenesOf =

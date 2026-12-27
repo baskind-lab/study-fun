@@ -20,5 +20,5 @@ function surround(place: 'inroom' | 'outdoors' | undefined, picture = '') {
 }
 /** Walks into a subject's room, or back to the cabin. */
 export const enterRoom = (id?: string) => (id ? surround('inroom', roomBehind(id)) : surround(undefined));
-/** Goes out of the cabin: what is in the landscape's picture is all around. */
-export const goOut = (picture: string) => surround('outdoors', `url(${picture})`);
+/** Goes out of the cabin: what is in the landscape's picture is all around; until it comes, the blur of it. */
+export const goOut = (picture: string, blur: string) => surround('outdoors', `url(${picture}), ${blur}`);

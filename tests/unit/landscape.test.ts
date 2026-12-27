@@ -13,7 +13,7 @@ const { buildsIn, seasonOf } = await import('../../src/journey.ts');
 /** The weather in the middle of April at that hour, and the time to show it. */
 async function when(hour: number, t: number, code: number) {
   vi.setSystemTime(new Date(2027, 3, 14, hour));
-  globalThis.fetch = (() => Promise.resolve(new Response(JSON.stringify({ t, code, at: Date.now() })))) as never;
+  globalThis.fetch = () => Promise.resolve(new Response(JSON.stringify({ t, code, at: Date.now() })));
   await lookOutside();
   await vi.advanceTimersByTimeAsync(60_000);
 }

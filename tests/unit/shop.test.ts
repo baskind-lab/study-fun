@@ -59,7 +59,7 @@ describe('stickers', () => {
     expect(earned(newPlayer())).toEqual([]);
   });
   it('are shown with the badges of the best streak; with none, how to get one', () => {
-    expect(stickersHTML(p)).toContain('מגיעים לשלב 5');
+    expect(stickersHTML(p)).toContain('ומקבלים מדבקה');
     p.streak = { d: '', n: 1, best: 7 };
     const el = document.createElement('div'),
       names = () => {

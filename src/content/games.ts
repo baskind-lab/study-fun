@@ -1,6 +1,6 @@
 /** The question generators by name, and the topics of maths, Hebrew, English and Torah that began it all. */
 import type { QGen, Question, TopicsBy } from '../types.ts';
-import { addTo, eq, numOpts, one, others, pick, quizOpts, rnd, seeded, shuffle } from '../util.ts';
+import { addTo, eq, forLevel, grow, numOpts, one, others, pick, wordOpts, rnd, seeded, shuffle } from '../util.ts';
 import type { EngWord, Pos } from './word-banks.ts';
 import {
   ABC,
@@ -14,12 +14,12 @@ import {
   ORD,
   POSN,
   POSQ,
-  TEXTS,
+  QUIZZES,
   VERB,
   VOCAB,
   WORDS,
 } from './word-banks.ts';
-import { byFives, inOrder, m, solve } from './solution-steps.ts';
+import { byFives, inOrder, m, solve, tensAndOnes } from './solution-steps.ts';
 import { clockSVG, fmt, timeWords, randTime, timeSet, clockHow } from './clock.ts';
 import { blocks, carryEx, L_, merged } from './learn-pages.ts';
 
@@ -37,7 +37,7 @@ const tensOf = (n: number) => {
 /** What an English word means, for a word chosen by mistake. */
 export const means = ([en, he]: readonly string[]) => `${en} = ${he}`;
 /** An English word is heard, and its picture chosen. */
-export function hearWord(words: EngWord[]): Question {
+export function hearWord(words: readonly EngWord[]): Question {
   const w = one(words);
   return {
     q: 'מה שמעתם?',
@@ -49,7 +49,7 @@ export function hearWord(words: EngWord[]): Question {
   };
 }
 /** A picture is shown, and its English word chosen; or, harder, a word is said `inHebrew`. */
-export function nameWord(words: EngWord[], inHebrew = false): Question {
+export function nameWord(words: readonly EngWord[], inHebrew = false): Question {
   const w = one(words);
   return {
     ...(inHebrew
@@ -83,8 +83,6 @@ const numberOpts = (n: number, digits = false) =>
   }));
 /** The biggest number in sums and differences at each of the 10 levels. */
 const UPTO = [10, 15, 20, 30, 40, 50, 60, 80, 100, 100];
-/** Generators that use all 10 levels; the rest know 3 (easy 1–3, middle 4–7, hard 8–10). */
-const FINE = new Set(['add', 'sub', 'mul', 'cmp', 'quick']);
 const tier = (l: number) => (l <= 3 ? 1 : l <= 7 ? 2 : 3);
 /** Generators that carry on from the question before (a picture painted part by part): they cannot be rebuilt from a seed. */
 export const STATEFUL = new Set(['kpaint']);
@@ -96,7 +94,7 @@ export function ask(g: string, l: number, seed = (Math.random() * 2 ** 32) >>> 0
   const real = Math.random;
   Math.random = seeded(seed);
   try {
-    const q = G_[g]!(FINE.has(g) ? l : tier(l));
+    const q = G_[g]!(tier(l), l);
     return STATEFUL.has(g) ? { ...q, g } : { ...q, g, lv: l, seed };
   } finally {
     Math.random = real;
@@ -105,7 +103,7 @@ export function ask(g: string, l: number, seed = (Math.random() * 2 ** 32) >>> 0
 /** Every question generator by name. Registering a name twice is a bug, so it stops loudly. */
 export const G_: Record<string, QGen> = new Proxy<Record<string, QGen>>(
   {
-    add: (l) => {
+    add: (_, l) => {
       const m = UPTO[l - 1]!;
       let a = rnd(1, m - 1),
         b = rnd(1, m - a);
@@ -115,7 +113,7 @@ export const G_: Record<string, QGen> = new Proxy<Record<string, QGen>>(
       }
       return { q: 'כמה זה?', html: eq(`${a} + ${b} = ?`), opts: numOpts(a + b), ans: a + b };
     },
-    sub: (l) => {
+    sub: (_, l) => {
       const m = UPTO[l - 1]!;
       const a = rnd(l >= 9 ? 30 : 2, m),
         b = rnd(1, a);
@@ -125,7 +123,7 @@ export const G_: Record<string, QGen> = new Proxy<Record<string, QGen>>(
       const c = carryEx(l);
       return { q: 'חיבור עם המרה – כמה זה?', html: eq(`${c.t} = ?`), opts: numOpts(c.s, 4, 1), ans: c.s };
     },
-    mul: (l) => {
+    mul: (_, l) => {
       const T = [
         [2, 10],
         [2, 5, 10],
@@ -178,8 +176,8 @@ export const G_: Record<string, QGen> = new Proxy<Record<string, QGen>>(
         ans,
       };
     },
-    count: (l) => {
-      const n = rnd(1, [10, 15, 20][l - 1]),
+    count: (_, l) => {
+      const n = rnd(grow(l, 1, 11), grow(l, 10, 25)),
         e = one(['🍎', '⭐', '🐞', '🍓', '🎈', '🐟', '🌸', '🍪']);
       return {
         q: 'כמה יש כאן?',
@@ -189,7 +187,7 @@ export const G_: Record<string, QGen> = new Proxy<Record<string, QGen>>(
         how: ['סופרים בקבוצות של חמש, וכל ציור רק פעם אחת.', byFives(n)],
       };
     },
-    cmp: (l) => {
+    cmp: (_, l) => {
       const m = UPTO[l - 1]!,
         base = rnd(1, m - 12),
         ns = new Set<number>();
@@ -210,13 +208,13 @@ export const G_: Record<string, QGen> = new Proxy<Record<string, QGen>>(
       const a = l === 3 ? rnd(1, 9) * 10 : rnd(1, T - 1);
       return { q: `כמה חסר כדי להגיע ל־${T}?`, html: eq(`${a} + ? = ${T}`), opts: numOpts(T - a), ans: T - a };
     },
-    tens: (l) => {
-      const n = rnd(11, 99),
+    tens: (l, level) => {
+      const n = rnd(grow(level, 11, 40), grow(level, 40, 99)),
         t = Math.floor(n / 10),
         u = n % 10;
       if (l === 1)
         return {
-          q: `איזה מספר: ${t} עשרות ו־${u} יחידות?`,
+          q: `איזה מספר: ${tensAndOnes(n)}?`,
           html: blocks(n),
           opts: numOpts(n, 4, 1),
           ans: n,
@@ -228,10 +226,10 @@ export const G_: Record<string, QGen> = new Proxy<Record<string, QGen>>(
         html: eq(n),
         opts: numOpts(askT ? t : u, 4, 0),
         ans: askT ? t : u,
-        how: ['הספרה הימנית היא היחידות, והספרה שלידה היא העשרות.', `${m(n)}: ${t} עשרות ו־${u} יחידות`],
+        how: ['הספרה הימנית היא היחידות, והספרה שלידה היא העשרות.', `${m(n)}: ${tensAndOnes(n)}`],
       };
     },
-    clock: (l) => {
+    clock: (_, l) => {
       const a = randTime(l);
       return {
         q: 'מה השעה בשעון?',
@@ -241,12 +239,12 @@ export const G_: Record<string, QGen> = new Proxy<Record<string, QGen>>(
         how: clockHow(a),
       };
     },
-    clock2: (l) => {
-      const a = randTime(l);
+    clock2: (l, level) => {
+      const a = randTime(level);
       return {
         q: l === 3 ? `איזה שעון מראה: ${timeWords(...a)}?` : 'איזה שעון מראה את השעה?',
         html: l === 3 ? '' : eq(fmt(...a)),
-        opts: shuffle(timeSet(l, a)).map((t) => ({ v: fmt(...t), h: clockSVG(t[0], t[1], false), clk: 1 })),
+        opts: shuffle(timeSet(level, a)).map((t) => ({ v: fmt(...t), h: clockSVG(t[0], t[1], false), clk: 1 })),
         ans: fmt(...a),
         how: clockHow(a).slice(0, 2),
       };
@@ -255,7 +253,7 @@ export const G_: Record<string, QGen> = new Proxy<Record<string, QGen>>(
     // ---- Hebrew ----
     letter: () => {
       const L = pick(LETTERS, 4),
-        a = L[0];
+        a = L[0]!;
       return {
         q: `איפה האות ${LNAME[a]}?`,
         say: LNAME[a],
@@ -288,8 +286,8 @@ export const G_: Record<string, QGen> = new Proxy<Record<string, QGen>>(
         how: ['אומרים את האל״ף־בי״ת לפי הסדר:', `<b>${LETTERS.slice(Math.max(0, i - 3), i + 4).join(' ')}</b>`],
       };
     },
-    first: (l) => {
-      const w = one(WORDS);
+    first: (l, level) => {
+      const w = one(forLevel(WORDS, level));
       const L = [w[2], ...others(LETTERS, w[2])];
       return {
         q: 'באיזו אות מתחילה המילה?',
@@ -300,8 +298,8 @@ export const G_: Record<string, QGen> = new Proxy<Record<string, QGen>>(
         how: ['אומרים את המילה לאט, ומקשיבים לצליל הראשון.', `<b>${w[1]}</b>`],
       };
     },
-    read: () => {
-      const w = one(WORDS);
+    read: (_, l) => {
+      const w = one(forLevel(WORDS, l));
       const O = [w, ...others(WORDS, w)];
       return {
         q: 'איזו מילה מתאימה לתמונה?',
@@ -310,13 +308,13 @@ export const G_: Record<string, QGen> = new Proxy<Record<string, QGen>>(
         ans: w[1],
       };
     },
-    pos: () => {
+    pos: (_, l) => {
       const cats: Record<Pos, string[]> = { n: NOUN, v: VERB, a: ADJ },
         K: Pos[] = ['n', 'v', 'a'];
       const k = one(K),
-        w = one(cats[k]),
+        w = one(forLevel(cats[k], l)),
         others = new Set<string>();
-      while (others.size < 3) others.add(one(cats[one(K.filter((x) => x !== k))]));
+      while (others.size < 3) others.add(one(forLevel(cats[one(K.filter((x) => x !== k))], l)));
       return {
         q: `איזו מילה היא ${POSN[k]}?`,
         html: '',
@@ -325,23 +323,23 @@ export const G_: Record<string, QGen> = new Proxy<Record<string, QGen>>(
         how: [`${POSN[k]} – ${POSQ[k]}`],
       };
     },
-    comp: () => {
-      const T = one(TEXTS),
-        Q = one(T[1]);
+    comp: (_, l) => {
+      const { text, quiz } = one(forLevel(QUIZZES, l)),
+        [q, ans, wrong] = quiz;
       return {
-        q: Q[0],
-        say: T[0],
+        q,
+        say: text,
         noAuto: 1,
-        html: `<div class="passage">${T[0]}</div>`,
-        opts: quizOpts(Q, T[1]),
-        ans: Q[1],
+        html: `<div class="passage">${text}</div>`,
+        opts: wordOpts(ans, wrong),
+        ans,
       };
     },
 
     // ---- English ----
     abcCase: () => {
       const L = pick(ABC, 4).map((x) => x[0]),
-        a = L[0];
+        a = L[0]!;
       const up = Math.random() < 0.5;
       return {
         q: up ? 'מצאו את האות הקטנה של:' : 'מצאו את האות הגדולה של:',
@@ -377,9 +375,9 @@ export const G_: Record<string, QGen> = new Proxy<Record<string, QGen>>(
         how: ['אומרים את המילה באנגלית, ומקשיבים לצליל הראשון.', `<b class="eq">${w[1]}</b>`],
       };
     },
-    vPic: () => nameWord(VOCAB),
-    vHeb: () => {
-      const w = one(VOCAB),
+    vPic: (_, l) => nameWord(forLevel(VOCAB, l)),
+    vHeb: (_, l) => {
+      const w = one(forLevel(VOCAB, l)),
         O = [w, ...others(VOCAB, w)];
       return {
         q: 'מה הפירוש בעברית?',
@@ -390,7 +388,7 @@ export const G_: Record<string, QGen> = new Proxy<Record<string, QGen>>(
         ans: w[1],
       };
     },
-    vHear: () => hearWord(VOCAB),
+    vHear: (_, l) => hearWord(forLevel(VOCAB, l)),
     colWord: () => {
       const c = one(COLORS),
         O = [c, ...others(COLORS, c)];
@@ -450,12 +448,12 @@ export const G_: Record<string, QGen> = new Proxy<Record<string, QGen>>(
     dayWhat: () =>
       askDay(
         (d) => [`מָה הָיָה בַּיּוֹם ${ORD[d]}?`, '📜'],
-        (x) => [`${DAYS[x].e} ${DAYS[x].s}`, `זֶה הָיָה בַּיּוֹם ${ORD[x]}`],
+        (x) => [`${DAYS[x]!.e} ${DAYS[x]!.s}`, `זֶה הָיָה בַּיּוֹם ${ORD[x]}`],
       ),
     dayWhich: () =>
       askDay(
-        (d) => [DAYS[d].which, DAYS[d].e],
-        (x) => [`בַּיּוֹם ${ORD[x]}`, `בַּיּוֹם ${ORD[x]}: ${DAYS[x].s}`],
+        (d) => [DAYS[d]!.which, DAYS[d]!.e],
+        (x) => [`בַּיּוֹם ${ORD[x]}`, `בַּיּוֹם ${ORD[x]}: ${DAYS[x]!.s}`],
       ),
   },
   {

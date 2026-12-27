@@ -25,7 +25,7 @@ PX, EM = 136, 1000  # the picture's size in pixels; the font's units
 ONE = '[\U0001F000-\U0001F1E5\U0001F200-\U0001F3FA\U0001F400-\U0001FAFF\u2300-\u23FF\u25A0-\u27BF\u2B00-\u2BFF\u2934\u2935]'
 EMOJI = re.compile(f'{ONE}\uFE0F?(?:\u200D[{ONE[1:-1]}\u2640\u2642]\uFE0F?)*')
 # groups that the set draws as black shapes: made of its faces
-GROUPS = {'👨‍👩‍👧': '👨👩👧', '👪': '👨👩👦', '👫': '👦👧', '🧑‍🧒': '👩👦', '🧑‍🤝‍🧑': '👦👧'}
+GROUPS = {'👨‍👩‍👧': '👨👩👧', '👪': '👨👩👦', '👩‍👧': '👩👧', '👨‍👦': '👨👦', '👫': '👦👧', '🧑‍🧒': '👩👦', '🧑‍🤝‍🧑': '👦👧'}
 HUE = {'🟣': 14, '🟪': 14, '💜': 10, '🟠': 9, '🟧': 9, '🔶': 9}  # colours a child has to tell apart: purple/blue, orange/red
 
 bare = lambda s: s.replace('\uFE0F', '')

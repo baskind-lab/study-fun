@@ -4,12 +4,12 @@
  * and punctuation (Hebrew). `grade2()` adds the topics before each subject's mixed practice is built.
  */
 import { sticks } from '../cabin/drawings.ts';
-import { addTo, numOpts, one, others, pick, rnd, shuffle } from '../util.ts';
+import { addTo, grow, numOpts, one, others, pick, rnd, shuffle } from '../util.ts';
 import { KSKILL, bankOf, kTopic, learn } from './knowledge.ts';
 import type { KMeta } from './knowledge.ts';
 import type { QGen, TopicsBy } from '../types.ts';
 import { WORDS } from './word-banks.ts';
-import { byFives, chain, m, oneByOne, solve } from './solution-steps.ts';
+import { byFives, chain, inOrder, m, oneByOne, solve } from './solution-steps.ts';
 
 /* ---------------- shapes ---------------- */
 type Shape = [name: string, sides: number, svg: string];
@@ -35,8 +35,23 @@ const SHAPES: Shape[] = [
 const svg = (inner: string, size = 110) =>
   `<svg class="shp" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">${inner}</svg>`;
 
-const shape: QGen = (l) => {
+const shape: QGen = (l, level) => {
   const polys = SHAPES.filter((s) => s[1]);
+  if (Math.random() < (level - 4) / 8) {
+    const all = Array.from({ length: level < 9 ? 2 : 3 }, () => one(polys)),
+      sides = all.map((s) => s[1]);
+    return {
+      q: 'כַּמָּה צְלָעוֹת יֵשׁ לְכָל הַצּוּרוֹת בְּיַחַד?',
+      html: `<div class="big">${all.map((s) => svg(s[2], 84)).join(' ')}</div>`,
+      opts: numOpts(
+        sides.reduce((sum, n) => sum + n, 0),
+        4,
+        3,
+      ),
+      ans: sides.reduce((sum, n) => sum + n, 0),
+      how: ['סוֹפְרִים אֶת הַצְּלָעוֹת שֶׁל כָּל צוּרָה, וּמְחַבְּרִים.', ...chain(sides)],
+    };
+  }
   if (l >= 2 && Math.random() < 0.5) {
     const [, n, pic] = one(polys),
       corners = Math.random() < 0.5;
@@ -87,20 +102,22 @@ const RIGHTS: [name: string, n: number][] = [
   ['מְשֻׁלָּשׁ', 0],
   ['מְשֻׁשֶּׁה', 0],
 ];
-const angle: QGen = (l) => {
+const angle: QGen = (l, level) => {
   if (l >= 2 && Math.random() < 0.5) {
     const [name, n] = one(RIGHTS),
       pic = SHAPES.find((s) => s[0] === name)![2];
     return {
-      q: `כַּמָּה זָוִיּוֹת יְשָׁרוֹת יֵשׁ לַ${name}?`,
+      q: 'כַּמָּה זָוִיּוֹת יְשָׁרוֹת יֵשׁ בַּצּוּרָה הַזֹּאת?',
       html: `<div class="big">${svg(pic, 120)}</div>`,
       opts: [0, 1, 2, 4].map((v) => ({ v, l: v })),
       ans: n,
-      how: ['מַשְׁוִים כָּל פִּנָּה שֶׁל הַצּוּרָה לְפִנָּה שֶׁל דַּף. מַתְאִימָה בְּדִיּוּק? זוֹ זָוִית יְשָׁרָה.', `לַ${name} יֵשׁ ${m(n)}`],
+      how: ['מַשְׁוִים כָּל פִּנָּה שֶׁל הַצּוּרָה לְפִנָּה שֶׁל דַּף. מַתְאִימָה בְּדִיּוּק? זוֹ זָוִית יְשָׁרָה.', `${name}: ${m(n)}`],
     };
   }
   const rot = rnd(0, 7) * 45,
-    degs = shuffle([90, ...pick([35, 55, 120, 145, 160], 3)]);
+    // from far away to close by, where the eye alone is not enough
+    off = grow(level, 50, 22),
+    degs = shuffle([90, ...pick([90 - off, 90 - off - 14, 90 + off, 90 + off + 14], 3)]);
   return {
     q: 'אֵיזוֹ זָוִית הִיא זָוִית יְשָׁרָה?',
     html: '<div class="tip">📐 זָוִית יְשָׁרָה הִיא כְּמוֹ הַפִּנָּה שֶׁל דַּף אוֹ שֶׁל רִבּוּעַ.</div>',
@@ -122,7 +139,7 @@ export const shapesLearn = (el: HTMLElement) => {
 };
 
 /* ---------------- division ---------------- */
-const SHARE = [
+const SHARE: [what: string, pic: string][] = [
   ['עוּגִיּוֹת', '🍪'],
   ['תַּפּוּחִים', '🍎'],
   ['מַדְבֵּקוֹת', '⭐'],
@@ -155,17 +172,28 @@ const pie = (k: number, m: number, size = 130) =>
     }).join(''),
     size,
   );
+/** From the easy to the hard: each level adds one. */
 const PARTS: [k: number, m: number, name: string][] = [
   [2, 1, 'חֲצִי'],
   [4, 1, 'רֶבַע'],
+  [4, 4, 'שָׁלֵם'],
   [3, 1, 'שְׁלִישׁ'],
   [4, 3, 'שְׁלוֹשָׁה רְבָעִים'],
-  [4, 4, 'שָׁלֵם'],
   [4, 2, 'חֲצִי'],
+  [3, 2, 'שְׁנֵי שְׁלִישִׁים'],
+  [6, 3, 'חֲצִי'],
+  [5, 1, 'חֲמִישִׁית'],
+  [6, 1, 'שִׁשִּׁית'],
+  [8, 1, 'שְׁמִינִית'],
 ];
-const frac: QGen = (l) => {
-  if (Math.random() < 0.5) {
-    const [k, m, name] = one(PARTS.slice(0, l === 1 ? 2 : l === 2 ? 5 : 6)),
+const SHARES: [parts: number, name: string, into: string][] = [
+  [2, 'חֲצִי', 'לִשְׁתֵּי'],
+  [4, 'רֶבַע', 'לְאַרְבַּע'],
+  [3, 'שְׁלִישׁ', 'לְשָׁלוֹשׁ'],
+];
+const frac: QGen = (_, l) => {
+  if (Math.random() < 0.4) {
+    const [k, m, name] = one(PARTS.slice(0, l + 1)),
       others = [...new Set(PARTS.map((p) => p[2]))].filter((x) => x !== name);
     return {
       q: 'אֵיזֶה חֵלֶק מֵהָעִגּוּל צָבוּעַ?',
@@ -175,15 +203,14 @@ const frac: QGen = (l) => {
       how: [`לְכַמָּה חֲלָקִים שָׁוִים מְחֻלָּק הָעִגּוּל? ${k}. כַּמָּה צְבוּעִים? ${m}.`, `${m} מִתּוֹךְ ${k} – ${name}`],
     };
   }
-  const quarter = l > 1 && Math.random() < 0.5,
-    d = quarter ? 4 : 2,
-    n = d * rnd(1, l === 1 ? 5 : l === 2 ? 6 : 12);
+  const [d, name, into] = one(SHARES.slice(0, l < 3 ? 1 : l < 6 ? 2 : 3)),
+    n = d * rnd(grow(l, 1, 4), grow(l, 9, 16));
   return {
-    q: `כַּמָּה זֶה ${quarter ? 'רֶבַע' : 'חֲצִי'} מִ־${n}?`,
+    q: `כַּמָּה זֶה ${name} מִ־${n}?`,
     html: n <= 24 ? `<div class="emojis">${'🍓'.repeat(n)}</div>` : '',
     opts: numOpts(n / d, 4, 1),
     ans: n / d,
-    how: [quarter ? 'רֶבַע – מְחַלְּקִים לְ־4 קְבוּצוֹת שָׁווֹת' : 'חֲצִי – מְחַלְּקִים לִשְׁתֵּי קְבוּצוֹת שָׁווֹת', ...solve(n, ':', d).slice(1)],
+    how: [`${name} – מְחַלְּקִים ${into} קְבוּצוֹת שָׁווֹת`, ...solve(n, ':', d).slice(1)],
   };
 };
 const fracLearn = (el: HTMLElement) => {
@@ -199,15 +226,112 @@ const MEASURE: KMeta = { id: 'meas', gr: [3, 5], t: 'מדידות', ic: '📏', 
 const CALENDAR: KMeta = { id: 'cal', t: 'לוח שנה', ic: '📅', d: 'יָמִים, חֳדָשִׁים וְעוֹנוֹת', skill: 'לוח שנה' };
 const SMART: KMeta = { id: 'smart', t: 'קונים בחוכמה', ic: '🐷', d: 'חוֹסְכִים, צָרִיךְ אוֹ רוֹצֶה', skill: 'צרכנות נבונה' };
 
+/** A length in words: whole metres, or centimetres. */
+const long = (cm: number) => (cm === 100 ? 'מֶטֶר אֶחָד' : cm % 100 ? `${cm} סַנְטִימֶטְרִים` : `${cm / 100} מֶטְרִים`);
+/** Metres among centimetres, more and more of them. */
+const lengths: QGen = (_, l) => {
+  if (Math.random() < 0.4) {
+    const n = rnd(2, grow(l, 5, 20));
+    return {
+      q: `כַּמָּה סַנְטִימֶטְרִים יֵשׁ בְּ־${n} מֶטְרִים?`,
+      html: '<div class="big">📐</div>',
+      opts: shuffle([n * 100, n * 10, n + 100, (n + 1) * 100]).map((v) => ({ v, l: v })),
+      ans: n * 100,
+      how: ['בְּמֶטֶר אֶחָד יֵשׁ 100 סַנְטִימֶטְרִים.', m(`${n} × 100 = ${n * 100}`)],
+    };
+  }
+  const all = new Set<number>(),
+    metres = grow(l, 0, 3);
+  while (all.size < metres) all.add(rnd(1, grow(l, 2, 5)) * 100);
+  while (all.size < 4) all.add(rnd(2, grow(l, 8, 45)) * 10 + 5);
+  const longest = Math.random() < 0.5,
+    ans = Math[longest ? 'max' : 'min'](...all);
+  return {
+    q: `מָה הֲכִי ${longest ? 'אָרֹךְ' : 'קָצָר'}?`,
+    html: '<div class="big">📏</div>',
+    opts: shuffle([...all]).map((cm) => ({ v: cm, l: long(cm), w: 1 })),
+    ans,
+    how: ['מֶטֶר אֶחָד הוּא 100 סַנְטִימֶטְרִים. הוֹפְכִים הַכֹּל לְסַנְטִימֶטְרִים וּמַשְׁוִים.', inOrder([...all])],
+  };
+};
+const WEEK = ['יוֹם רִאשׁוֹן', 'יוֹם שֵׁנִי', 'יוֹם שְׁלִישִׁי', 'יוֹם רְבִיעִי', 'יוֹם חֲמִישִׁי', 'יוֹם שִׁשִּׁי', 'שַׁבָּת'];
+/** Days ahead and days ago; days in weeks, and hours in days. */
+const days: QGen = (_, l) => {
+  if (Math.random() < 0.3) {
+    const n = rnd(3, grow(l, 5, 12)),
+      [q, each] = one([
+        [`כַּמָּה יָמִים יֵשׁ בְּ־${n} שָׁבוּעוֹת?`, 7],
+        [`כַּמָּה חֳדָשִׁים יֵשׁ בְּ־${n} שָׁנִים?`, 12],
+      ] as const);
+    return {
+      q,
+      html: '<div class="big">🗓️</div>',
+      opts: numOpts(n * each, 4, 1),
+      ans: n * each,
+      how: solve(n, '×', each),
+    };
+  }
+  const today = rnd(0, 6),
+    n = rnd(2, grow(l, 3, 13)),
+    ahead = Math.random() < 0.5,
+    day = (((today + (ahead ? n : -n)) % 7) + 7) % 7,
+    ans = WEEK[day]!;
+  return {
+    q: `הַיּוֹם ${WEEK[today]}. אֵיזֶה יוֹם ${ahead ? 'יִהְיֶה בְּעוֹד' : 'הָיָה לִפְנֵי'} ${n} יָמִים?`,
+    html: `<div class="big">${ahead ? '⏩' : '⏪'}</div>`,
+    opts: shuffle([ans, ...others(WEEK, ans)]).map((v) => ({ v, l: v, w: 1 })),
+    ans,
+    how: [`סוֹפְרִים ${n} יָמִים ${ahead ? 'קָדִימָה' : 'אֲחוֹרָה'}.`, ...(n >= 7 ? ['אַחֲרֵי 7 יָמִים חוֹזְרִים לְאוֹתוֹ יוֹם.'] : []), ans],
+  };
+};
+/** Saving week by week, what is still missing, and where it is cheaper. */
+const saving: QGen = (_, l) => {
+  const kind = rnd(0, 2);
+  if (kind === 0) {
+    const each = rnd(2, grow(l, 5, 15)),
+      n = rnd(2, grow(l, 5, 10));
+    return {
+      q: `חוֹסְכִים ${each} ₪ בְּכָל שָׁבוּעַ. כַּמָּה יִהְיֶה אַחֲרֵי ${n} שָׁבוּעוֹת?`,
+      html: '<div class="big">🐷</div>',
+      opts: numOpts(each * n, 4, 1),
+      ans: each * n,
+      how: solve(each, '×', n),
+    };
+  }
+  if (kind === 1) {
+    const price = rnd(12, grow(l, 20, 150)),
+      has = rnd(3, price - 2);
+    return {
+      q: `בַּקֻּפָּה יֵשׁ ${has} ₪, וְהַמִּשְׂחָק עוֹלֶה ${price} ₪. כַּמָּה עוֹד צָרִיךְ לַחְסֹךְ?`,
+      html: '<div class="big">🎲</div>',
+      opts: numOpts(price - has, 4, 1),
+      ans: price - has,
+      how: solve(price, '−', has),
+    };
+  }
+  const from = rnd(5, grow(l, 20, 150)),
+    prices = pick(
+      Array.from({ length: grow(l, 16, 8) }, (__, i) => from + i),
+      4,
+    );
+  return {
+    q: 'אוֹתוֹ כַּדּוּר בְּאַרְבַּע חֲנֻיּוֹת. אֵיפֹה הֲכִי זוֹל?',
+    html: '<div class="big">⚽</div>',
+    opts: prices.map((v) => ({ v, l: `${v} ₪` })),
+    ans: Math.min(...prices),
+    how: ['מַשְׁוִים אֶת הַמְּחִירִים. הֲכִי זוֹל – הַמִּסְפָּר הֲכִי קָטָן.', inOrder(prices)],
+  };
+};
+
 /* ---------------- picture charts ---------------- */
-const FRUIT = [
+const FRUIT: [pic: string, name: string][] = [
   ['🍎', 'תַּפּוּחִים'],
   ['🍌', 'בָּנָנוֹת'],
   ['🍇', 'אֶשְׁכּוֹלוֹת עֲנָבִים'],
   ['🍓', 'תּוּתִים'],
 ];
-const chart: QGen = (l) => {
-  const max = l === 1 ? 5 : 9,
+const chart: QGen = (l, level) => {
+  const max = grow(level, 5, 10),
     n = shuffle(Array.from({ length: max }, (_, i) => i + 1)).slice(0, 4),
     html = `<div class="chart">${FRUIT.map(([e], i) => `<div><span>${e.repeat(n[i]!)}</span><b class="eq">${l === 1 ? '' : n[i]}</b></div>`).join('')}</div>`,
     names = FRUIT.map((f) => f[1]),
@@ -262,12 +386,13 @@ const CHART_TIP = `<h3>📊 דִּיאַגְרָמָה</h3><div class="tip">📊
   <div class="tip">הֲכִי הַרְבֵּה: 🍌 בָּנָנוֹת • הֲכִי מְעַט: 🍓 תּוּתִים • בָּנָנוֹת יֵשׁ יוֹתֵר מִתַּפּוּחִים בְּ־<span class="eq">5 − 3 = 2</span></div>`;
 
 /* ---------------- even and odd ---------------- */
-const even: QGen = (l) => {
-  const top = [20, 50, 100][l - 1]!,
+const even: QGen = (_, l) => {
+  const from = grow(l, 1, 60),
+    top = grow(l, 20, 120),
     want = Math.random() < 0.5 ? 0 : 1,
     pickOf = (par: number) => {
       let v;
-      do v = rnd(1, top);
+      do v = rnd(from, top);
       while (v % 2 !== par);
       return v;
     };
@@ -323,9 +448,9 @@ const NEWWORDS: KMeta = {
 /** Dictionary order: letters without nikud, final letters counted as plain ones. */
 const FINAL: Record<string, string> = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
 const dkey = (w: string) => w.replace(/[\u0591-\u05C7]/g, '').replace(/[ךםןףץ]/g, (c) => FINAL[c]!);
-const dicto: QGen = (l) => {
+const dicto: QGen = (_, l) => {
   const words = shuffle(WORDS.filter((w) => !/\s/.test(w[1])));
-  if (l === 1) {
+  if (l <= 3) {
     const w = words[0]!,
       first = dkey(w[1])[0]!;
     return {
@@ -338,14 +463,14 @@ const dicto: QGen = (l) => {
   }
   // four words with different first letters (or, harder, the same first letter)
   const pool: (typeof WORDS)[number][] = [];
-  const same = l === 3 && Math.random() < 0.5 ? dkey(words[0]![1])[0] : null;
+  const same = Math.random() < (l - 4) / 8 ? dkey(words[0]![1])[0] : null;
   for (const w of words) {
     const k = dkey(w[1]);
     if (same ? k[0] === same && !pool.some((p) => dkey(p[1])[1] === k[1]) : !pool.some((p) => dkey(p[1])[0] === k[0]))
       pool.push(w);
     if (pool.length === 4) break;
   }
-  if (pool.length < 4) return dicto(2);
+  if (pool.length < 4) return dicto(2, 4);
   const firstW = pool.toSorted((a, b) => (dkey(a[1]) < dkey(b[1]) ? -1 : 1))[0]!;
   return {
     q: 'אֵיזוֹ מִלָּה תּוֹפִיעַ רִאשׁוֹנָה בַּמִּלּוֹן?',
@@ -411,10 +536,10 @@ export function grade2(G_: Record<string, QGen>): TopicsBy {
     ...Object.fromEntries(GRAM.map(([id, skill]) => [id, skill])),
   });
 
-  const meas = kTopic('math', MEASURE, G_);
+  const meas = kTopic('math', MEASURE, G_, lengths);
   return {
-    time: [kTopic('time', CALENDAR, G_)],
-    fin: [kTopic('fin', SMART, G_)],
+    time: [kTopic('time', CALENDAR, G_, days)],
+    fin: [kTopic('fin', SMART, G_, saving)],
     math: [
       { id: 'frac', gr: [3, 3], t: 'חצי ורבע', ic: '🍕', d: 'חלקים שווים', learn: fracLearn, g: ['frac'] },
       { ...meas, g: ['math_meas', 'chart'], learn: addTo(meas.learn!, CHART_TIP) },

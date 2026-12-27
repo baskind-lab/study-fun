@@ -1,6 +1,8 @@
 /**
- * 🧭 The journey: ten tasks, each a short round in a subject the child chooses, and each a little harder. A task passed puts one more part
- * of a bridge, a mill, a boat or a sled in its place. The screen is ui/Journey.svelte; the pictures are made by tools/outdoors.py.
+ * 🧭 The journey, one from its start to its end: the friends want to bake cookies, and there is no flour. A bridge is built on the way to
+ * the mill, the mill grinds, and a boat or a sled goes back home. At each place ten tasks, each a short round in a subject the child
+ * chooses, and each a little harder. A task passed puts one more part in its place. The screen is ui/Journey.svelte; the pictures are
+ * made by tools/outdoors.py.
  */
 import { one } from './util.ts';
 import { MAX_LV, lvGet, me, save } from './core.ts';
@@ -16,9 +18,15 @@ export const TASKS = 10;
 export const QUESTIONS = 6;
 const PASS = 60;
 export const NEEDED = Math.floor((QUESTIONS * PASS) / 100) + 1;
-export const REWARD = 50;
+/** Coins for a thing built, and for coming home. */
+const REWARD = 50;
+export const HOME_REWARD = 150;
+/** How long a part takes to be built, in milliseconds. */
+export const BUILDING = 1600;
 
 interface Build {
+  /** on the way, small */
+  icon: string;
   /** what is missing here */
   ask: string;
   /** its ten parts */
@@ -27,7 +35,8 @@ interface Build {
 }
 export const BUILDS: Record<string, Build> = {
   bridge: {
-    ask: 'אֵין דֶּרֶךְ לַעֲבֹר אֶת הַנַּחַל. בּוֹאוּ נִבְנֶה גֶּשֶׁר!',
+    icon: '🌉',
+    ask: 'הַחֲבֵרִים רוֹצִים לֶאֱפוֹת עוּגִיּוֹת, אֲבָל אֵין קֶמַח! יוֹצְאִים אֶל הַטַּחֲנָה. אֵין דֶּרֶךְ לַעֲבֹר אֶת הַנַּחַל. בּוֹאוּ נִבְנֶה גֶּשֶׁר!',
     parts: [
       'אֲבָנִים',
       'עוֹד אֲבָנִים',
@@ -43,22 +52,26 @@ export const BUILDS: Record<string, Build> = {
     done: 'הַגֶּשֶׁר מוּכָן! אֶפְשָׁר לַעֲבֹר לַצַּד הַשֵּׁנִי.',
   },
   mill: {
+    icon: '🌾',
     ask: 'הָרוּחַ חֲזָקָה כָּאן! בּוֹאוּ נִבְנֶה טַחֲנַת רוּחַ.',
     parts: ['אֲבָנִים', 'דֶּלֶת', 'קִירוֹת', 'עוֹד קִירוֹת', 'חַלּוֹן', 'עוֹד חַלּוֹן', 'גַּג', 'צִיר', 'שְׁתֵּי כְּנָפַיִם', 'עוֹד שְׁתֵּי כְּנָפַיִם'],
     done: 'הַכְּנָפַיִם מִסְתּוֹבְבוֹת! יֵשׁ קֶמַח לְעוּגִיּוֹת.',
   },
   boat: {
-    ask: 'בּוֹאוּ נִבְנֶה סִירָה וְנָשׁוּט בָּאֲגַם!',
+    icon: '⛵',
+    ask: 'חוֹזְרִים הַבַּיְתָה עִם הַקֶּמַח. בּוֹאוּ נִבְנֶה סִירָה וְנָשׁוּט בָּאֲגַם!',
     parts: ['מַעֲמָד', 'שִׁדְרִית', 'צְלָעוֹת', 'תַּחְתִּית', 'דֹּפֶן', 'עוֹד דֹּפֶן', 'סַפְסָלִים', 'תֹּרֶן', 'מִפְרָשִׂים', 'דֶּגֶל'],
     done: 'הַסִּירָה מוּכָנָה! יוֹצְאִים לָשׁוּט.',
   },
   sled: {
-    ask: 'הַכֹּל מְכֻסֶּה שֶׁלֶג. בּוֹאוּ נִבְנֶה מִזְחֶלֶת!',
+    icon: '🛷',
+    ask: 'חוֹזְרִים הַבַּיְתָה עִם הַקֶּמַח. הַכֹּל מְכֻסֶּה שֶׁלֶג. בּוֹאוּ נִבְנֶה מִזְחֶלֶת!',
     parts: ['מַגְלֵשׁ', 'עוֹד מַגְלֵשׁ', 'רַגְלַיִם', 'קוֹרוֹת', 'קְרָשִׁים', 'מִשְׁעֶנֶת', 'מוֹשָׁב רַךְ', 'חֶבֶל', 'פַּעֲמוֹנִים', 'פָּנָס'],
     done: 'הַמִּזְחֶלֶת מוּכָנָה! יוֹצְאִים לַדֶּרֶךְ.',
   },
 };
-/** What can be built in a season: in winter the lake is frozen. */
+export const HOME_ICON = '🍪';
+/** What is built on the way, in its order: in winter the lake is frozen. */
 export const buildsIn = (season: Season) => ['bridge', 'mill', season === 'winter' ? 'sled' : 'boat'];
 
 /** What it looks like there: as through the window, unless this cannot be built then. */
@@ -67,15 +80,22 @@ export const seasonOf = ({ build, season }: NonNullable<Player['trip']>) => {
   return buildsIn(looks).includes(build) ? looks : season;
 };
 
-/** The journey the child is on; the first time, or after `again`, a new one begins. */
-export function journeyOf(p: Player, again = false) {
-  if (!p.trip || again) {
-    const season = outside().looks,
-      builds = buildsIn(season);
-    p.trip = { build: builds[(p.trips ?? 0) % builds.length]!, season, n: 0 };
-    save();
-  }
-  return p.trip;
+/** The journey the child is on; the first time a new one begins. */
+export function journeyOf(p: Player) {
+  if (!p.trip) goTo(p, 0);
+  return p.trip!;
+}
+function goTo(p: Player, place: number) {
+  const season = outside().looks;
+  p.trip = { build: buildsIn(season)[place]!, season, n: 0 };
+  save();
+}
+/** All is built at the last place: the next stop is home. */
+export const isLast = ({ build }: { build: string }) => build === 'boat' || build === 'sled';
+/** From a place where all is built to the next one, and after the last to the start of a new journey. */
+export function goOn(p: Player) {
+  goTo(p, isLast(p.trip!) ? 0 : buildsIn(p.trip!.season).indexOf(p.trip!.build) + 1);
+  return p.trip!;
 }
 /** How a task ended, until the journey's screen has shown it. */
 export let ended: 'passed' | 'failed' | undefined;
@@ -105,8 +125,9 @@ export function setOut(subject: string) {
       ended = score > PASS ? 'passed' : 'failed';
       if (ended === 'failed') return;
       if (++trip.n === TASKS) {
-        p.trips = (p.trips ?? 0) + 1;
-        addCoins(REWARD);
+        const home = isLast(trip);
+        if (home) p.trips = (p.trips ?? 0) + 1;
+        addCoins(home ? HOME_REWARD : REWARD);
       }
       save();
     },
@@ -120,5 +141,6 @@ export const says = ({ build, n }: { build: string; n: number }, night = false) 
     said = n === TASKS ? done : n ? `עַכְשָׁו בּוֹנִים ${parts[n]}!` : ask;
   return night && LANTERN[n] ? `${LANTERN[n]} ${said}` : said;
 };
+export const ARRIVED = 'הִגַּעְנוּ הַבַּיְתָה עִם הַקֶּמַח! הַחֲבֵרִים אוֹפִים עוּגִיּוֹת לְכֻלָּם.';
 export const FAILED = 'הַחֵלֶק נִשְׁבַּר. לֹא נוֹרָא, מְנַסִּים שׁוּב!';
 export const CHOOSE = 'בַּחֲרוּ נוֹשֵׂא וַעֲנוּ נָכוֹן, וְהַחֵלֶק יִבָּנֶה!';

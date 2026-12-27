@@ -5,9 +5,23 @@ import { checkWord, words } from '../../tools/nikud-check.ts';
 import type { Season } from '../../src/types.ts';
 
 document.body.innerHTML = '<main id="app"></main>';
-const { BUILDS, CHOOSE, FAILED, NEEDED, QUESTIONS, TASKS, buildsIn, journeyOf, levelOf, says, topicIn } =
-  await import('../../src/journey.ts');
-const { pictureOf, viewOf } = await import('../../src/cabin/outdoors.ts');
+const {
+  ARRIVED,
+  BUILDS,
+  CHOOSE,
+  FAILED,
+  NEEDED,
+  QUESTIONS,
+  TASKS,
+  buildsIn,
+  goOn,
+  isLast,
+  journeyOf,
+  levelOf,
+  says,
+  topicIn,
+} = await import('../../src/journey.ts');
+const { blurOf, pictureOf, viewOf } = await import('../../src/cabin/outdoors.ts');
 const { DOORS } = await import('../../src/cabin/home-doors.ts');
 const { SUB } = await import('../../src/content/subjects.ts');
 const { topicsFor } = await import('../../src/grades.ts');
@@ -28,7 +42,7 @@ it('everything said on the way is written correctly, and each thing has ten part
       'at night a lantern is promised, and given',
     ).toEqual(inTheDark.slice(0, 2));
     expect(inTheDark.slice(2)).toEqual(said.slice(2));
-    expect(words([...inTheDark, CHOOSE, FAILED].join(' ')).flatMap(checkWord)).toEqual([]);
+    expect(words([...inTheDark, ARRIVED, CHOOSE, FAILED].join(' ')).flatMap(checkWord)).toEqual([]);
   }
 });
 it.each(SEASONS)('%s: the cabin and all that is built there have their pictures and places', (season) => {
@@ -46,9 +60,20 @@ it.each(SEASONS)('%s: the cabin and all that is built there have their pictures 
     day(`${build}-lit`);
     expect(view.parts).toHaveLength(TASKS);
     for (let n = 1; n <= TASKS; n++) day(`${build}-${n}`);
+    const from = view.stops.map(([parts]) => parts);
+    expect(from[0]).toBe(0);
+    expect(from, 'a hero who walks has a reason: only when the work moves').toEqual(from.toSorted((a, b) => a - b));
+    expect(from.length).toBeLessThanOrEqual(4);
     if (view.front) day(`${build}-front`);
     if (view.sails) day(`${build}-sails`);
   }
+});
+it('every view is seen at once, out of focus and in a few hundred bytes', () => {
+  for (const season of SEASONS)
+    for (const scene of ['cabin-tall', 'cabin-wide', ...buildsIn(season)]) {
+      expect(blurOf(season, scene), scene).toContain('data:image/webp');
+      expect(blurOf(season, scene).length, scene).toBeLessThan(500);
+    }
 });
 it('every hero stands outside', () => {
   for (const { id } of HEROES) expect(standingPic(id), id).toBeDefined();
@@ -73,13 +98,15 @@ it('more than 60% passes', () => {
   expect((NEEDED / QUESTIONS) * 100).toBeGreaterThan(60);
   expect(((NEEDED - 1) / QUESTIONS) * 100).toBeLessThanOrEqual(60);
 });
-it('a journey is kept until its end, and the next one builds something else', () => {
+it('one journey: over the bridge to the mill, and home by boat or by sled; and only then a new one', () => {
   const p = newPlayer(),
     trip = journeyOf(p);
   expect(trip.n).toBe(0);
   trip.n = 4;
   expect(journeyOf(p)).toBe(trip);
-  p.trips = 1;
-  expect(journeyOf(p, true)).toMatchObject({ n: 0 });
-  expect(p.trip!.build).not.toBe(trip.build);
+  const way = [trip.build, goOn(p).build, goOn(p).build];
+  expect(way).toEqual(buildsIn(trip.season));
+  expect(p.trip!.n).toBe(0);
+  expect(way.map((build) => isLast({ build }))).toEqual([false, false, true]);
+  expect(goOn(p).build).toBe('bridge');
 });

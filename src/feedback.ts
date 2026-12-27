@@ -17,7 +17,8 @@ interface Report {
   seen: string;
 }
 const KEY = 'reports';
-const ISSUES = 'https://github.com/baskind-lab/study-fun/issues/new';
+/** Where whoever has a question or found a mistake writes to us. */
+export const ISSUES = 'https://github.com/baskind-lab/study-fun/issues/new';
 const KINDS = ['❌ התשובה לא נכונה', '✏️ שגיאת כתיב או ניקוד', '🤔 משהו אחר'];
 
 export const loadReports = (): Report[] => load(KEY, []);
@@ -31,7 +32,7 @@ export function reportMistake() {
   while (walk.nextNode())
     if (!walk.currentNode.parentElement?.closest('.top')) parts.push(walk.currentNode.textContent!);
   const seen = parts.join(' ').replace(/\s+/g, ' ').trim().slice(0, 400);
-  const where = document.querySelector('h1')!.textContent!.trim();
+  const where = document.querySelector('h1')!.textContent.trim();
   const d = document.createElement('dialog');
   d.className = 'flagd';
   d.innerHTML = `<form method="dialog"><h2>🚩 מְצָאתֶם טָעוּת?</h2><p class="sub">תּוֹדָה! זֶה עוֹזֵר לְתַקֵּן.</p>

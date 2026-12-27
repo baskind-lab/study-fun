@@ -7,6 +7,7 @@
   height: var(--tall);
   margin: -12px calc(50% - 50vw) -14px;
   overflow: hidden;
+  direction: ltr; /* the strip begins at the left, and moves that way */
   mask: linear-gradient(#000 72%, transparent);
 }
 .room > div {
@@ -73,6 +74,7 @@
 }
 .two {
   display: flex;
+  flex-wrap: wrap; /* large text: one above the other */
   gap: 6px;
   width: 100%;
   margin-top: 6px;
@@ -80,11 +82,11 @@
 .two a {
   --nails: none;
   flex: 1;
-  min-width: 0;
+  min-width: min-content;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 7px 2px 8px;
+  padding: 7px 4px 8px; /* at the sides, what fit-text.ts lets a word be too wide by */
   font-size: 0.9rem;
   line-height: 1.2;
   text-decoration: none;
@@ -156,10 +158,6 @@
   font-size: 0.85rem;
   font-weight: 800;
   color: #3b2a1a;
-  background: linear-gradient(#ffe08a, #f2b632);
-  box-shadow: 0 2px 0 #a0761e;
-}
-.topic .tlv.next {
   background: #fff3dc;
   box-shadow: 0 2px 0 #c9b48a;
 }

@@ -52,6 +52,7 @@ describe.each([...new Set(maths)].filter((g) => !/_(meas|cal|smart)$/.test(g)))(
       expect(explain(q).length + (q.opts?.some((o) => o.why) ? 1 : 0), q.q).toBeGreaterThan(0);
   });
   it('the last step has the answer, when it is a number', () => {
+    const inWords: Record<number, string> = { 0: '|אין', 1: '|אח[דת]' };
     for (const q of questions(g)) {
       const steps = explain(q);
       if (typeof q.ans === 'number' && steps.length && !q.opts?.some((o) => o.why) && g !== 'mPay')
@@ -60,7 +61,7 @@ describe.each([...new Set(maths)].filter((g) => !/_(meas|cal|smart)$/.test(g)))(
             .replace(/,(?=\d{3})/g, '')
             .replaceAll('−', '-'),
           q.q,
-        ).toMatch(new RegExp(`(?<!\\d)${q.ans}(?!\\d)`));
+        ).toMatch(new RegExp(`(?<!\\d)${q.ans}(?!\\d)${inWords[q.ans] ?? ''}`));
     }
   });
 });

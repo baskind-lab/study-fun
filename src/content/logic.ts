@@ -149,8 +149,8 @@ const sudoku: QGen = (l) => {
 };
 
 /* ---------- the odd one out ---------- */
-const odd: QGen = (l) => {
-  if (l === 3 && Math.random() < 0.3) {
+const odd: QGen = (_, l) => {
+  if (Math.random() < (l - 3) / 12) {
     // numbers: all even but one, or all tens but one
     const tens = Math.random() < 0.5,
       ns = pick(tens ? [10, 20, 30, 40, 50, 60, 70, 80, 90] : [2, 4, 6, 8, 10, 12, 14, 16, 18, 20], 3);
@@ -170,7 +170,8 @@ const odd: QGen = (l) => {
       ],
     };
   }
-  const [a, b] = l === 3 ? shuffle(one(NEAR)) : pick(GROUPS, 2);
+  // groups that are close to each other, more and more
+  const [a, b] = Math.random() < (l - 1) / 9 ? shuffle(one(NEAR)) : pick(GROUPS, 2);
   const ans = one(SETS[b!]);
   return {
     q: 'מִי לֹא שַׁיָּךְ?',
@@ -260,7 +261,7 @@ const SKILL: Record<string, string> = { pattern: 'סדרות', sudoku: 'סודו
 /** The learn page: the idea, then an example whose answer is revealed on a tap. */
 const learn = (gen: QGen, intro: string) => (el: HTMLElement) => {
   const show = () => {
-    const q = gen(1),
+    const q = gen(1, 1),
       a = q.opts?.find((o) => o.v === q.ans);
     el.innerHTML = `<div class="tip">${intro} ${spk(intro.replace(/^\S+\s/, ''))}</div><h3>דֻּגְמָה: ${q.q}</h3>${q.html}
     <div class="center"><button class="btn2 alt" id="lgo">👀 מָה הַתְּשׁוּבָה?</button><button class="btn2" id="lnew" hidden>🔄 עוֹד דֻּגְמָה</button></div>`;

@@ -1,6 +1,6 @@
 /** Kindergarten listening games: hear a word in Hebrew or English and tap its picture, say it aloud, and paint a picture by spoken instructions. */
 import type { QGen, QOption, Topic, TopicsBy } from '../types.ts';
-import { esc, one, pick, shuffle } from '../util.ts';
+import { esc, forLevel, one, others, pick, shuffle } from '../util.ts';
 import * as data from './word-banks.ts';
 import { G_, means } from './games.ts';
 import { GL } from '../progress.ts';
@@ -37,12 +37,22 @@ const NUMBER: Item[] = Array.from({ length: 10 }, (_, i) => ({
 }));
 const ALL = [COL, ANIMALS, FRUIT, SHAPE, NUMBER];
 
+/** Something to ask about, and three more of its kind: colours first, and every level goes on to other kinds. */
+const fourOf = (banks: Item[][], level: number) => {
+  const [c, kind] = one(
+    forLevel(
+      banks.flatMap((bank) => bank.map((x) => [x, bank] as const)),
+      level,
+    ),
+  );
+  return [c, ...others(kind, c)] as const;
+};
 /** Hear the word, tap its picture. */
 const hear =
   (en: boolean, banks: Item[][]): QGen =>
-  () => {
-    const O = pick(one(banks), 4),
-      c = O[0]!;
+  (_, l) => {
+    const O = fourOf(banks, l),
+      c = O[0];
     return {
       q: 'מה שמעתם?',
       say: en ? c.en : c.he,
@@ -55,9 +65,9 @@ const hear =
 /** See a picture and say its name into the microphone (or tap the word). */
 const sayIt =
   (en: boolean): QGen =>
-  () => {
-    const O = pick(one([COL, ANIMALS, FRUIT]), 4),
-      c = O[0]!;
+  (_, l) => {
+    const O = fourOf([COL, ANIMALS, FRUIT], l),
+      c = O[0];
     return {
       q: en ? 'איך אומרים באנגלית?' : 'מה זה?',
       html: c.pic,

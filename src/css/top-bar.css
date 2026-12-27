@@ -1,8 +1,14 @@
-/* The cabin's eave on top of every screen. It is part of the cabin and scrolls away with it; only the way back stays at hand. */
+/* The cabin's eave on top of every screen. When the page scrolls the roof goes, and the beam with all that is on it stays at hand, in one piece. */
 
 .top {
+  --plate: var(--grain-h), linear-gradient(180deg, #f0d19a, #c48f52);
+  --plate-edge:
+    inset 0 1.5px 0 rgba(255, 245, 215, 0.75), inset 0 -3px 3px rgba(80, 40, 10, 0.45), 0 3px 0 #3b2410,
+    0 5px 7px rgba(0, 0, 0, 0.5);
   --slot: clamp(40px, 11.5vw, 48px); /* every button on it is as big, and 6px from the next */
-  position: relative;
+  zoom: calc(1 / var(--zoom, 1)); /* enlarged it would have no room for the screen's name */
+  position: sticky;
+  top: -10px;
   z-index: 40;
   display: flex;
   align-items: center;
@@ -10,7 +16,18 @@
   min-height: 72px;
   margin-bottom: 12px;
   padding: 16px 0 6px;
-  padding-inline-start: calc(var(--slot) + 6px); /* the way back hangs over its place */
+}
+/* the place of the way back: with room to spare it is as wide as the two menus on the other side, so that the sign is in the middle */
+.corner {
+  flex: 0 99999 var(--slot);
+  min-width: var(--slot);
+}
+.top > *,
+.top .back {
+  scroll-margin-top: -76px; /* they are always seen: the page need not move for them */
+}
+.corner:has(~ #mine) {
+  flex-basis: calc(2 * var(--slot) + 6px);
 }
 /* a walnut beam from wall to wall */
 .top::before {
@@ -19,7 +36,7 @@
   inset: -12px -50vw 0;
   z-index: -1;
   background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.75) 22px, rgba(0, 0, 0, 0.1) 42px, transparent 80%, rgba(0, 0, 0, 0.5)),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.7) 20px, transparent 40px 78%, rgba(0, 0, 0, 0.45)),
     linear-gradient(0deg, transparent 3px, rgba(255, 215, 160, 0.35) 3px 4px, transparent 5px),
     var(--walnut-h) center;
   box-shadow: 0 10px 18px rgba(0, 0, 0, 0.5);
@@ -47,32 +64,134 @@
     url('../images/textures/thatch.webp') center top / 340px 100px;
 }
 /* a new screen slides in below the eave; the eave itself stays put, so "back" works at once */
-.fade > :not(.top) {
+.fade > :not(.top, :where(#visitor)) {
   animation: enter 0.35s ease-out;
 }
-/* the screen's name, cut into a board: the upper edge of each letter is in shade, the lower one catches the light */
+/* the sign: a board that is as big on every screen and as high as the buttons. All of it leads home */
+.plank {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  flex: 0 1 340px;
+  min-width: 0;
+  height: var(--slot);
+  margin: 0 auto;
+  padding: 0 15px 2px;
+  border-radius: 8px;
+  background: var(--plate);
+  box-shadow: var(--plate-edge);
+}
+.home .craft {
+  display: block;
+  width: 28px;
+  height: auto;
+}
+.home::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+}
+/* the screen's name, cut into it: the upper edge of each letter is in shade, the lower one catches the light */
 .ttl {
   min-width: 0;
-  margin: 0 auto;
-  padding: 5px 12px 6px;
-  border-radius: 6px;
+  margin: 0;
   color: #4a2410;
-  font: 700 clamp(1.05rem, 4.8vw, 1.6rem)/1.3 var(--fun);
+  font: 700 clamp(1.05rem, 4.8vw, 1.6rem)/1.2 var(--fun);
   text-align: center;
   text-shadow:
     0 -1px 1px rgba(30, 10, 0, 0.75),
     0 1.5px 0 rgba(255, 238, 200, 0.75);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  background: var(--grain-h), linear-gradient(180deg, #e9c48a, #bf8a4c);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 240, 205, 0.7),
-    inset 0 -3px 3px rgba(80, 40, 10, 0.45),
-    0 3px 6px rgba(0, 0, 0, 0.55);
+  white-space: nowrap; /* a name too long is written smaller (fit-text.ts) */
 }
-.ttl span {
-  color: #8e2416;
+/* in a round a groove runs along the board, and a brass star slides in it to the end */
+.plank.groove {
+  padding-bottom: 14px;
+}
+.plank.groove::before {
+  content: '';
+  position: absolute;
+  inset: auto 14px 7px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(#4f9a3a, #35792a) right / calc(var(--behind) * 100%) no-repeat #4a2410;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.7),
+    0 1px 0 rgba(255, 238, 200, 0.7);
+  transition: background-size 0.5s;
+}
+.plank.groove::after {
+  content: '';
+  position: absolute;
+  right: calc(14px + var(--behind) * (100% - 28px));
+  bottom: 0;
+  width: 20px;
+  height: 20px;
+  translate: 50% 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23fff0b0'/%3E%3Cstop offset='.45' stop-color='%23e3b040'/%3E%3Cstop offset='1' stop-color='%238f5f12'/%3E%3C/linearGradient%3E%3Cpath d='M16 2l4.2 9 9.8 1.2-7.3 6.7 2 9.700L16 23.7 7.3 28.600l2-9.700L2 12.2 11.8 11z' fill='url(%23g)' stroke='%236b4a10' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M16 2v21.700M2 12.200l14 4.8 14-4.800M7.3 28.600L16 17l8.7 11.6' stroke='%236b4a10' stroke-opacity='.3' fill='none'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.5));
+  transition: right 0.5s;
+}
+/* a tap by mistake in the middle of a round does not lead out of it: only the house does */
+.plank.groove .home::after {
+  inset: 0 0 0 auto;
+  width: 50px;
+}
+.ttl:has(.fun) {
+  font-size: clamp(1.15rem, 5.4vw, 1.8rem);
+}
+/* letters of painted wood, thick and shiny, that a child has put on the sign one by one */
+.fun i {
+  --side: color-mix(in srgb, var(--paint), #000 45%);
+  display: inline-block;
+  font-style: normal;
+  font-size: 1.18em;
+  line-height: 1;
+  color: var(--paint);
+  text-shadow:
+    0 -0.5px 0 color-mix(in srgb, var(--paint), #fff 40%),
+    0 1.5px 0 var(--side),
+    0 3px 2px rgba(40, 15, 0, 0.5);
+  animation: put-on 0.5s calc(var(--nth) * 90ms) var(--spring) backwards;
+}
+.fun i:nth-child(1) {
+  --paint: #c01f14;
+  --nth: 1;
+  rotate: 4deg;
+}
+.fun i:nth-child(2) {
+  --paint: #0b63ad;
+  --nth: 2;
+  rotate: -5deg;
+}
+.fun i:nth-child(3) {
+  --paint: #a34700;
+  --nth: 3;
+  rotate: 6deg;
+}
+.fun i:nth-child(4) {
+  --paint: #1a7a2c;
+  --nth: 4;
+  rotate: -3deg;
+}
+.fun i:nth-child(5) {
+  --paint: #8a2596;
+  --nth: 5;
+  rotate: 9deg;
+}
+@keyframes put-on {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(1.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fun i {
+    animation: none;
+  }
 }
 .chip {
   display: inline-flex;
@@ -94,7 +213,7 @@
     0 3px 0 #3b2410,
     0 4px 6px rgba(0, 0, 0, 0.4);
 }
-/* the buttons of the eave: brass-edged plates of one size */
+/* the buttons: plates of the same wood, of one size */
 .top :is(.back, .menub) {
   display: grid;
   place-items: center;
@@ -102,28 +221,12 @@
   width: var(--slot);
   height: var(--slot);
   padding: 0;
-  border-radius: 11px;
-  background: var(--grain-h), linear-gradient(180deg, #f3d9a4, #c9955a);
-  box-shadow:
-    inset 0 0 0 2px #b8842c,
-    inset 0 2px 0 2px rgba(255, 245, 215, 0.6),
-    0 3px 0 #3b2410,
-    0 5px 7px rgba(0, 0, 0, 0.5);
+  border-radius: 8px;
+  background: var(--plate);
+  box-shadow: var(--plate-edge);
 }
-/* the way back stays in its corner when the page scrolls */
-.top .back {
-  position: fixed;
-  top: calc(28px + (50px - var(--slot)) / 2);
-  inset-inline-start: max(10px, calc(50% - 536px));
-  color: #fff;
-  background: var(--grain-h), linear-gradient(180deg, #b8523a, #8a3424);
-}
-.back b {
-  font-size: 1.4rem;
-  line-height: 1;
-}
-.menub .craft {
-  width: 62%;
+.top :is(.back, .menub) > .craft {
+  width: 58%;
   height: auto;
 }
 .menub .hav :is(svg, img) {
@@ -131,33 +234,21 @@
   width: calc(var(--slot) - 8px);
   height: auto;
 }
-/* the week's chest can be opened: it wiggles, and so does the button of the menu it is in */
-.ready :is(svg, img) {
-  animation: wiggle 0.9s ease-in-out infinite;
-}
 .lamp::before {
   content: '';
   position: absolute;
   inset: -30px -10px -10px;
   background: radial-gradient(closest-side, rgba(255, 196, 90, 0.6), rgba(255, 170, 60, 0.2) 45%, transparent);
-  transition: opacity 0.4s;
   pointer-events: none;
 }
 .lamp > * {
   position: relative; /* in front of its light */
 }
-.glow {
-  transition: opacity 0.4s;
-}
-.lamp:not(.lit)::before,
-.lamp:not(.lit) .glow {
-  opacity: 0;
-}
 .flame {
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
-.lamp.lit .flame {
+.lamp .flame {
   animation: lick 1.7s ease-in-out infinite;
 }
 @keyframes lick {
@@ -180,15 +271,16 @@
   color: #fbefd5;
   background: linear-gradient(transparent, rgba(24, 11, 3, 0.8) 40%); /* read on straw as on wood */
 }
-.foot small {
+.foot :is(small, a) {
   color: inherit;
   text-shadow: 0 1px 2px #000;
 }
-/* the shelf hangs under its button, on the left */
+/* the shelf hangs under the buttons, on the left; an older browser hangs it where they are before a scroll */
 .ledge {
   inset: 82px auto auto max(8px, calc(50% - 540px));
   width: min(100% - 16px, 440px);
   padding: 14px 6px 0;
+  zoom: var(--zoom, 1);
   border: 0;
   border-radius: 8px;
   background: var(--walnut-h) center / 420px;
@@ -199,7 +291,7 @@
 }
 .ledge:popover-open {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--row), minmax(0, 1fr));
   align-items: end;
   row-gap: 14px;
   animation: enter 0.2s ease-out;
@@ -234,6 +326,11 @@
   height: 48px;
   max-width: 100%;
   filter: drop-shadow(3px 2px 2px rgba(0, 0, 0, 0.55));
+}
+@supports (top: anchor(bottom)) {
+  .ledge {
+    top: calc(anchor(bottom, 74px) + 8px);
+  }
 }
 @media print {
   .foot {

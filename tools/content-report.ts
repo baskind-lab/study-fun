@@ -19,7 +19,7 @@ for (const f of files)
   }
 
 console.log(`\n== שגיאות ניקוד (${problems.size}) ==`);
-for (const p of [...problems].sort()) console.log(p);
+for (const p of [...problems].toSorted()) console.log(p);
 
 const twoWays = [...forms].filter(([, v]) => v.size > 1);
 console.log(`\n== אותה מילה בניקוד שונה (${twoWays.length}) – לבדוק שכל צורה נכונה בהקשר שלה ==`);

@@ -18,7 +18,7 @@ it('a ball is round, closed and painted', () => {
     expect(blue! > red!).toBe(Math.hypot(x!, y! - 0.5, z!) < 0.2);
   }
   for (let i = 0; i < faces.length; i++) {
-    const side = [faces[i]!, faces[i % 3 === 2 ? i - 2 : i + 1]!].sort((a, b) => a - b).join();
+    const side = [faces[i]!, faces[i % 3 === 2 ? i - 2 : i + 1]!].toSorted((a, b) => a - b).join();
     sides.set(side, (sides.get(side) ?? 0) + 1);
   }
   expect([...sides.values()].every((n) => n === 2)).toBe(true);

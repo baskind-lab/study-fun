@@ -7,6 +7,8 @@ await import('./quiet-app.ts');
 const { newPlayer, played, saved } = await import('./player.ts');
 const { grade, lvAdj, lvGet, lvPick, lvStep } = await import('../../src/core.ts');
 const { setGrade, topicsFor } = await import('../../src/grades.ts');
+const { ask, keyOf } = await import('../../src/content/games.ts');
+const { loadContent } = await import('../../src/content/knowledge.ts');
 const { SUBJECTS } = await import('../../src/content/subjects.ts');
 
 const KEY = 'math-addsub';
@@ -44,7 +46,7 @@ describe('the level', () => {
     lvStep(p, KEY, -1);
     expect(lvGet(KEY)).toBe(1);
   });
-  it('tells of a new level, and of a sticker at level 5 of a topic only', () => {
+  it('is not told to the child; only a sticker, at level 5 of a topic', () => {
     const says = (key: string, from: number) => {
       document.querySelectorAll('.toast').forEach((x) => x.remove());
       p.lv = { [key]: from };
@@ -52,11 +54,10 @@ describe('the level', () => {
       vi.advanceTimersByTime(600);
       return document.querySelector('.toast')?.textContent ?? '';
     };
-    expect(says(KEY, 2.9)).toContain('לְשָׁלָב 3 🦊');
-    expect(says(KEY, 2.9)).not.toContain('מדבקה');
+    expect(says(KEY, 2.9)).toBe('');
     expect(says(KEY, 4.9)).toContain('מדבקה');
-    expect(says('balloons', 4.9)).not.toContain('מדבקה');
-    expect(says(KEY, 2.1)).toBe('');
+    expect(says(KEY, 5.1)).toBe('');
+    expect(says('balloons', 4.9)).toBe('');
   });
 });
 
@@ -67,6 +68,37 @@ it('the average is of the last ten rounds, in one subject or all', () => {
     played('heb-read', 1, 55),
   ];
   expect([grade(p), grade(p, 'math'), grade(p, 'heb'), grade(p, 'eng')]).toEqual([78, 72, 55, null]);
+});
+
+/** Closed sets, such as the letters and the colours: there is nothing else to ask, only a harder way to. */
+const CLOSED = ['kwrite', 'kscript'];
+describe('the questions grow with the level', async () => {
+  await loadContent();
+  const topics = SUBJECTS.flatMap((s) => s.topics).filter((t) => !t.mix && !t.book);
+  it.each(topics.map((t) => [t.id, t] as const))('%s', (_, t) => {
+    newPlayer({ gr: 5 });
+    const asked = Array.from(
+      { length: 10 },
+      (__, i) =>
+        new Set(
+          Array.from({ length: 300 }, (___, n) => {
+            const q = ask(t.g[n % t.g.length]!, i + 1, i * 1000 + n); // the same questions in every run
+            return keyOf(q) + JSON.stringify((q.opts ?? []).map((o) => o.v).toSorted());
+          }),
+        ),
+    );
+    // on the scales and the tower the numbers are few, and the ways to build them many
+    const enough = ask(t.g[0]!, 1).opts?.length ? 10 : 3;
+    asked.forEach((qs, i) => expect(qs.size, `level ${i + 1}: enough for a round`).toBeGreaterThanOrEqual(enough));
+    if (CLOSED.includes(t.id)) return;
+    for (let i = 2; i < 10; i++)
+      expect(
+        [...asked[i]!].filter((q) => !asked[i - 2]!.has(q)).length,
+        `level ${i + 1} has something new`,
+      ).toBeGreaterThan(0);
+    const share = [...asked[9]!].filter((q) => asked[0]!.has(q)).length / asked[9]!.size;
+    expect(share, 'the last level is not the first').toBeLessThan(0.5);
+  });
 });
 
 describe('the school stage', () => {

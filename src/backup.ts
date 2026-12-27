@@ -20,6 +20,7 @@ const isPlayer = (p: unknown): p is Player => {
     x.name.length > 0 &&
     x.name.length <= 40 &&
     Array.isArray(x.hist) &&
+    Array.isArray(x.squishies) &&
     (x.mist === undefined || (Array.isArray(x.mist) && x.mist.every((m) => m && typeof m === 'object'))) &&
     typeof x.coins === 'number'
   );

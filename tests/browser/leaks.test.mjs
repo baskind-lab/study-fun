@@ -8,6 +8,7 @@ const WALK = [
   'math-addsub-learn',
   'math-addsub-play',
   'heb-write-play',
+  'logic-code-play',
   'mol-ilmap-learn',
   'daily',
   'story-dragon',
@@ -16,6 +17,7 @@ const WALK = [
   'shop',
   'report',
   'a11y',
+  'privacy',
 ];
 const WARM = 3, // what is kept on purpose (pictures, questions, sounds) is there after the first rounds
   ROUNDS = process.env.WEEKLY ? 40 : 6;
