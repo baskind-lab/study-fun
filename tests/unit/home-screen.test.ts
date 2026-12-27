@@ -99,12 +99,12 @@ it('two menus on every screen: what belongs to the player, and what belongs to t
       'newcode',
       'החלפת שחקן',
     ]);
-    expect(inside('#menu'), hash).toEqual(['#search', 'צלילים', 'עזרה']);
+    expect(inside('#menu'), hash).toEqual(['#search', 'צלילים', 'עזרה', 'מצאתי טעות']);
   }
   enter();
   show('players');
   expect(all('#mine')).toHaveLength(0);
-  expect(inside('#menu'), 'nobody plays: nothing to look for yet').toEqual(['צלילים', 'עזרה']);
+  expect(inside('#menu'), 'nobody plays: nothing to look for yet').toEqual(['צלילים', 'עזרה', 'מצאתי טעות']);
 });
 it('coins are counted in the menu, and in the shop too', () => {
   show('shop');

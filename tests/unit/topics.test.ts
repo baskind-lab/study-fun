@@ -29,7 +29,7 @@ describe.each(all)('%s', (_, _s, t) => {
     expect(b).toBeLessThan(GRADES.length);
     expect(a).toBeLessThanOrEqual(b);
   });
-  it.skipIf(t.mix || t.book)('explains before it practises', async () => {
+  it.skipIf(t.mix)('explains before it practises', async () => {
     const page = document.createElement('div');
     document.body.append(page);
     t.learn!(page);
@@ -54,7 +54,7 @@ describe('subjects', () => {
     expect(seen.at(-1)).toHaveLength(SUB.tanakh!.topics.length);
   });
   it('a kind of question is practised in one topic only', () => {
-    const gs = all.filter(([, , t]) => !t.mix && !t.book).flatMap(([k, , t]) => t.g.map((g) => [k, g] as const));
+    const gs = all.filter(([, , t]) => !t.mix).flatMap(([k, , t]) => t.g.map((g) => [k, g] as const));
     expect(gs.filter(([, g], i) => gs.findIndex(([, x]) => x === g) !== i)).toEqual([]);
   });
   it('ids can be part of an address (subject-topic), and none repeats', () => {

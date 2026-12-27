@@ -43,9 +43,7 @@ describe.each(Object.keys(G_))('the way to solve: %s', (g) => {
   });
 });
 
-const maths = ['math', 'fin', 'logic', 'time'].flatMap((s) =>
-  SUB[s]!.topics.filter((t) => !t.mix && !t.book).flatMap((t) => t.g),
-);
+const maths = ['math', 'fin', 'logic', 'time'].flatMap((s) => SUB[s]!.topics.filter((t) => !t.mix).flatMap((t) => t.g));
 describe.each([...new Set(maths)].filter((g) => !/_(meas|cal|smart)$/.test(g)))('maths: %s', (g) => {
   it('a mistake always gets an explanation', () => {
     for (const q of questions(g))

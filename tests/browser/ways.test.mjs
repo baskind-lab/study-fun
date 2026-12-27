@@ -1,4 +1,4 @@
-// Every way into practice and back out: from the board, a schoolbook, the daily path and a learn page,
+// Every way into practice and back out: from the board, the daily path and a learn page,
 // into a round, its finish screen, each game it opens, and back again – by the ✕, the back arrow and the phone's back button.
 import { endRound, expect, openBonus, startRound, test, today, withPairs } from './site.mjs';
 
@@ -32,8 +32,6 @@ const WAYS = {
   'the board': ['math', 'a.play[href="#math-addsub-play"]', ['balloons', 'speed']],
   'the money card': ['math', 'a.play[href="#fin-mix-play"]', []],
   'the thinking card': ['math', 'a.play[href="#logic-mix-play"]', []],
-  'a Shvilim book': ['books-math', '.bookc', ['balloons', 'speed']],
-  'a Kesem ve-Haverim book': ['books-heb', '.bookc', ['speed']],
   'a learn page': ['math-addsub-learn', 'a.lgo', ['balloons', 'speed']],
   'the daily path': ['daily', '.path a', ['speed']],
 };
@@ -78,7 +76,7 @@ test('the games open only after the daily path', async ({ page, site }) => {
 });
 test('a round opened from a shared link leads home', async ({ site: { page } }) => {
   await page.goto('about:blank');
-  await page.goto('?e2e#math-sh5-play');
+  await page.goto('?e2e#math-mul-play');
   await page.waitForFunction(() => globalThis.G?.q);
   await expect(page.locator('.top a.back').first()).toHaveAttribute('href', '#');
 });

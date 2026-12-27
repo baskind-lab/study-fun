@@ -36,6 +36,24 @@ test('a mistake reported from a question reaches the report, and can be cleared'
   await page.getByRole('button', { name: /ניקוי/ }).click();
   await expect(page.locator('.flags li')).toHaveCount(0);
 });
+test('the flag is in the menu of every screen, and a report from outside a game keeps nothing of what was on it', async ({
+  page,
+  site,
+}) => {
+  for (const screen of ['', 'report', 'a11y']) {
+    await site.go(screen);
+    await page.click('[popovertarget="menu"]');
+    await page.click('[data-flag]');
+    await page.fill('.flagd[open] textarea', 'לא עובד');
+    await page.click('.flagd[open] button[value="send"]');
+  }
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('reports')));
+  expect(kept.map((r) => [r.where, r.note, r.seen])).toEqual([
+    ['מסך ראשי', 'לא עובד', ''],
+    ['דוח התקדמות', 'לא עובד', ''],
+    ['נגישות', 'לא עובד', ''],
+  ]);
+});
 test('the teacher’s message: its words, a reminder at home, the lesson, and removing it', async ({ page, site }) => {
   await site.go('report');
   await page.fill('#dict textarea', 'הורים יקרים, הכתבה ביום רביעי:\nשָׁלוֹם, בַּיִת\nיֶלֶד יָפֶה');

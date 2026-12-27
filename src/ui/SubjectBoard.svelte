@@ -1,8 +1,7 @@
-<!-- A subject's board: a sign for each topic with "learn" and "practise"; boards inside it (finance, thinking) and its schoolbooks too. -->
+<!-- A subject's board: a sign for each topic with "learn" and "practise"; boards inside it (finance, thinking) too. -->
 <script lang="ts">
   import { me } from '../core.ts';
   import { TONES } from '../cabin/drawings.ts';
-  import { booksFor } from '../content/books.ts';
   import { topicsFor } from '../grades.ts';
   import { roomPic } from '../cabin/rooms.ts';
   import { SUB } from '../content/subjects.ts';
@@ -16,7 +15,6 @@
     topics = $derived(topicsFor(s)),
     tn = $derived(TONES[s.id]!),
     next = $derived(topics.findIndex((t) => !lv[`${s.id}-${t.id}`])),
-    books = $derived(booksFor(s.id)),
     // a board inside the subject: learn its topics one by one, or practise them all mixed
     inner = $derived(
       Object.entries(PART_OF)
@@ -28,9 +26,6 @@
 <TopBar back={PART_OF[s.id] ?? ''} title={s.t} />
 <div class="room" aria-hidden="true"><div style:background-image="url({roomPic(s.id)})"></div></div>
 <div class="topics" style:--a={tn}>
-  {#if books}
-    <TopicSign ic="📘" name="לפי הספר {books.name}" learn="books-{s.id}" />
-  {/if}
   {#each inner as p (p.id)}
     <TopicSign ic={p.ic} name={p.t} learn={p.id} play="{p.id}-mix" />
   {/each}

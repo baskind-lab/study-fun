@@ -1,4 +1,4 @@
-/** Hebrew grammar as the schoolbooks of grades 2–4 teach it: verbs in time, numbers with nouns, and linking words. */
+/** Hebrew grammar for grades 2–4: verbs in time, numbers with nouns, and linking words. */
 import type { QGen, TopicsBy } from '../types.ts';
 import type { KMeta } from './knowledge.ts';
 import { forLevel, one, others, rnd, shuffle, tips } from '../util.ts';

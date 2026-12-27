@@ -143,8 +143,6 @@ export interface Question {
 export type QGen = (tier: number, level: number) => Question;
 export interface Topic {
   mix?: boolean;
-  /** practice for one schoolbook: reached from the book list, not shown on the board */
-  book?: boolean;
   id: string;
   t: string;
   ic: string;

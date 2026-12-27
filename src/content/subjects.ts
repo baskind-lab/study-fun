@@ -22,15 +22,14 @@ import { TOPICS as weighing } from './scales.ts';
 import { TOPICS as building } from './tower.ts';
 import { TOPICS as coding } from './coding.ts';
 import { TOPICS as money } from './money.ts';
-import { TOPICS as mathPlus } from './shvilim-math.ts';
+import { TOPICS as mathPlus } from './shapes-numbers-math.ts';
 import { TOPICS as math34 } from './grades34-math.ts';
 import { TOPICS as upper } from './grades34.ts';
 import { TOPICS as ilmap } from './israel-map.ts';
 import { TOPICS as engWords } from './english-words.ts';
 import { TOPICS as torah } from './torah.ts';
 import { TOPICS as grammar } from './grammar.ts';
-import { TOPICS as mathMore } from './newer-books-math.ts';
-import { TOPICS as books } from './books.ts';
+import { TOPICS as mathMore } from './places-cubes-math.ts';
 
 /** Each subject: its look, and its topics by importance (kindergarten to grade 4; each child sees only its stage's part). */
 const TOC: [Omit<Subject, 'topics'>, order: string][] = [
@@ -115,8 +114,6 @@ export const SUBJECTS: Subject[] = TOC.map(([s, order]) => {
       ...(s.id in PART_OF
         ? [{ id: 'mix', t: 'הכול מעורבב', ic: '🎲', mix: true, g: [...new Set(topics.flatMap((t) => t.g))] }]
         : []),
-      // practice by schoolbook: reached from the book list, not shown on the board
-      ...(books[s.id] ?? []),
     ],
   };
 });

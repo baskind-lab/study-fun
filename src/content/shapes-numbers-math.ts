@@ -1,5 +1,5 @@
 /**
- * Math topics that follow the Shvilim books (CET): solid parts (into grade 2 shapes), angles, triangles and gematria (grade 3),
+ * Math topics of shapes and numbers: solid parts (into grade 2 shapes), angles, triangles and gematria (grade 3),
  * primes and powers, symmetry, data and chance, and box volume (grade 4).
  */
 import type { QGen, QOption, TopicsBy } from '../types.ts';

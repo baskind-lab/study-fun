@@ -119,7 +119,7 @@ const estim: QGen = (l) => {
   };
 };
 const divis: QGen = (l) => {
-  // divisibility by 3, 6 and 9 comes in grade 4 (Shvilim Plus 11)
+  // divisibility by 3, 6 and 9 comes in grade 4
   const d = one(l === 1 ? [2, 10] : l === 3 && grOf() >= 5 ? [3, 6, 9] : [2, 5, 10]),
     top = l === 3 ? 9999 : 999,
     yes = rnd(2, Math.floor(top / d)) * d,

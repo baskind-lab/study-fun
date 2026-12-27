@@ -25,14 +25,16 @@ export const loadReports = (): Report[] => load(KEY, []);
 
 /** A child or a parent says that something on this screen is wrong. */
 export function reportMistake() {
-  // The question itself on a game screen, else the page under the top bar.
-  const box = document.querySelector('#qp') ?? document.querySelector('#app')!;
+  // Only the question of a game: other screens may show the child's name and progress, and a report can end up public.
+  const inGame = /^#(game|balloons|speed)$/.test(location.hash),
+    box = inGame ? (document.querySelector('#qp') ?? document.querySelector('#app')!) : document.createElement('div');
   const parts: string[] = [];
   const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
   while (walk.nextNode())
     if (!walk.currentNode.parentElement?.closest('.top')) parts.push(walk.currentNode.textContent!);
   const seen = parts.join(' ').replace(/\s+/g, ' ').trim().slice(0, 400);
-  const where = document.querySelector('h1')!.textContent.trim();
+  // the heading of the home screen greets the child by name
+  const where = document.querySelector(inGame ? 'h1' : 'h1.ttl')?.textContent.trim() ?? 'מסך ראשי';
   const d = document.createElement('dialog');
   d.className = 'flagd';
   d.innerHTML = `<form method="dialog"><h2>🚩 מְצָאתֶם טָעוּת?</h2><p class="sub">תּוֹדָה! זֶה עוֹזֵר לְתַקֵּן.</p>
@@ -59,7 +61,7 @@ export function reportMistake() {
   d.showModal();
 }
 const asText = (r: Report) =>
-  `${r.kind}\nמסך: ${r.where} (${r.at})\n${r.note ? `הערה: ${r.note}\n` : ''}על המסך: ${r.seen}\n(${new Date(r.t).toLocaleString('he-IL')})`;
+  `${r.kind}\nמסך: ${r.where} (${r.at})\n${r.note ? `הערה: ${r.note}\n` : ''}${r.seen ? `על המסך: ${r.seen}\n` : ''}(${new Date(r.t).toLocaleString('he-IL')})`;
 
 export const clearReports = () => localStorage.removeItem(KEY);
 /** Send the reports on: the share sheet on phones (WhatsApp, mail…), elsewhere a ready-made GitHub issue. */

@@ -14,7 +14,7 @@
     ic: string;
     name: string;
     learn: string;
-    play?: string;
+    play: string;
     /** the topic to try next */
     next?: boolean;
     /** a line under the name */
@@ -37,11 +37,7 @@
   {@html topicIcon(ic)}<b>{name}</b>
   {#if small}<small>{small}</small>{/if}
   <div class="two">
-    {#if play}
-      <a class="learn" href="#{learn}" onclick={open}>{@html bookArt}לוֹמְדִים</a>
-      <a class="play" href="#{play}-play" onclick={open}>{@html pencilArt}מְתַרְגְּלִים</a>
-    {:else}
-      <a class="learn" href="#{learn}" onclick={open}>{@html bookArt}נִכְנָסִים</a>
-    {/if}
+    <a class="learn" href="#{learn}" onclick={open}>{@html bookArt}לוֹמְדִים</a>
+    <a class="play" href="#{play}-play" onclick={open}>{@html pencilArt}מְתַרְגְּלִים</a>
   </div>
 </div>

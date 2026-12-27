@@ -92,7 +92,7 @@ test('each menu is whole on the screen under its button, and the genie tells how
 }) => {
   for (const [menu, things] of [
     ['mine', 8],
-    ['menu', 3],
+    ['menu', 4],
   ]) {
     await page.click(`[popovertarget="${menu}"]`);
     await expect(page.locator(`#${menu} > :is(a, button):visible`)).toHaveCount(things);

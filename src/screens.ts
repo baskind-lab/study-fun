@@ -1,7 +1,6 @@
 /** Every screen of a child who is in: location.hash → a Svelte component of ui/. It comes after the first screen, "who plays?" (app.ts). */
 import { show } from './ui/screen.ts';
 import Board from './ui/SubjectBoard.svelte';
-import BooksPage from './ui/Books.svelte';
 import DailyPage from './ui/Daily.svelte';
 import ShopPage from './ui/Shop.svelte';
 import CertPage from './ui/Certificate.svelte';
@@ -16,7 +15,6 @@ import BalloonsPage from './ui/Balloons.svelte';
 import SpeedPage from './ui/TimeChallenge.svelte';
 import RoundPage from './ui/Round.svelte';
 import { B, SP, balFinish, spFinish } from './arcade.ts';
-import { booksFor } from './content/books.ts';
 import './content/word-banks.ts';
 import { contentReady, loadContent } from './content/knowledge.ts';
 import { MEM } from './memory.ts';
@@ -42,10 +40,10 @@ const LATER: Record<string, () => Promise<(id?: string) => void>> = {
   },
 };
 const home = () => show(HomePage, {});
-/** Opens the screen of `h`; `from` is the one before it: a round started from a link returns there (the board, a book list, the daily path). */
+/** Opens the screen of `h`; `from` is the one before it: a round started from a link returns there (the board, the daily path). */
 export function open(h: string, from: string) {
   weekWords();
-  const subject = SUB[h.replace('books-', '').split('-')[0]!];
+  const subject = SUB[h.split('-')[0]!];
   // a round, a game and their end stay in the room they were opened from; outside, the landscape takes the place of what was there
   if (subject || !/^(game|balloons|speed|memory|outside|journey)$/.test(h)) enterRoom(subject?.id);
   if (h === 'shop') return show(ShopPage, {});
@@ -55,9 +53,6 @@ export function open(h: string, from: string) {
   if (later)
     return void Promise.all([later(), loadContent()]).then(([open]) => location.hash.slice(1) === h && open(id));
   if (h === 'daily') return show(DailyPage, {});
-  const books = h.startsWith('books-') && booksFor(h.slice(6));
-  if (books) return show(BooksPage, books);
-  if (h.startsWith('books-')) return void (location.hash = h.slice(6));
   if (h === 'memory') return MEM ? show(MemoryPage, MEM) : home();
   if (!h) return home();
   if (h === 'search') return show(HomePage, { seek: true });

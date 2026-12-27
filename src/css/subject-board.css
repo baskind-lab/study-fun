@@ -1,4 +1,4 @@
-/* A subject's board, its schoolbooks, and the daily path. */
+/* A subject's board, the shelf of stories, and the daily path. */
 
 /* topic cards on a subject page: bright game tiles, two to a row */
 /* the room behind the door: we stand in it and look slowly all the way round */
@@ -161,7 +161,7 @@
   background: #fff3dc;
   box-shadow: 0 2px 0 #c9b48a;
 }
-/* practice by the book: cloth covers, a spine on the right, gilded titles and the edge of the pages below */
+/* the books of stories: cloth covers, a spine on the right, gilded titles and the edge of the pages below */
 .bklist {
   display: grid;
   gap: 16px;

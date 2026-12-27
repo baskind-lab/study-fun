@@ -1,4 +1,4 @@
-<!-- The menu of the site itself, the same on every screen. In a game it also has the flag, for a question that is wrong. -->
+<!-- The menu of the site itself, the same on every screen, with the flag for whatever is wrong there. -->
 <script lang="ts">
   import { bellArt, bookArt, flagArt, infoArt, menuArt, pencilArt, searchArt } from '../cabin/drawings.ts';
   import { S, me, save } from '../core.ts';
@@ -7,7 +7,6 @@
   import Menu from './Menu.svelte';
 
   let mute = $state(S.mute);
-  const inGame = /^#(game|balloons|speed)$/.test(location.hash);
 
   function sounds() {
     S.mute = mute = !mute;
@@ -26,7 +25,7 @@
 </script>
 
 {#snippet face()}{@html menuArt}{/snippet}
-<Menu id="menu" row={inGame ? 4 : 3} {face} label="תפריט האתר">
+<Menu id="menu" row={me() ? 4 : 3} {face} label="תפריט האתר">
   {#if me()}
     <a href="#search">{@html searchArt}<span>חיפוש</span></a>
   {/if}
@@ -34,7 +33,7 @@
   <button popovertarget="howto" popovertargetaction="show" onpointermove={hover} onpointerleave={away} onclick={away}>
     {@html infoArt}<span>עזרה</span>
   </button>
-  {#if inGame}<button data-flag onclick={reportMistake}>{@html flagArt}<span>מצאתי טעות</span></button>{/if}
+  <button data-flag onclick={reportMistake}>{@html flagArt}<span>מצאתי טעות</span></button>
   <Genie id="howto">
     <h2>איך זה עובד?</h2>
     <ul>

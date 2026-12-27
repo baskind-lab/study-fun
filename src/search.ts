@@ -61,7 +61,7 @@ const entry = (s: Subject, t: Topic) => ({
 export function search(query: string, gr = grOf()): { mine: Hit[]; others: Hit[] } {
   const qs = wordsOf(query);
   if (!qs.length) return { mine: [], others: [] };
-  const scored = SUBJECTS.flatMap((s) => s.topics.filter((t) => !t.mix && !t.book).map((t) => entry(s, t)))
+  const scored = SUBJECTS.flatMap((s) => s.topics.filter((t) => !t.mix).map((t) => entry(s, t)))
     .map(({ hit, fields }) => {
       const each = qs.map((q) => Math.max(...fields.map(([w, ws]) => w * Math.max(0, ...ws.map((x) => fits(x, q))))));
       return [each.every(Boolean) ? each.reduce((a, b) => a + b, 0) : 0, hit] as const;

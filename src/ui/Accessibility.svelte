@@ -2,6 +2,7 @@
 <script lang="ts">
   import { S, applyZoom, save } from '../core.ts';
   import { applyA11y, OPTS, ZOOMS } from '../a11y.ts';
+  import { ISSUES } from '../feedback.ts';
   import TopBar from './TopBar.svelte';
 
   let on = $state({ ...S.a11y }),
@@ -79,6 +80,10 @@
     <li>את האתר בדקנו בכלים אוטומטיים ובמקלדת, ועוד לא עם אנשים שמשתמשים בקורא מסך.</li>
   </ul>
   <h3>נתקלתם בבעיה?</h3>
-  <p>לחצו על 🚩 בראש כל מסך וכתבו מה לא עובד – ההודעה מגיעה להורים ולמי שמתחזק את האתר.</p>
+  <p>
+    בתפריט שבראש כל מסך (שלושת הקווים) לוחצים על 🚩 "מצאתי טעות" וכותבים מה לא עובד. ההודעה נשמרת במכשיר, והורה שולח
+    אותה אלינו מדוח ההתקדמות. אפשר גם לכתוב לנו ישירות <a href={ISSUES} target="_blank" rel="noopener">ב־GitHub</a>.
+    הפנייה שם גלויה לכולם, אז אל תכתבו בה פרטים על ילדים.
+  </p>
   <p class="hint">עודכן: דצמבר 2026</p>
 </details>

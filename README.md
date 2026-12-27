@@ -45,7 +45,7 @@ One rule keeps it simple: **modules in `src/` never import a screen**; only `app
 
 ## Adding things
 
-**A topic.** In the module of its kind in `src/content/` (`shvilim-math.ts`, `reading.ts`, …) write a generator and a topic, then put the topic's id
+**A topic.** In the module of its kind in `src/content/` (`shapes-numbers-math.ts`, `reading.ts`, …) write a generator and a topic, then put the topic's id
 in its place in `subjects.ts` (the helpers come from `util.ts`):
 
 ```ts
@@ -125,4 +125,4 @@ walked in. The pictures in `images/trail` are of [Poly Haven](https://polyhaven.
 `npm test` asks every generator hundreds of questions on every level, and fails if a question has no right answer or two, not
 exactly four options, a wrong sum, a nikud mistake, an English word that is not a word, or a picture a phone cannot draw.
 
-Children and parents can tap 🚩 in a game to report a mistake; the reports wait in the parent report, ready to send.
+Children and parents can tap 🚩 in the menu of any screen to report a mistake; the reports wait in the parent report, ready to send.

@@ -26,7 +26,7 @@
               </a>{:else}{r.where}{/if}
           </small>
           {#if r.note}<div>{r.note}</div>{/if}
-          <div class="seen">{r.seen.slice(0, 140)}…</div>
+          {#if r.seen}<div class="seen">{r.seen.slice(0, 140)}…</div>{/if}
         </li>
       {/each}
     </ul>

@@ -1,4 +1,4 @@
-/** Math topics from the newer schoolbooks: places and directions, balanced sums, buildings of cubes, and numbers below zero. */
+/** Math topics: places and directions, balanced sums, buildings of cubes, and numbers below zero. */
 import grain from '../images/textures/pine-horizontal.webp';
 import type { QGen, QOption, TopicsBy } from '../types.ts';
 import { grow, numOpts, one, pick, rnd, shuffle, tips } from '../util.ts';

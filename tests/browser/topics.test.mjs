@@ -1,4 +1,4 @@
-// The whole site as a child would walk it: every topic of every school stage, its lesson and its practice, and every schoolbook.
+// The whole site as a child would walk it: every topic of every school stage, its lesson and its practice.
 import { expect, inRound, newTopics, play, test } from './site.mjs';
 
 const STAGES = [0, 1, 2, 3, 4, 5];
@@ -15,26 +15,5 @@ for (const gr of STAGES)
       await site.go(`${topic}-play`);
       await inRound(page);
       await play(page, i ? 2 : undefined); // the first to its end
-    }
-  });
-for (const [sub, gr] of [
-  ['math', 4],
-  ['heb', 2],
-  ['heb', 3],
-  ['heb', 5],
-  ['eng', 4],
-  ['sci', 3],
-  ['mol', 5],
-])
-  test(`the schoolbooks of ${sub} in stage ${gr}: a full round of each`, async ({ page, site }) => {
-    await site.set({ gr });
-    await page.evaluate(() => loadContent());
-    await site.go(`books-${sub}`);
-    const books = await page.locator('.bookc').evaluateAll((as) => as.map((a) => a.hash));
-    expect(books.length).toBeGreaterThan(0);
-    for (const book of books) {
-      await site.go(book);
-      await inRound(page);
-      await play(page);
     }
   });

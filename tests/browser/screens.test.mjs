@@ -15,8 +15,6 @@ const SCREENS = [
   '#outside',
   '#journey',
   '#draw',
-  '#books-math',
-  '#books-heb',
   '#shop',
   '#report',
   '#cert',

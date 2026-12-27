@@ -151,6 +151,10 @@
 }
 .vista.wide {
   --r: 2;
+  --w: max(100cqw, 100cqh * var(--r));
+  /* the signpost and the cabin stand around 40% of the picture: what is cut off is what lies beyond them */
+  left: clamp(100cqw - var(--w), 50cqw - 0.405 * var(--w), 0px);
+  translate: 0 -66%;
 }
 /* a way to go: the cabin itself, and the signpost */
 .way {

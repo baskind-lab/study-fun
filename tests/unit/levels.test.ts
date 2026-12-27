@@ -74,7 +74,7 @@ it('the average is of the last ten rounds, in one subject or all', () => {
 const CLOSED = ['kwrite', 'kscript'];
 describe('the questions grow with the level', async () => {
   await loadContent();
-  const topics = SUBJECTS.flatMap((s) => s.topics).filter((t) => !t.mix && !t.book);
+  const topics = SUBJECTS.flatMap((s) => s.topics).filter((t) => !t.mix);
   it.each(topics.map((t) => [t.id, t] as const))('%s', (_, t) => {
     newPlayer({ gr: 5 });
     const asked = Array.from(
@@ -107,7 +107,7 @@ describe('the school stage', () => {
   it('chooses the topics, without the mixed one', () => {
     const from = (gr: [number, number]) => ({ ...math, topics: [{ ...math.topics.find((t) => !t.mix)!, gr }] });
     expect([1, 2, 3, 4].map((gr) => topicsFor(from([2, 3]), gr).length)).toEqual([0, 1, 1, 0]);
-    expect(topicsFor(math, 3).some((t) => t.mix || t.book)).toBe(false);
+    expect(topicsFor(math, 3).some((t) => t.mix)).toBe(false);
     expect(ids(0)).not.toContain('mul');
     expect(ids()).toEqual(ids(p.gr));
   });

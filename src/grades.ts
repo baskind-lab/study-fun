@@ -8,8 +8,7 @@ const inGrade = (t: Topic, gr: number) => {
   return gr >= a && gr <= b;
 };
 /** The topics of a subject for this child's stage (without the mixed-practice entry). */
-export const topicsFor = (s: Subject, gr = grOf()): Topic[] =>
-  s.topics.filter((t) => !t.mix && !t.book && inGrade(t, gr));
+export const topicsFor = (s: Subject, gr = grOf()): Topic[] => s.topics.filter((t) => !t.mix && inGrade(t, gr));
 
 /** A parent changes the grade: today's daily path is chosen again from the new grade's topics. */
 export function setGrade(p: Player, gr: number) {

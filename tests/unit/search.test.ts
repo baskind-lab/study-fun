@@ -54,7 +54,7 @@ describe('search', () => {
   });
   it('finds every topic by its own name', () => {
     for (const s of SUBJECTS)
-      for (const t of s.topics.filter((x) => !x.mix && !x.book)) {
+      for (const t of s.topics.filter((x) => !x.mix)) {
         const { mine, others } = search(t.t);
         expect(
           [...mine, ...others].map(([, x]) => x.id),

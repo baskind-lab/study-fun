@@ -83,7 +83,7 @@ export default defineConfig({
         start_url: './',
         scope: './',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
         background_color: '#3b2412',
         theme_color: '#5e3a1e',
         // the parent shares the teacher's message from WhatsApp straight into the dictation (main.ts reads it)
