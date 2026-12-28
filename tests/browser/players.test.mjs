@@ -165,4 +165,29 @@ test.describe('before anyone signs up', () => {
       await expect(page.locator('#pname')).toBeVisible();
     }
   });
+  test('what is missing is said beside it, and only until it is filled in', async ({ site: { page } }) => {
+    const note = page.locator('.reg .fb');
+    await page.click('#go');
+    await expect(note).toContainText('בֵּן');
+    await expect(note).toBeInViewport();
+    await page.click('[data-g="f"]');
+    await page.click('.reg [data-gr="3"]');
+    await expect(note).toHaveText('כתבו את השם שלכם');
+    await page.fill('#pname', 'נועה');
+    await expect(note).toContainText('4 ספרות');
+    for (const k of [1, 2, 3, 4]) await page.click(`.kp [data-k="${k}"]`);
+    await expect(note).toHaveCount(0);
+  });
+  test('a sign-up in the middle is not lost by the sign on top or the page on privacy', async ({ site: { page } }) => {
+    await page.fill('#pname', 'נועה');
+    await page.click('[data-g="f"]');
+    await page.click('.reg [data-gr="3"]');
+    await page.click('.top .home');
+    await expect(page.locator('#pname')).toHaveValue('נועה');
+    await page.locator('.foot a[href="#privacy"]').click();
+    await page.locator('.top .back').click();
+    await expect(page.locator('#pname')).toHaveValue('נועה');
+    await expect(page.locator('.sex .on')).toHaveAttribute('data-g', 'f');
+    await expect(page.locator('.grades .on')).toHaveAttribute('data-gr', '3');
+  });
 });

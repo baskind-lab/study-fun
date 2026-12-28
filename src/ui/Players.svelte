@@ -1,5 +1,13 @@
 <!-- Who plays: pick a player (with their secret code), or sign up a new one: hero, boy or girl, grade, name, code. A guest only picks a grade. -->
+<script module lang="ts">
+  import type { Player } from '../types.ts';
+
+  /** A sign-up in the middle: it waits here while its parent reads the page on privacy, or taps the sign on top. */
+  let draft: { hid?: string; nm?: string; gen?: Player['g']; gr?: number } = {};
+</script>
+
 <script lang="ts">
+  import { tick } from 'svelte';
   import { one } from '../util.ts';
   import { S, confetti, enter, gx, me, save, toast, tone } from '../core.ts';
   import { HEROES, avHTML, heroBadge, heroOf, heroPic } from '../cabin/heroes.ts';
@@ -7,7 +15,6 @@
   import { coinArt } from '../cabin/drawings.ts';
   import { adultGate } from '../parent-lock.ts';
   import { codeHash, newCode } from '../secret-code.ts';
-  import type { Player } from '../types.ts';
   import Eave from './Eave.svelte';
   import Keypad from './Keypad.svelte';
   import GradePick from './GradePick.svelte';
@@ -17,15 +24,19 @@
 
   let mode = $state<'who' | 'new' | 'g' | 'guest'>(S.players.length ? 'who' : 'new'),
     players = $state([...S.players]), // a copy to draw from: the saved list is plain data
-    hid = $state(one(HEROES).id),
+    hid = $state(draft.hid ?? one(HEROES).id),
     picked = $state(false),
     code = $state(''),
-    nm = $state(''),
+    nm = $state(draft.nm ?? ''),
     sel = $state(-1),
     err = $state(''),
     del = $state(-1),
-    gen = $state<Player['g']>(),
-    gr = $state<number>();
+    gen = $state<Player['g']>(draft.gen),
+    gr = $state<number | undefined>(draft.gr),
+    tried = $state(false); // "off we go" was pressed: from now on, what is missing is marked
+  $effect(() => {
+    draft = { hid, nm, gen, gr };
+  });
 
   const SEX = [
     ['m', '👦', 'בֵּן'],
@@ -98,8 +109,9 @@
   async function newPlayer() {
     if (!(await adultGate())) return toast('הורים מוסיפים שחקן חדש 🔒');
     mode = 'new';
-    code = '';
-    nm = '';
+    code = nm = err = '';
+    gen = gr = undefined;
+    tried = false;
   }
   function pickHero(id: string) {
     hid = id;
@@ -109,24 +121,31 @@
       [800, 0.08],
     ]);
   }
-  /** What is still missing from the sign-up, if anything. */
-  function missing() {
+  /** The first thing still missing from the sign-up, if anything: where it is, and what to say there. */
+  function missing(): [at: 'sex' | 'grade' | 'name' | 'code', say: string] | undefined {
     const name = nm.trim();
-    if (!name) return 'כתבו את השם שלכם';
-    if (S.players.some((p) => p.name === name)) return 'השם הזה כבר קיים, הוסיפו אות או סימן 🙂';
-    if (!gen) return 'בּוֹחֲרִים בֵּן אוֹ בַּת 🙂';
-    if (gr === undefined) return 'בּוֹחֲרִים כִּתָּה 🙂';
-    if (code.length < 4) return 'צריך קוד של 4 ספרות';
-    return '';
+    if (!gen) return ['sex', 'בּוֹחֲרִים בֵּן אוֹ בַּת 🙂'];
+    if (gr === undefined) return ['grade', 'בּוֹחֲרִים כִּתָּה 🙂'];
+    if (!name) return ['name', 'כתבו את השם שלכם'];
+    if (S.players.some((p) => p.name === name)) return ['name', 'השם הזה כבר קיים, הוסיפו אות או סימן 🙂'];
+    if (code.length < 4) return ['code', 'צריך קוד של 4 ספרות'];
+    return undefined;
   }
-  function signUp() {
-    err = missing();
-    if (err) return;
+  const lacks = $derived(tried ? missing() : undefined);
+  async function signUp() {
+    tried = true;
+    if (missing()) {
+      await tick();
+      return document.querySelector('.reg .fb')?.scrollIntoView({ block: 'center' });
+    }
+    tried = false;
     const name = nm.trim();
     const p: Player = { ...fresh(), name, g: gen, gr, code: codeHash(code) };
     S.players.push(p);
     save();
     enter(p);
+    nm = '';
+    gen = gr = undefined;
     confetti(30);
     toast(`${gx('בָּרוּךְ הַבָּא', 'בְּרוּכָה הַבָּאָה')} ${name}! 🎉`);
     after();
@@ -136,9 +155,15 @@
 {#snippet sexPick(set: (g: Player['g']) => void)}
   <div class="sex">
     {#each SEX as [v, e, t] (v)}
-      <button class={{ on: gen === v }} data-g={v} onclick={() => set(v)}><span>{e}</span>{t}</button>
+      <button class={{ on: gen === v }} data-g={v} aria-pressed={gen === v} onclick={() => set(v)}>
+        <span>{e}</span>{t}
+      </button>
     {/each}
   </div>
+{/snippet}
+
+{#snippet note(at: string)}
+  {#if lacks?.[0] === at}<div class="fb" role="alert">{lacks[1]}</div>{/if}
 {/snippet}
 
 {#snippet guestButton()}
@@ -214,13 +239,16 @@
     <div class="panel center">
       <div class="q">בֵּן אוֹ בַּת?</div>
       {@render sexPick((g) => (gen = g))}
+      {@render note('sex')}
       <div class="q">בְּאֵיזוֹ כִּתָּה?</div>
       <GradePick cur={gr} pick={(g) => (gr = g)} />
+      {@render note('grade')}
       <div class="q">איך קוראים לך?</div>
       <input type="text" id="pname" maxlength="14" placeholder="השם שלך" autocomplete="off" bind:value={nm} />
+      {@render note('name')}
       <div class="q" style="margin-top:14px">קוד סודי של 4 ספרות 🔒</div>
       <Keypad bind:code />
-      <div class="fb">{err}</div>
+      {@render note('code')}
       <button class="btn2" id="go" onclick={signUp}>יוצאים להרפתקה! 🚀</button>
     </div>
   </div>
