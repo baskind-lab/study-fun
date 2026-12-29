@@ -91,11 +91,16 @@ export async function signIn(page) {
   await typeCode(page);
   await expect(page.locator('.pcard')).toHaveCount(0);
 }
-/** Answers the parents' lock (rightly or not) and waits for it to close. */
+/** Answers the parents' lock (a wrong answer is told so, and then given up) and waits for it to close. */
 export async function unlock(page, right = true) {
   const [a, b] = (await page.locator('.gate .sub').textContent()).match(/\d+/g).map(Number);
   await page.fill('.gate input', String(right ? a * b : 1));
   await page.click('.gate [value="ok"]');
+  if (!right) {
+    await expect(page.locator('.gate .fb')).toContainText('לא נכונה');
+    await expect(page.locator('.gate input')).toHaveValue('');
+    await page.click('.gate .alt');
+  }
   await page.locator('.gate').waitFor({ state: 'detached' });
   await page.waitForTimeout(300);
 }
