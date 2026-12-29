@@ -15,7 +15,7 @@ export function clockSVG(h: number, m: number, num = true) {
   if (num)
     for (let n = 1; n <= 12; n++) {
       const p = P((n * Math.PI) / 6, 65);
-      s += `<text x="${p[0]}" y="${+p[1]! + 7}" text-anchor="middle" font-size="22" font-weight="800" fill="#3a2414" font-family="Rubik,sans-serif">${n}</text>`;
+      s += `<text x="${p[0]}" y="${+p[1]! + 7}" text-anchor="middle" font-size="22" font-weight="800" fill="#3a2414" font-family="Rubik Variable,sans-serif">${n}</text>`;
     }
   const hand = (a: number, r: number, w: number, c: string) => {
     const p = P(a, r);
@@ -23,8 +23,8 @@ export function clockSVG(h: number, m: number, num = true) {
   };
   return (
     s +
-    hand((((h % 12) + m / 60) * Math.PI) / 6, 45, 9, '#2e1a0b') +
-    hand((m * Math.PI) / 30, 70, 5, '#a8442f') +
+    hand((((h % 12) + m / 60) * Math.PI) / 6, 46, 8, '#2e1a0b') +
+    hand((m * Math.PI) / 30, 78, 4, '#a8442f') +
     `<circle cx="100" cy="100" r="7" fill="#c99a3a" stroke="#2e1a0b" stroke-width="2"/><path class="glass" d="M24 88A78 78 0 0 1 120 25C80 44 52 62 24 88Z"/></svg>`
   );
 }

@@ -28,6 +28,8 @@ const ITEMS: Item[] = [
   ['🍭', 'סוכרייה'],
   ['🎨', 'ערכת ציור'],
 ];
+/** With "the": of two words, it goes on the second (עֶרְכַּת הַצִּיּוּר). */
+const the = (name: string) => name.replace(/(\S+)$/, 'ה$1');
 const sh = (n: number) => `<span class="eq">${n} ₪</span>`;
 const DENOMS = [200, 100, 50, 20, 10, 5, 2, 1];
 /** A coin (under 20 ₪) or a bank note, as HTML. */
@@ -170,7 +172,7 @@ const MONEY_GENS: Record<string, QGen> = {
       price = l === 1 ? rnd(3, 15) : l === 2 ? rnd(11, 40) : rnd(25, 90);
     return {
       type: 'pay',
-      q: `שלמו בדיוק ${price} ₪ על ה${it[1]}`,
+      q: `שלמו בדיוק ${price} ₪ על ${the(it[1])}`,
       html: shopScene([[it[0], it[1], price]]),
       price,
       ans: price,

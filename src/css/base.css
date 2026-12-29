@@ -68,6 +68,10 @@ a {
 :is(b, span).eq {
   display: inline-block;
 }
+/* what waits for its time is not seen, also when it is a button with a look of its own */
+[hidden] {
+  display: none !important;
+}
 .center {
   text-align: center;
 }

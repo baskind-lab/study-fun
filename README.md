@@ -11,6 +11,7 @@ npm run dev        # http://localhost:8765
 npm run check      # types, lint, unused code, unit tests, build and the browser tests – what CI runs before each deploy
 npm run weekly     # the long browser tests of once a week (npx playwright install, for all the browsers)
 npm run looks      # the design changed on purpose: takes the pictures the screens are compared with again
+npm run cover      # which lines of the site the unit tests ran (report: .preview/unit-coverage)
 npm run mutants    # puts bugs in the code on purpose, and tells which of them no unit test noticed
 npm run content    # proofreading report: nikud errors, words pointed two ways
 ```
@@ -37,7 +38,7 @@ and its files were compared with those in its repository.
 | `src/ui/*.svelte` | The screens, and the parts they share (`TopBar`, `Options`, `Finish`, `Keypad`…)                                         |
 | `src/app.ts`      | The router: "who plays?" opens first and alone, then `screens.ts`: the address (`#math`, `#shop`) → a screen             |
 | `src/css/*.css`   | One file per screen; `base` and `theme` hold what screens share. `index.css` sets the order they win in                  |
-| `tests/unit/`     | Rules every topic and question keeps, scoring, the report, spaced review                                                 |
+| `tests/unit/`     | Rules every topic and question keeps, scoring, the report, spaced review, the parts of the screens (`components`)        |
 | `tests/browser/`  | A real browser, at every push: every topic, every kind of answer, every link, screen sizes, looks, sounds, memory, speed |
 | `tests/weekly/`   | Once a week: every question on every level, a child who presses everything; and the above on an iPhone and Firefox       |
 
@@ -125,6 +126,7 @@ walked in. The pictures in `images/trail` are of [Poly Haven](https://polyhaven.
 ## Content checks
 
 `npm test` asks every generator hundreds of questions on every level, and fails if a question has no right answer or two, not
-exactly four options, a wrong sum, a nikud mistake, an English word that is not a word, or a picture a phone cannot draw.
+exactly four options, a wrong sum, a nikud mistake, an English word that is not a word, a picture a phone cannot draw, or a picture that gives the answer away.
+Sums, shapes, money, sudoku and the like are also read and solved a second time, by code of their own (`second-opinion.test.ts`).
 
 Children and parents can tap 🚩 in the menu of any screen to report a mistake; the reports wait in the parent report, ready to send.

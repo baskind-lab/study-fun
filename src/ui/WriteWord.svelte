@@ -69,12 +69,18 @@
     shake(el!);
     fb = plain ? 'האותיות נכונות! 👍 בדקו את הניקוד' : G!.wrong >= 2 ? 'נסו שוב – אפשר ללחוץ על 💡 רמז' : 'נסו שוב 🙂';
   }
+  /** Enter checks the word, except for who walks over the keys with Tab: there it presses the key they stand on. */
+  let walking = false;
   function key(e: KeyboardEvent) {
+    if (e.key === 'Tab') walking = true;
     if (e.key === 'Backspace') {
       erase();
       e.preventDefault();
-    } else if (e.key === 'Enter') check();
-    else if (e.key === "'") type('׳');
+    } else if (e.key === 'Enter') {
+      if (walking && (e.target as Element).closest('button, a')) return;
+      check();
+      e.preventDefault();
+    } else if (e.key === "'") type('׳');
     else if (/^\p{Script=Hebrew}$/u.test(e.key)) type(e.key);
   }
   /** A mark is picked up: let go on a letter it lands there; a plain tap adds it to the chosen (or last) letter. */
@@ -106,7 +112,7 @@
   }
 </script>
 
-<svelte:window onkeydown={key} />
+<svelte:window onkeydown={key} onpointerdown={() => (walking = false)} />
 <!-- the help is above the word: the word and the marks to drag stay together -->
 {@render children()}
 <div class={['typed', 'nk', { okt: ok }]} id="typed" bind:this={el}>

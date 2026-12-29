@@ -33,6 +33,17 @@
   gap: 4px;
   padding: 4px;
 }
+/* a sum: the numbers stand as they are written, each between more (above) and less (below) */
+.lab.sum {
+  gap: 14px;
+}
+.lab.sum .step {
+  flex-direction: column-reverse;
+}
+.lab.sum .step b {
+  font-size: 2rem;
+  line-height: 1.2;
+}
 .step {
   display: flex;
   align-items: center;
@@ -649,8 +660,24 @@ button.bill:active {
   letter-spacing: 4px;
   line-height: 1.4;
 }
+.kjoin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+/* a group of its own, on a mat */
+.kset {
+  padding: 4px 6px 4px 10px; /* the spacing of the last picture is at its left */
+  border-radius: 14px;
+  background: var(--slip);
+  box-shadow:
+    inset 0 0 0 2px #c99a5e,
+    0 3px 5px rgba(80, 50, 20, 0.3);
+}
 .kop {
-  margin: 0 8px;
+  margin: 0 2px;
   color: var(--ink);
 }
 .kgone {
@@ -786,22 +813,38 @@ button.bill:active {
   box-shadow: var(--frame);
   font: 700 6px var(--nk);
 }
+/* with all the names on it: as wide as the page lets it */
+.ilmap.named {
+  width: min(100%, 420px);
+  height: auto;
+}
 .ilmap .sea {
   fill: #7cc4e4;
+  stroke: #a9dcf0; /* shallow water along the coast */
+  stroke-width: 1.6;
 }
 .ilmap .land {
-  fill: #ecca82;
   stroke: #8a5a2b;
-  stroke-width: 0.8;
+  stroke-width: 0.6;
   stroke-linejoin: round;
 }
 .ilmap .lake {
   fill: #2f93c9;
+  stroke: #1c6f9c;
+  stroke-width: 0.3;
+}
+.ilmap .river {
+  fill: none;
+  stroke: #2f93c9;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .ilmap .near {
   fill: #d9c8a0;
 }
 .ilmap .sea-t {
+  stroke: none;
   fill: #0f4a68;
   font-size: 5px;
   text-anchor: middle;
@@ -819,6 +862,10 @@ button.bill:active {
   stroke-width: 0.8;
 }
 .ilmap text {
+  paint-order: stroke; /* a light edge, so a border under a name does not cut it */
+  stroke: rgba(255, 248, 228, 0.85);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
   fill: #3b2414;
   text-anchor: start; /* a Hebrew name starts at the point, and goes left */
 }
@@ -826,7 +873,10 @@ button.bill:active {
   font-size: 7px;
 }
 .ilmap .sm {
-  font-size: 4.2px;
+  font-size: 5px;
+}
+.ilmap .under {
+  text-anchor: middle;
 }
 .ilmap .east {
   text-anchor: end;

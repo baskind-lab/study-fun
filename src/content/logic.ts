@@ -2,7 +2,7 @@
 import { numOpts, one, pick, rnd, shuffle } from '../util.ts';
 import { spk } from './learn-pages.ts';
 import { KSKILL } from './knowledge.ts';
-import type { QGen, QOption, Topic } from '../types.ts';
+import type { QGen, QOption, Question, Topic } from '../types.ts';
 import { m } from './solution-steps.ts';
 
 const emoOpts = (ans: string, others: string[]): QOption[] =>
@@ -258,12 +258,15 @@ const TOPICS: [id: string, t: string, ic: string, d: string, gen: QGen, intro: s
 ];
 const SKILL: Record<string, string> = { pattern: 'סדרות', sudoku: 'סודוקו', odd: 'מה לא שייך', sym: 'חידות ציורים' };
 
+/** A question that is all in its answers ("which does not belong?"): they are shown in a row. */
+const choices = (q: Question) =>
+  `<div class="emojis kpics kjoin">${(q.opts ?? []).map((o) => `<span class="kset">${o.h ?? o.l}</span>`).join('')}</div>`;
 /** The learn page: the idea, then an example whose answer is revealed on a tap. */
 const learn = (gen: QGen, intro: string) => (el: HTMLElement) => {
   const show = () => {
     const q = gen(1, 1),
       a = q.opts?.find((o) => o.v === q.ans);
-    el.innerHTML = `<div class="tip">${intro} ${spk(intro.replace(/^\S+\s/, ''))}</div><h3>דֻּגְמָה: ${q.q}</h3>${q.html}
+    el.innerHTML = `<div class="tip">${intro} ${spk(intro.replace(/^\S+\s/, ''))}</div><h3>דֻּגְמָה: ${q.q}</h3>${q.html || choices(q)}
     <div class="center"><button class="btn2 alt" id="lgo">👀 מָה הַתְּשׁוּבָה?</button><button class="btn2" id="lnew" hidden>🔄 עוֹד דֻּגְמָה</button></div>`;
     el.querySelector<HTMLElement>('#lgo')!.onclick = (e) => {
       (e.currentTarget as HTMLElement).outerHTML = `<div class="big">${a?.l ?? q.ans}</div>`;

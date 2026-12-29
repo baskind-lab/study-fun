@@ -33,6 +33,9 @@ export const NUMW = [
   'עשרים',
 ];
 const row = (e: string, n: number) => `<div class="emojis kpics">${e.repeat(n)}</div>`;
+/** Groups that are put together, each on a mat of its own, so it is seen where one ends and the other begins. */
+const together = (e: string, ...groups: number[]) =>
+  `<div class="emojis kpics kjoin">${groups.map((n) => `<span class="kset">${e.repeat(n)}</span>`).join('<b class="kop">+</b>')}</div>`;
 /** Ask aloud as well as on screen. */
 const said = (q: string) => ({ q, say: q });
 
@@ -82,7 +85,7 @@ const kadd: QGen = (_, l) => {
       b = rnd(1, top - a);
     return {
       ...said('כמה יש ביחד?'),
-      html: `<div class="emojis kpics">${e.repeat(a)} <b class="kop">+</b> ${e.repeat(b)}</div>`,
+      html: together(e, a, b),
       opts: numOpts(a + b, 4, 1),
       ans: a + b,
       how: ['סופרים את כולם ביחד, אחד אחרי השני.', oneByOne(a + b)],
@@ -206,7 +209,7 @@ export const TOPICS: TopicsBy = {
       g: ['kadd'],
       learn: tip(
         'מוסיפים – יש יותר. מורידים – נשאר פחות. סופרים מה יש בסוף.',
-        `<div class="emojis kpics">🍎🍎 <b class="kop">+</b> 🍎 = 🍎🍎🍎</div>`,
+        together('🍎', 2, 1) + together('🍎', 3).replace('<span', '<b class="kop">=</b><span'),
       ),
     },
     {

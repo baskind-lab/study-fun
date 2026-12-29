@@ -11,6 +11,7 @@ const SCREENS = {
   round: '#math-addsub-play',
   hebrew: '#heb',
   map: '#mol-ilmap-learn',
+  clock: '#time-clock-learn',
   daily: '#daily',
   stories: '#story',
   drawing: '#draw',

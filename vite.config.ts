@@ -38,7 +38,16 @@ export default defineConfig({
   base: './',
   appType: 'mpa', // a file that is missing is missing, also on this computer
   server: { port: 8765 },
-  test: { dir: 'tests/unit' },
+  test: {
+    dir: 'tests/unit',
+    // npm run cover: which lines of the site the unit tests ran (the browser tests measure their own)
+    coverage: {
+      include: ['src/**'],
+      reporter: ['text', 'html'],
+      reportsDirectory: '.preview/unit-coverage',
+      thresholds: { lines: 80 },
+    },
+  },
   // unit tests mount the real screens, as a browser does
   ...(process.env.VITEST && { resolve: { conditions: ['browser'] } }),
   // Fonts stay real files (never data: URLs), so the CSP can keep font-src 'self'; photos do not weigh on the scripts.

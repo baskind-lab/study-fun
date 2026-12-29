@@ -73,10 +73,10 @@ export const L_: Record<string, (el: HTMLElement) => void> = {
       const r = op === '+' ? a + b : a - b;
       el.innerHTML = `<div class="tip">➕ <b>חיבור</b> – מוסיפים ומקבלים יותר.<br>➖ <b>חיסור</b> – מורידים ומקבלים פחות.<br>💡 טיפ: בחיבור מתחילים מהמספר הגדול וסופרים קדימה.</div>
   <h3>🧪 מעבדת חשבון – שחקו עם המספרים</h3>
-  <div class="lab"><div class="step"><button data-x="a-">−</button><b>${a}</b><button data-x="a+">+</button></div>
+  <div class="lab sum" dir="ltr"><div class="step"><button data-x="a-">−</button><b>${a}</b><button data-x="a+">+</button></div>
   <button class="opbtn" data-x="op">${op === '+' ? '➕' : '➖'}</button>
   <div class="step"><button data-x="b-">−</button><b>${b}</b><button data-x="b+">+</button></div></div>
-  <div class="emojis">${op === '+' ? '🍎'.repeat(a) + ' ➕ ' + '🍏'.repeat(b) : '🍎'.repeat(a - b) + `<span class="gone">${'🍎'.repeat(b)}</span>`}</div>${eq(`${a} ${op} ${b} = ${r}`)}`;
+  <div class="emojis" dir="ltr">${op === '+' ? '🍎'.repeat(a) + ' ➕ ' + '🍏'.repeat(b) : '🍎'.repeat(a - b) + `<span class="gone">${'🍎'.repeat(b)}</span>`}</div>${eq(`${a} ${op} ${b} = ${r}`)}`;
       onButtons(el, (k) => {
         if (k === 'op') op = op === '+' ? '−' : '+';
         if (k === 'a+' && a < 10) a++;
