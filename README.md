@@ -3,7 +3,7 @@
 A playful Hebrew (RTL) learning site for pre-K to grade 4 – maths, Hebrew, English, Torah, science and homeland – for phone,
 tablet and computer. It installs as an app (PWA), works offline after the first visit, and keeps everything on the device.
 
-Live: https://baskind-lab.github.io/study-fun/
+Live: https://gulliver-studio.github.io/study-fun/
 
 ```bash
 npm ci

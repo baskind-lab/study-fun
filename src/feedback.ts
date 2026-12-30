@@ -18,7 +18,7 @@ interface Report {
 }
 const KEY = 'reports';
 /** Where whoever has a question or found a mistake writes to us. */
-export const ISSUES = 'https://github.com/baskind-lab/study-fun/issues/new';
+export const ISSUES = 'https://github.com/gulliver-studio/study-fun/issues/new';
 const KINDS = ['❌ התשובה לא נכונה', '✏️ שגיאת כתיב או ניקוד', '🤔 משהו אחר'];
 
 export const loadReports = (): Report[] => load(KEY, []);
