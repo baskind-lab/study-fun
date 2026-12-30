@@ -172,11 +172,24 @@ test.describe('before anyone signs up', () => {
     await expect(note).toBeInViewport();
     await page.click('[data-g="f"]');
     await page.click('.reg [data-gr="3"]');
-    await expect(note).toHaveText('כתבו את השם שלכם');
-    await page.fill('#pname', 'נועה');
     await expect(note).toContainText('4 ספרות');
     for (const k of [1, 2, 3, 4]) await page.click(`.kp [data-k="${k}"]`);
+    await expect(note).toHaveText('כתבו את השם שלכם');
+    await page.fill('#pname', 'נועה');
     await expect(note).toHaveCount(0);
+  });
+  test('nothing moves while the code is pressed, and the keyboard for the name opens only after it', async ({
+    site: { page },
+  }) => {
+    const key = page.locator('.kp [data-k="5"]'),
+      top = async () => Math.round((await key.boundingBox()).y);
+    await key.scrollIntoViewIfNeeded();
+    const before = await top();
+    for (let i = 0; i < 4; i++) {
+      await key.click();
+      expect(await top()).toBe(before);
+    }
+    expect((await page.locator('#pname').boundingBox()).y).toBeGreaterThan(before);
   });
   test('a sign-up in the middle is not lost by the sign on top or the page on privacy', async ({ site: { page } }) => {
     await page.fill('#pname', 'נועה');

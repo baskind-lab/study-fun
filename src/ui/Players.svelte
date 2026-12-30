@@ -127,9 +127,9 @@
     const name = nm.trim();
     if (!gen) return ['sex', 'בּוֹחֲרִים בֵּן אוֹ בַּת 🙂'];
     if (gr === undefined) return ['grade', 'בּוֹחֲרִים כִּתָּה 🙂'];
+    if (code.length < 4) return ['code', 'צריך קוד של 4 ספרות'];
     if (!name) return ['name', 'כתבו את השם שלכם'];
     if (S.players.some((p) => p.name === name)) return ['name', 'השם הזה כבר קיים, הוסיפו אות או סימן 🙂'];
-    if (code.length < 4) return ['code', 'צריך קוד של 4 ספרות'];
     return undefined;
   }
   const lacks = $derived(tried ? missing() : undefined);
@@ -150,6 +150,12 @@
     confetti(30);
     toast(`${gx('בָּרוּךְ הַבָּא', 'בְּרוּכָה הַבָּאָה')} ${name}! 🎉`);
     after();
+  }
+  /** "Go" on the keyboard of the phone: it closes, and off we go. */
+  function nameKey(e: KeyboardEvent & { currentTarget: HTMLInputElement }) {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.currentTarget.blur();
+    void signUp();
   }
 </script>
 
@@ -244,12 +250,22 @@
       <div class="q">בְּאֵיזוֹ כִּתָּה?</div>
       <GradePick cur={gr} pick={(g) => (gr = g)} />
       {@render note('grade')}
-      <div class="q">איך קוראים לך?</div>
-      <input type="text" id="pname" maxlength="14" placeholder="השם שלך" autocomplete="off" bind:value={nm} />
-      {@render note('name')}
-      <div class="q" style="margin-top:14px">קוד סודי של 4 ספרות 🔒</div>
+      <div class="q">קוד סודי של 4 ספרות 🔒</div>
       <Keypad bind:code />
       {@render note('code')}
+      <!-- the name is last: when the keyboard of the phone closes the page jumps, and a finger on the code would miss -->
+      <div class="q" style="margin-top:14px">איך קוראים לך?</div>
+      <input
+        type="text"
+        id="pname"
+        maxlength="14"
+        placeholder="השם שלך"
+        autocomplete="off"
+        enterkeyhint="go"
+        bind:value={nm}
+        onkeydown={nameKey}
+      />
+      {@render note('name')}
       <button class="btn2" id="go" onclick={signUp}>יוצאים להרפתקה! 🚀</button>
     </div>
   </div>

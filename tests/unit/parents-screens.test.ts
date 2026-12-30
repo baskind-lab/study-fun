@@ -51,12 +51,11 @@ describe('who plays', () => {
     await user.click(button(/בַּת/));
     expect(note()).toContain('כִּתָּה');
     await user.click(button('כיתה ג׳'));
-    expect(note()).toContain('השם');
-    await user.type(seen().getByPlaceholderText('השם שלך'), 'תמר');
     expect(note()).toContain('4 ספרות');
     await user.click(button('דובי דבש'));
     await press('1234');
-    await go();
+    expect(note()).toContain('השם');
+    await user.type(seen().getByPlaceholderText('השם שלך'), 'תמר{Enter}'); // "go" on the keyboard of a phone
     expect(done).toHaveBeenCalledOnce();
     expect(me()).toMatchObject({ name: 'תמר', g: 'f', gr: 4, avatar: expect.stringMatching(/^h:/), coins: 0 });
     expect(me()!.code).not.toContain('1234');
