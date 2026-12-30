@@ -2,8 +2,8 @@
 
 .opts {
   display: grid;
-  gap: 12px;
-  margin-top: 12px;
+  gap: 18px 12px;
+  margin-block: 12px 10px;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 }
 .opt {
@@ -12,16 +12,16 @@
   font-size: clamp(1.7rem, 7vw, 2.7rem);
   min-height: 80px;
   text-wrap: balance; /* so "25 ₪" stays together */
-  --pa: #f2b632;
+  --pa: #ffbf26;
   color: var(--ink);
   border: 0;
   border-radius: 7px 10px 6px 9px;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
   /* milk paint on an old board: chipped in places, where the wood shows */
   background:
+    radial-gradient(75% 48% at 50% 0%, rgba(255, 255, 255, 0.55), transparent 78%),
     var(--peel) var(--chip, 0 0) / 460px,
     var(--grain-h),
-    var(--grain-h) 40px 13px,
     linear-gradient(
       180deg,
       color-mix(in oklab, var(--pa) 76%, #fff),
@@ -29,10 +29,10 @@
       color-mix(in oklab, var(--pa) 86%, #000)
     );
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -4px 0 rgba(0, 0, 0, 0.18),
-    0 5px 0 color-mix(in oklab, var(--pa) 40%, #2a1608),
-    0 10px 16px rgba(0, 0, 0, 0.3);
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -5px 0 rgba(0, 0, 0, 0.14),
+    0 8px 0 color-mix(in oklab, var(--pa) 48%, #2a1608),
+    0 16px 18px rgba(0, 0, 0, 0.34);
   transform-origin: 50% 0;
   transition:
     transform 0.14s cubic-bezier(0.3, 1.4, 0.5, 1),
@@ -362,15 +362,15 @@
   }
 }
 .opt:nth-child(2) {
-  --pa: #58b4e0;
+  --pa: #45b8f0;
   --chip: -150px -90px;
 }
 .opt:nth-child(3) {
-  --pa: #f08a72;
+  --pa: #ff8a70;
   --chip: -60px -210px;
 }
 .opt:nth-child(4) {
-  --pa: #93cc58;
+  --pa: #86d14b;
   --chip: -260px -330px;
 }
 .opt:active {

@@ -3,6 +3,7 @@
  * the child turns them with a finger to count. Every solid here is convex, so its front faces never hide one another.
  */
 import { still } from '../core.ts';
+import { clamp } from '../util.ts';
 
 export type Solid = 'cube' | 'box' | 'pyramid' | 'cylinder' | 'sphere' | 'cone';
 type Vec = [x: number, y: number, z: number];
@@ -155,7 +156,7 @@ function mountSolid(el: HTMLElement, kind: Solid, stopped: boolean) {
   c.onpointermove = (e) => {
     if (!drag) return;
     ay += (e.clientX - drag[0]) * 0.012;
-    ax = Math.max(-1.3, Math.min(1.3, ax + (e.clientY - drag[1]) * 0.012));
+    ax = clamp(-1.3, ax + (e.clientY - drag[1]) * 0.012, 1.3);
     drag = [e.clientX, e.clientY];
     if (stopped) draw();
   };

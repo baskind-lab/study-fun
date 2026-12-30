@@ -4,8 +4,9 @@
  * chooses, and each a little harder. A task passed puts one more part in its place. The screen is ui/Journey.svelte; the pictures are
  * made by tools/outdoors.py.
  */
-import { one } from './util.ts';
-import { MAX_LV, lvGet, me, save } from './core.ts';
+import { clamp, one } from './util.ts';
+import { me, save } from './core.ts';
+import { MAX_LV, lvGet } from './levels.ts';
 import { outside } from './cabin/weather.svelte.ts';
 import { choosePath, topicKeys, topicOf } from './daily.ts';
 import { SUB } from './content/subjects.ts';
@@ -102,8 +103,7 @@ export let ended: 'passed' | 'failed' | undefined;
 export const shown = () => (ended = undefined);
 
 /** The level of a task: it starts one below the child's own and ends two above it. */
-export const levelOf = (n: number, own: number) =>
-  Math.max(1, Math.min(MAX_LV, Math.floor(own) - 1 + Math.round(n / 3)));
+export const levelOf = (n: number, own: number) => clamp(1, Math.floor(own) - 1 + Math.round(n / 3), MAX_LV);
 
 /** A topic of the subject to be asked about: a new one, a weak one or one to go over, as on the daily path. */
 export const topicIn = (p: Player, subject: string) =>

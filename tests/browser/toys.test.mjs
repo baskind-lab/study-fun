@@ -3,12 +3,13 @@ import { expect, signUp, test } from './site.mjs';
 
 test.use({ child: null });
 
-/** Remembers every use of the graphics chip that a big canvas makes. */
+/** Remembers every use of the graphics chip that a big canvas makes; there is none here, so what asks for one is let through. */
 const watchGraphics = (page, wanted) =>
   page.evaluate((wanted) => {
     globalThis.views = [];
     const open = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (kind, ...how) {
+      if (how[0]) how[0].failIfMajorPerformanceCaveat = false;
       const c = open.call(this, kind, ...how);
       if (kind === wanted && (kind === 'webgl2' || how[0]?.alpha === false)) globalThis.views.push(c);
       return c;

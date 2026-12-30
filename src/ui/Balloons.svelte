@@ -1,21 +1,9 @@
 <!-- 🎈 The balloon race: 15 questions; balloons carry the answers up; pop the right one before it flies away. Three hearts. -->
 <script lang="ts">
   import { one, rnd, shuffle } from '../util.ts';
-  import {
-    askedLately,
-    confetti,
-    lvAdj,
-    lvGet,
-    lvPick,
-    me,
-    noteAsked,
-    praise,
-    sNo,
-    sOk,
-    slowX,
-    toast,
-    tone,
-  } from '../core.ts';
+  import { askedLately, confetti, me, noteAsked, praise, slowX, toast } from '../core.ts';
+  import { sNo, sOk, tone } from '../sounds.ts';
+  import { lvAdj, lvGet, lvPick } from '../levels.ts';
   import { ask, keyOf } from '../content/games.ts';
   import { statAdd } from '../progress.ts';
   import { B, BAL_COL, balOver, type Balloon } from '../arcade.ts';

@@ -2,7 +2,8 @@
 <script lang="ts">
   import { onDestroy, type Snippet } from 'svelte';
   import type { TowerView } from '../cabin/tower-view.ts';
-  import { slowX, tone } from '../core.ts';
+  import { slowX } from '../core.ts';
+  import { tone } from '../sounds.ts';
   import { G, correct, miss } from '../round.ts';
   import type { Question } from '../types.ts';
 

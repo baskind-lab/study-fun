@@ -11,10 +11,12 @@ import { checkWord, textFiles, words } from '../../tools/nikud-check.ts';
 import type { Question } from '../../src/types.ts';
 
 await import('./quiet-app.ts');
+const { calc } = await import('./sums.ts');
 const { BANK, loadContent } = await import('../../src/content/knowledge.ts');
 await loadContent();
 const { G_, STATEFUL, ask } = await import('../../src/content/games.ts');
 const { ABC, COLORS, NUMS, TEXTS, VOCAB, WORDS } = await import('../../src/content/word-banks.ts');
+const { stripN } = await import('../../src/content/nikud.ts');
 const { STORIES } = await import('../../src/content/torah.ts');
 
 const RUNS = Number(process.env.QUESTIONS ?? 50); // many more once a week
@@ -25,23 +27,9 @@ const DICT = new Set(ENGLISH);
 const strip = (h: string) => h.replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;|&#\d+;/g, ' ');
 const textOf = (q: Question) =>
   strip([q.q, q.html ?? '', q.say ?? '', ...(q.opts ?? []).map((o) => `${o.l ?? ''} ${o.h ?? ''}`)].join(' '));
-const plain = (t: string) => t.replace(/[\u0591-\u05C7]/g, '');
 const nikudErrors = (t: string) => words(t).flatMap(checkWord);
 const notEnglish = (t: string) =>
   (t.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) ?? []).filter((w) => w.length > 1 && !DICT.has(w));
-/** An expression as shown on screen ("34 + 7 × 2"), worked out: × and ÷ before + and −. */
-const calc = (e: string): number =>
-  e
-    .replace(/[−–]/g, '-')
-    .replace(/\s|[()]/g, '')
-    .split(/(?=[+-])/)
-    .reduce((sum, term) => {
-      const [first = '', ...rest] = term.split(/(?=[×÷:])/);
-      return (
-        sum + rest.reduce((v, f) => (f[0] === '×' ? v * +f.slice(1) : v / +f.slice(1)), Number(first.replace('+', '')))
-      );
-    }, 0);
-
 describe.each(Object.keys(G_))('questions: %s', (id) => {
   const qs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((l) => Array.from({ length: RUNS }, () => ask(id, l)));
   it('the same seed builds the same question (the mistakes notebook keeps only the seed)', () => {
@@ -74,28 +62,20 @@ describe.each(Object.keys(G_))('questions: %s', (id) => {
       if (m && typeof q.ans === 'number') expect(calc(m[1]!), q.html).toBe(q.ans);
     }
   });
-  it('every sum in the worked solution is true', () => {
-    for (const q of qs)
-      for (const step of (q.how ?? []).map(strip))
-        for (const [, sum, is] of step.matchAll(
-          /(?<![\d.,+×:−(]\s?)(\d[\d,]*(?: [+×:−] \d[\d,]*)+) = (\d[\d,]*)(?! שארית| [+×:−]|[.\d])/g,
-        ))
-          expect(calc(sum!.replaceAll(',', '')), step).toBe(calc(is!.replaceAll(',', '')));
-  });
   it('the biggest, the smallest and the nearest really are', () => {
     for (const q of qs) {
       const values = (q.opts ?? []).map((o) => Number(o.v)),
         about = strip(q.html ?? '').match(/^(.*) ≈ \?/);
       if (values.some(Number.isNaN) || !values.length) continue;
-      if (/מספר הכי גדול|הכי חמה/.test(plain(q.q))) expect(Number(q.ans), q.q).toBe(Math.max(...values));
-      if (/מספר הכי קטן|הכי קרה/.test(plain(q.q))) expect(Number(q.ans), q.q).toBe(Math.min(...values));
+      if (/מספר הכי גדול|הכי חמה/.test(stripN(q.q))) expect(Number(q.ans), q.q).toBe(Math.max(...values));
+      if (/מספר הכי קטן|הכי קרה/.test(stripN(q.q))) expect(Number(q.ans), q.q).toBe(Math.min(...values));
       const far = (v: number) => Math.abs(v - calc(about![1]!));
       if (about) expect(values.toSorted((a, b) => far(a) - far(b))[0], about[1]).toBe(q.ans);
     }
   });
   it.skipIf(ON_PURPOSE.has(id))('the options differ also for a child who reads without nikud', () => {
     for (const q of qs) {
-      const shown = (q.opts ?? []).map((o) => plain(String(o.h ?? o.l)));
+      const shown = (q.opts ?? []).map((o) => stripN(String(o.h ?? o.l)));
       expect(new Set(shown).size, shown.join(' | ')).toBe(shown.length);
     }
   });
@@ -135,7 +115,7 @@ describe('word lists', () => {
     for (const [L, w] of ABC) expect(w[0]!.toUpperCase()).toBe(L);
   });
   it('each Hebrew picture word starts with its letter', () => {
-    for (const [, w, L] of WORDS) expect(plain(w)[0]).toBe(L);
+    for (const [, w, L] of WORDS) expect(stripN(w)[0]).toBe(L);
   });
   it('every picture is one emoji that phones can draw', () => {
     const pics = [...ABC.map((a) => a[2]), ...VOCAB.map((v) => v[2]), ...WORDS.map((w) => w[0])];

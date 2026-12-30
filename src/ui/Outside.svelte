@@ -51,8 +51,8 @@
 </script>
 
 <TopBar />
-<h1 class="sr">מחוץ לבקתה</h1>
 <div class="outside">
+  <h1 class="where">לְאָן הוֹלְכִים?</h1>
   <div class={['vista', { wide: wide.current }]}>
     <Landscape season={looks} {scene}>
       {#if !hot}
@@ -62,7 +62,23 @@
       {/if}
       <Walker at={view[to ?? 'hero']} shadow={view.shadow} toRight={wide.current} snow={looks === 'winter'} />
     </Landscape>
-    <a class="way in" href={'#'} style={at(view.enter)} aria-label="נכנסים לבקתה" onclick={(e) => walk(e, 'door')}></a>
-    <a class="way" href="#journey" style={at(view.leave)} aria-label="יוצאים למסע" onclick={(e) => walk(e, 'away')}></a>
+    <a
+      class="way in"
+      href={'#'}
+      style={at(view.enter)}
+      aria-label="נכנסים לבקתה: מתרגלים"
+      onclick={(e) => walk(e, 'door')}
+    >
+      <span class="goto">📚 מְתַרְגְּלִים</span>
+    </a>
+    <a
+      class="way"
+      href="#journey"
+      style={at(view.leave)}
+      aria-label="יוצאים למסע: עונים ובונים"
+      onclick={(e) => walk(e, 'away')}
+    >
+      <span class="goto">🔨 עוֹנִים וּבוֹנִים</span>
+    </a>
   </div>
 </div>

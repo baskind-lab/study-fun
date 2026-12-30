@@ -8,6 +8,7 @@ import { G_ } from './games.ts';
 import { shapesLearn } from './grade2.ts';
 import { GL } from '../progress.ts';
 import { tip } from './early-years.ts';
+import { plainEnds } from './nikud.ts';
 import { opts4 } from './grades34.ts';
 
 const words = (ans: string, all: readonly string[]): QOption[] =>
@@ -202,9 +203,8 @@ const tri: QGen = (l, level) => {
 
 /* ---------- gematria ---------- */
 const LET = 'אבגדהוזחטיכלמנסעפצקרשת'.split(''),
-  VAL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 400],
-  FINAL: Record<string, string> = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
-const gemOf = (w: string) => [...w].reduce((a, ch) => a + VAL[LET.indexOf(FINAL[ch] ?? ch)]!, 0);
+  VAL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 400];
+const gemOf = (w: string) => [...plainEnds(w)].reduce((a, ch) => a + VAL[LET.indexOf(ch)]!, 0);
 /** A number up to 99 in letters (15 and 16 are written ט״ו and ט״ז). */
 const lettersOf = (n: number) =>
   n === 15

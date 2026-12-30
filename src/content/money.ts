@@ -1,5 +1,6 @@
 import { numOpts, one, pick, rnd, shuffle } from '../util.ts';
-import { confetti, gx, sNo, sOk, tone } from '../core.ts';
+import { confetti, gx } from '../core.ts';
+import { sNo, sOk, tone } from '../sounds.ts';
 import { G_ } from './games.ts';
 import { L_ } from './learn-pages.ts';
 import type { QGen, TopicsBy } from '../types.ts';

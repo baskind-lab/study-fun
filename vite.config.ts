@@ -107,6 +107,7 @@ export default defineConfig({
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
+      includeManifestIcons: false, // the phone fetches them itself when the site is installed
       workbox: {
         // Scripts, styles and words are cached up front so the app opens offline too; fonts are cached
         // once they are actually used.

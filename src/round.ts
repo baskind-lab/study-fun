@@ -1,23 +1,8 @@
 /** A practice round: 10 questions (or the few of a journey's task), each right answer adds a part to a new squishy (its screen is ui/Round.svelte). */
 import { one } from './util.ts';
-import {
-  askedLately,
-  confetti,
-  grOf,
-  lvAdj,
-  lvGet,
-  lvPick,
-  me,
-  noteAsked,
-  praise,
-  sNo,
-  sOk,
-  sWin,
-  save,
-  saveRecent,
-  toast,
-  tone,
-} from './core.ts';
+import { askedLately, confetti, grOf, me, noteAsked, praise, save, saveRecent, toast } from './core.ts';
+import { sNo, sOk, sWin, tone } from './sounds.ts';
+import { lvAdj, lvGet, lvPick } from './levels.ts';
 import { render } from './app.ts';
 import { celebrate } from './cabin/celebrate.ts';
 import { restDue } from './cabin/cuckoo.ts';

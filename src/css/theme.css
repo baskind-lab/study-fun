@@ -58,19 +58,54 @@ small {
 .btn2.alt {
   background: var(--nails), var(--oak);
 }
+/* painted boards: a coat of the topic's own colour, worn down to the wood where the hands reach */
 .topic,
 .lhead {
+  --pa: var(--a);
   color: var(--ink);
-  border-radius: 10px;
+  border-radius: 14px;
   background:
+    radial-gradient(80% 42% at 50% 0%, rgba(255, 255, 255, 0.5), transparent 75%),
+    var(--peel) var(--chip, 0 0) / 460px,
     var(--grain-h),
-    linear-gradient(var(--a), color-mix(in oklab, var(--a) 75%, #000)) top / 100% 7px no-repeat,
-    linear-gradient(180deg, #e8c590, #c9975a);
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--pa) 80%, #fff),
+      var(--pa) 48%,
+      color-mix(in oklab, var(--pa) 45%, #d9a867) 72%,
+      #d3a265
+    );
+  /* a thick board: its lit upper edge, its lower one in the paint's shade, and what it throws on the wall */
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.35),
-    inset 0 -4px 0 rgba(0, 0, 0, 0.2),
-    0 0 0 3px var(--walnut),
-    0 12px 20px rgba(0, 0, 0, 0.45);
+    inset 0 2px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.18),
+    0 0 0 3px color-mix(in oklab, var(--pa) 42%, #3a1f0a),
+    0 9px 0 1px color-mix(in oklab, var(--pa) 26%, #2a1608),
+    0 22px 24px rgba(0, 0, 0, 0.5);
+}
+/* next to each other they differ */
+.topics > .topic:nth-child(6n + 1) {
+  --pa: #45b8f0;
+}
+.topics > .topic:nth-child(6n + 2) {
+  --pa: #ffc02e;
+  --chip: 190px 60px;
+}
+.topics > .topic:nth-child(6n + 3) {
+  --pa: #ff8a70;
+  --chip: 70px 210px;
+}
+.topics > .topic:nth-child(6n + 4) {
+  --pa: #86d14b;
+  --chip: 310px 120px;
+}
+.topics > .topic:nth-child(6n + 5) {
+  --pa: #c79bf5;
+  --chip: 120px 300px;
+}
+.topics > .topic:nth-child(6n) {
+  --pa: #43d3bd;
+  --chip: 250px 30px;
 }
 .topic b,
 .lhead h1 {
@@ -144,6 +179,18 @@ small {
 }
 .qpic > .big:not(.eq) {
   animation: float 3.6s 0.6s ease-in-out infinite;
+}
+/* a sum is cut from thick painted wood: the side of the digits is seen below them */
+.qpic > .big.eq {
+  color: #1c5fc4;
+  text-shadow:
+    0 -1px 0 #6fa8f5,
+    0 1px 0 #164a9b,
+    0 2px 0 #14438d,
+    0 3px 0 #123c7f,
+    0 4px 0 #103571,
+    0 5px 0 #0e2e63,
+    0 6px 0 #0c2855;
 }
 /* pictures stand on the page and throw a shadow */
 .big,

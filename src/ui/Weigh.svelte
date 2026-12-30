@@ -2,7 +2,7 @@
 <script lang="ts">
   import { onDestroy, type Snippet } from 'svelte';
   import { H, W, openScales, type Load } from '../cabin/scales.ts';
-  import { tone } from '../core.ts';
+  import { tone } from '../sounds.ts';
   import { G, correct, miss } from '../round.ts';
   import type { Question } from '../types.ts';
 

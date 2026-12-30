@@ -6,7 +6,8 @@
   import { heroPic } from '../cabin/heroes.ts';
   import { pictureOf } from '../cabin/outdoors.ts';
   import { hydrateSolids } from '../content/solids.ts';
-  import { confetti, grOf, me, sNo, sOk } from '../core.ts';
+  import { confetti, grOf, me } from '../core.ts';
+  import { sNo, sOk } from '../sounds.ts';
   import { speak } from '../device/voice.ts';
   import { statAdd } from '../progress.ts';
   import { addCoins } from '../shop.ts';

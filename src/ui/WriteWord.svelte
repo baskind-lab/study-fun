@@ -2,7 +2,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { shake } from '../util.ts';
-  import { sPop } from '../core.ts';
+  import { sPop } from '../sounds.ts';
   import { NIKUD, joinW, normN, parseW, stripN } from '../content/nikud.ts';
   import { G, correct, miss } from '../round.ts';
   import type { Question } from '../types.ts';

@@ -2,7 +2,7 @@
  * 🔊 Reading aloud: a recorded voice (public/voice, made by tools/voice.py) for the sentences, Hebrew and English, that
  * come back again and again; sums whose numbers change every time are read by the device's own voice.
  */
-import { audio } from '../core.ts';
+import { audio } from '../sounds.ts';
 import { fingerprint } from '../util.ts';
 import { recording } from './recordings.ts';
 

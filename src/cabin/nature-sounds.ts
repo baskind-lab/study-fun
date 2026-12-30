@@ -1,8 +1,10 @@
 /** What is heard outside the cabin: real recordings (tools/nature_sounds.py), each from its own side of the picture. */
-import { audio, isMuted, play } from '../core.ts';
+import { isMuted } from '../core.ts';
+import { audio, play } from '../sounds.ts';
 import { keptRecording } from '../device/recordings.ts';
 import { onSpeech } from '../device/voice.ts';
 import type { Season } from '../types.ts';
+import { clamp } from '../util.ts';
 
 type Sound = 'birds' | 'crickets' | 'wind' | 'waves' | 'stream' | 'rain';
 /** A sound, where it comes from (0 the left of the picture, 100 the right) and how loud it is. */
@@ -23,7 +25,7 @@ export function heardAt(scene: string, season: Season, { night = false, rain = f
 }
 
 /** Sides are felt, but nothing is heard in one ear alone. */
-const side = (from: number) => (Math.min(100, Math.max(0, from)) - 50) / 70;
+const side = (from: number) => (clamp(0, from, 100) - 50) / 70;
 const FADE = 0.6;
 /** All of the outside goes through here: softer while something is read aloud, and silent when sounds are off. */
 let all: GainNode | undefined,

@@ -9,7 +9,8 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import { one } from '../util.ts';
-  import { S, confetti, enter, gx, me, save, toast, tone } from '../core.ts';
+  import { S, confetti, enter, gx, me, save, toast } from '../core.ts';
+  import { tone } from '../sounds.ts';
   import { HEROES, avHTML, heroBadge, heroOf, heroPic } from '../cabin/heroes.ts';
   import { bringToLife } from '../cabin/films.ts';
   import { coinArt } from '../cabin/drawings.ts';

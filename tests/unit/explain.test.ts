@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { checkWord, words } from '../../tools/nikud-check.ts';
 
 await import('./quiet-app.ts');
+const { calc } = await import('./sums.ts');
 await (await import('../../src/content/knowledge.ts')).loadContent();
 const { explain } = await import('../../src/content/explain.ts');
 const { G_, ask } = await import('../../src/content/games.ts');
@@ -14,19 +15,10 @@ const plain = (h: string) =>
     .replace(/<svg[\s\S]*?<\/svg>/g, ' ')
     .replace(/<[^>]*>|&nbsp;/g, ' ')
     .replaceAll('&lt;', '<');
-/** Works out the left side of an equation: × and : before + and −. */
-const calc = (e: string) =>
-  e.split(/(?=[+−])/).reduce((sum, term) => {
-    const [first, ...rest] = term
-      .replaceAll('−', '-')
-      .replace('+', '')
-      .split(/(?=[×:])/);
-    return sum + rest.reduce((v, f) => (f[0] === '×' ? v * +f.slice(1) : v / +f.slice(1)), Number(first));
-  }, 0);
 const wrongSums = (text: string) =>
   [
     ...text.replace(/,(?=\d{3})/g, '').matchAll(/(\d[\d.]*(?: [+−×:] \d[\d.]*)+) = (\d[\d.]*)(?![\d.])(?!\s*שארית)/g),
-  ].filter(([, sum, res]) => Math.abs(calc(sum!.replaceAll(' ', '')) - Number(res)) > 1e-9);
+  ].filter(([, sum, res]) => Math.abs(calc(sum!) - Number(res)) > 1e-9);
 const questions = (g: string) => [...Array(200).keys()].map((k) => ask(g, 1 + (k % 10), k));
 
 describe.each(Object.keys(G_))('the way to solve: %s', (g) => {

@@ -18,6 +18,11 @@ it('the wall slides behind the signs, and the ropes swing the other way', () => 
   expect(wall.style.translate).toBe('14px -7px');
   expect(plumb()).toBe('-2.5deg');
 });
+it('the signs turn to the hand', () => {
+  lean(-1, 0.5);
+  const { style } = document.getElementById('app')!;
+  expect([style.getPropertyValue('--turn'), style.getPropertyValue('--nod')]).toEqual(['-9.0deg', '-4.5deg']);
+});
 it('however far the phone turns, the edge of the wall never shows', () => {
   lean(9, -9);
   expect(wall.style.translate).toBe('14px -14px');

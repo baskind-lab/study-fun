@@ -1,7 +1,7 @@
 /** 🏅 Stickers (one for every topic that reaches level 5) and 📜 a weekly certificate to print. */
 import type { Player } from './types.ts';
 import { SUBJECTS } from './content/subjects.ts';
-import { STICKER_LV } from './core.ts';
+import { STICKER_LV } from './levels.ts';
 import { STREAK_BADGES } from './streak.ts';
 
 /** The topics with a sticker: [subject, topic]. */

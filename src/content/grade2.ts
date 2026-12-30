@@ -1,14 +1,12 @@
 /**
  * More of the 2nd-grade curriculum: shapes and solids, division, halves and quarters, measuring,
- * picture charts and even/odd numbers (math); singular/plural, boy/girl forms, opposites, rhymes
- * and punctuation (Hebrew). `grade2()` adds the topics before each subject's mixed practice is built.
+ * picture charts and even/odd numbers. `grade2()` adds the topics before each subject's mixed practice is built.
  */
 import { sticks } from '../cabin/drawings.ts';
 import { addTo, grow, numOpts, one, others, pick, rnd, shuffle } from '../util.ts';
-import { KSKILL, bankOf, kTopic, learn } from './knowledge.ts';
+import { KSKILL, bankOf, kTopic } from './knowledge.ts';
 import type { KMeta } from './knowledge.ts';
 import type { QGen, TopicsBy } from '../types.ts';
-import { WORDS } from './word-banks.ts';
 import { byFives, chain, inOrder, m, oneByOne, solve } from './solution-steps.ts';
 
 /* ---------------- shapes ---------------- */
@@ -411,118 +409,10 @@ const even: QGen = (_, l) => {
   };
 };
 
-/* ---------------- Hebrew: words and grammar ---------------- */
-const GRAM: [id: string, skill: string][] = [
-  ['plural', 'יחיד ורבים'],
-  ['gender', 'זכר ונקבה'],
-  ['opp', 'הפכים'],
-  ['syn', 'מילים נרדפות'],
-  ['rhyme', 'חרוזים'],
-];
-const PUNCT_CARD: [string, string, string] = [
-  '✍️',
-  'סִימָנֵי פִּסּוּק',
-  'נְקֻדָּה בְּסוֹף מִשְׁפָּט רָגִיל, סִימַן שְׁאֵלָה כְּשֶׁשּׁוֹאֲלִים, סִימַן קְרִיאָה כְּשֶׁמִּתְרַגְּשִׁים, וּפְסִיק – הַפְסָקָה קְטַנָּה.',
-];
-const gramLearn = learn({
-  intro: '📝 מִלִּים מִשְׁתַּנּוֹת: אֶחָד אוֹ הַרְבֵּה, בֵּן אוֹ בַּת – וּלְכָל מִלָּה יֵשׁ חֲבֵרָה הֲפוּכָה וַחֲבֵרָה מִתְחָרֶזֶת.',
-  cards: [
-    ['👦', 'יָחִיד וְרַבִּים', 'יֶלֶד אֶחָד – הַרְבֵּה יְלָדִים. יַלְדָּה אַחַת – הַרְבֵּה יְלָדוֹת. בְּרַבִּים מוֹסִיפִים "ִים" אוֹ "וֹת".'],
-    ['👧', 'זָכָר וּנְקֵבָה', 'תַּלְמִיד – תַּלְמִידָה, חָבֵר – חֲבֵרָה. לִנְקֵבָה מוֹסִיפִים לְרֹב "ָה" אוֹ "ֶת".'],
-    ['↔️', 'הֲפָכִים', 'מִלִּים שֶׁאוֹמְרוֹת אֶת הַדָּבָר הֶהָפוּךְ: גָּדוֹל – קָטָן, חַם – קַר, יוֹם – לַיְלָה.'],
-    ['🟰', 'מִלִּים נִרְדָּפוֹת', 'מִלִּים שׁוֹנוֹת שֶׁאוֹמְרוֹת כִּמְעַט אוֹתוֹ דָּבָר: שָׂמֵחַ – עַלִּיז, יָפֶה – נָאֶה.'],
-    ['🎵', 'חֲרוּזִים', 'מִלִּים שֶׁנִּשְׁמָעוֹת אוֹתוֹ דָּבָר בַּסּוֹף: בַּיִת – זַיִת, חַלּוֹן – בָּלוֹן.'],
-    PUNCT_CARD,
-  ],
-});
-
-/* ---------------- Hebrew: how new words are made, and the dictionary ---------------- */
-const NEWWORDS: KMeta = {
-  gr: [3, 5],
-  id: 'make',
-  t: 'יוצרים מילים חדשות',
-  ic: '🧪',
-  d: 'מִלִּים מֻרְכָּבוֹת, הַקְטָנָה וּמִשְׁפְּחוֹת מִלִּים',
-  skill: 'יצירת מילים',
-};
-/** Dictionary order: letters without nikud, final letters counted as plain ones. */
-const FINAL: Record<string, string> = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
-const dkey = (w: string) => w.replace(/[\u0591-\u05C7]/g, '').replace(/[ךםןףץ]/g, (c) => FINAL[c]!);
-const dicto: QGen = (_, l) => {
-  const words = shuffle(WORDS.filter((w) => !/\s/.test(w[1])));
-  if (l <= 3) {
-    const w = words[0]!,
-      first = dkey(w[1])[0]!;
-    return {
-      q: `בְּאֵיזוֹ אוֹת נְחַפֵּשׂ בַּמִּלּוֹן אֶת הַמִּלָּה "${w[1]}"?`,
-      html: `<div class="big">${w[0]}</div>`,
-      say: w[1],
-      opts: shuffle([first, ...others([...'אבגדהוזחטיכלמנסעפצקרשת'], first)]).map((v) => ({ v, l: v })),
-      ans: first,
-    };
-  }
-  // four words with different first letters (or, harder, the same first letter)
-  const pool: (typeof WORDS)[number][] = [];
-  const same = Math.random() < (l - 4) / 8 ? dkey(words[0]![1])[0] : null;
-  for (const w of words) {
-    const k = dkey(w[1]);
-    if (same ? k[0] === same && !pool.some((p) => dkey(p[1])[1] === k[1]) : !pool.some((p) => dkey(p[1])[0] === k[0]))
-      pool.push(w);
-    if (pool.length === 4) break;
-  }
-  if (pool.length < 4) return dicto(2, 4);
-  const firstW = pool.toSorted((a, b) => (dkey(a[1]) < dkey(b[1]) ? -1 : 1))[0]!;
-  return {
-    q: 'אֵיזוֹ מִלָּה תּוֹפִיעַ רִאשׁוֹנָה בַּמִּלּוֹן?',
-    html: '<div class="tip">🔤 בּוֹדְקִים אֶת הָאוֹת הָרִאשׁוֹנָה לְפִי הָאָלֶף־בֵּית. אִם הִיא זֵהָה – בּוֹדְקִים אֶת הַשְּׁנִיָּה.</div>',
-    opts: pool.map((w) => ({ v: w[1], l: w[1], w: 1 })),
-    ans: firstW[1],
-    how: [
-      'מְסַדְּרִים לְפִי הָאָלֶף־בֵּית. אִם הָאוֹת הָרִאשׁוֹנָה זֵהָה – לְפִי הַשְּׁנִיָּה.',
-      pool
-        .toSorted((a, b) => (dkey(a[1]) < dkey(b[1]) ? -1 : 1))
-        .map((w) => w[1])
-        .join(' ← '),
-    ],
-  };
-};
-
-/* ---------------- Hebrew: punctuation ---------------- */
-const PUNCT: [text: string, mark: string][] = [
-  ['אֵיפֹה הַכַּדּוּר שֶׁלִּי', '?'],
-  ['מָתַי נֵצֵא לַטִּיּוּל', '?'],
-  ['כַּמָּה עוֹלָה הַגְּלִידָה', '?'],
-  ['מִי אָכַל אֶת הָעוּגָה', '?'],
-  ['הַאִם יֵרֵד גֶּשֶׁם מָחָר', '?'],
-  ['אֵיזֶה יֹפִי', '!'],
-  ['זְהִירוּת, אֵשׁ', '!'],
-  ['הִצִּילוּ', '!'],
-  ['יֵשׁ, נִצַּחְנוּ', '!'],
-  ['אֵיזוֹ הַפְתָּעָה', '!'],
-  ['הֶחָתוּל יָשֵׁן עַל הַסַּפָּה', '.'],
-  ['הַיּוֹם יוֹם רִאשׁוֹן', '.'],
-  ['דָּנָה אוֹהֶבֶת לְצַיֵּר', '.'],
-  ['בַּחֹרֶף יוֹרֵד גֶּשֶׁם', '.'],
-];
-const punct: QGen = () => {
-  const [text, mark] = one(PUNCT);
-  return {
-    q: 'אֵיזֶה סִימָן חָסֵר בְּסוֹף הַמִּשְׁפָּט?',
-    html: `<div class="passage">${text}<span class="blank">__</span></div>`,
-    say: text,
-    opts: shuffle(['?', '!', '.', ',']).map((v) => ({ v, l: v })),
-    ans: mark,
-    how: [
-      'קוֹרְאִים בְּקוֹל: שׁוֹאֲלִים מַשֶּׁהוּ? מִתְרַגְּשִׁים? אוֹ פָּשׁוּט מְסַפְּרִים?',
-      { '?': 'זוֹ שְׁאֵלָה – סִימַן שְׁאֵלָה', '!': 'זוֹ הִתְרַגְּשׁוּת – סִימַן קְרִיאָה', '.': 'זֶה מִשְׁפָּט רָגִיל – נְקֻדָּה' }[mark]!,
-    ],
-  };
-};
-
 /** The grade-2 topics; their generators go into `G_`. */
 export function grade2(G_: Record<string, QGen>): TopicsBy {
-  Object.assign(G_, { shape, div, frac, chart, even, punct, angle, dicto });
-  for (const id of ['solid', ...GRAM.map(([id]) => id)]) G_[id] = bankOf(id);
+  Object.assign(G_, { shape, div, frac, chart, even, angle });
+  G_.solid = bankOf('solid');
   Object.assign(KSKILL, {
     shape: 'צורות',
     solid: 'גופים',
@@ -530,10 +420,7 @@ export function grade2(G_: Record<string, QGen>): TopicsBy {
     frac: 'חצי ורבע',
     chart: 'קריאת דיאגרמה',
     even: 'זוגי ואי־זוגי',
-    punct: 'סימני פיסוק',
     angle: 'זוויות ישרות',
-    dicto: 'סדר מילוני',
-    ...Object.fromEntries(GRAM.map(([id, skill]) => [id, skill])),
   });
 
   const meas = kTopic('math', MEASURE, G_, lengths);
@@ -543,18 +430,6 @@ export function grade2(G_: Record<string, QGen>): TopicsBy {
     math: [
       { id: 'frac', gr: [3, 3], t: 'חצי ורבע', ic: '🍕', d: 'חלקים שווים', learn: fracLearn, g: ['frac'] },
       { ...meas, g: ['math_meas', 'chart'], learn: addTo(meas.learn!, CHART_TIP) },
-    ],
-    heb: [
-      {
-        id: 'gram',
-        gr: [3, 5],
-        t: 'מילים ודקדוק',
-        ic: '📝',
-        d: 'רבים, נקבה, הפכים, נרדפות ופיסוק',
-        learn: gramLearn,
-        g: [...GRAM.map(([id]) => id), 'punct'],
-      },
-      { ...kTopic('heb', NEWWORDS, G_), g: ['heb_make', 'dicto'] },
     ],
   };
 }

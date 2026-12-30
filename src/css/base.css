@@ -421,8 +421,8 @@ h1 {
   --ink-2: #553519;
   --walnut: #5a3519;
   --walnut-d: #2e1a0b;
-  --p-red: #b93a26;
-  --p-plum: #84459a;
+  --p-red: #c9301f;
+  --p-plum: #8b3bb0;
   /* photographed materials (CC0, Poly Haven). See-through, to lay over any paint: oak grain along and across a board, old paper, chipped paint */
   --grain-h: url('../images/textures/pine-horizontal.webp');
   --grain-v: url('../images/textures/pine-vertical.webp');
@@ -447,8 +447,8 @@ h1 {
   /* a piece of plain parchment, and the walnut frame around big ones */
   --slip: var(--fibre), #fbf1d8;
   --frame: 0 0 0 5px var(--walnut), 0 0 0 7px var(--walnut-d), 0 10px 18px rgba(0, 0, 0, 0.45);
-  --p-green: #35792a;
-  --p-blue: #1d6a96;
+  --p-green: #1c7f30;
+  --p-blue: #1466ad;
   /* what a thing standing on wood or paper throws under it */
   --stand: drop-shadow(0 0.06em 0.05em rgba(60, 30, 8, 0.5));
 }

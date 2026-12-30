@@ -1,6 +1,8 @@
 /** Bonus games for every topic: the balloon race and the one-minute time challenge (their screens are ui/Balloons.svelte and ui/TimeChallenge.svelte). */
 import { one, today } from './util.ts';
-import { gx, lvGet, lvPick, me, sWin, save, saveRecent, slowX, confetti } from './core.ts';
+import { gx, me, save, saveRecent, slowX, confetti } from './core.ts';
+import { sWin } from './sounds.ts';
+import { lvGet, lvPick } from './levels.ts';
 import { newSquishy, type Squishy } from './cabin/squishy.ts';
 import { go, render } from './app.ts';
 import { taskDone } from './shop.ts';

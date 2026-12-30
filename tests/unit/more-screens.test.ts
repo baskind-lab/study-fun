@@ -75,7 +75,13 @@ describe('the shop', () => {
 });
 
 describe('a drawing', () => {
-  const pen = { sheet: 0, stroke: vi.fn(), putImageData: vi.fn(), getImageData: () => ({ n: ++pen.sheet }) };
+  const pen = {
+    sheet: 0,
+    createRadialGradient: () => ({ addColorStop() {} }),
+    stroke: vi.fn(),
+    putImageData: vi.fn(),
+    getImageData: () => ({ n: ++pen.sheet }),
+  };
   beforeEach(() => {
     vi.clearAllMocks();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(

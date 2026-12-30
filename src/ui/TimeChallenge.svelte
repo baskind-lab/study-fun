@@ -1,7 +1,9 @@
 <!-- ⏱️ The time challenge: as many right answers as possible in a minute; a wrong one costs 3 seconds. -->
 <script lang="ts">
   import { one } from '../util.ts';
-  import { askedLately, lvAdj, lvGet, lvPick, me, noteAsked, sNo, slowX, toast, tone } from '../core.ts';
+  import { askedLately, me, noteAsked, slowX, toast } from '../core.ts';
+  import { sNo, tone } from '../sounds.ts';
+  import { lvAdj, lvGet, lvPick } from '../levels.ts';
   import { speak } from '../device/voice.ts';
   import { ask, keyOf } from '../content/games.ts';
   import { mistAdd, statAdd } from '../progress.ts';

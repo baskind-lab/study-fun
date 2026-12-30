@@ -2,6 +2,7 @@
 import type { Season } from '../types.ts';
 import { outside, sky } from './weather.svelte.ts';
 import PLACES from './outdoors.json';
+import { clamp } from '../util.ts';
 
 /** Left, top, width and height, in percents of the picture. */
 export type Rect = [left: number, top: number, width: number, height: number];
@@ -84,7 +85,7 @@ export function walkTo([x, y, tall]: Spot, [toX, toY, toTall]: Spot, wide = 0.75
     // the ground is seen from low down: a step into the picture is a short way up on it
     inward = (y - toY) * 3;
   return {
-    ms: Math.min(2600, Math.max(700, (Math.hypot(right, inward) / ((tall + toTall) / 2)) * 1500)),
+    ms: clamp(700, (Math.hypot(right, inward) / ((tall + toTall) / 2)) * 1500, 2600),
     toRight: right > 0,
     away: inward > Math.abs(right) / 2,
   };

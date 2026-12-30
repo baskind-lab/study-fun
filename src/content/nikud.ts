@@ -13,6 +13,9 @@ export const NIKUD = [
   ['ׂ', 'שִׂין שְׂמָאלִית', 'שׂ'],
 ];
 export const stripN = (s: string) => s.replace(/[\u0591-\u05C7]/g, '');
+const FINAL: Record<string, string> = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
+/** Letters at the end of a word as they are inside one: ם is מ. */
+export const plainEnds = (s: string) => s.replace(/[ךםןףץ]/g, (c) => FINAL[c]!);
 export const normN = (s: string) => s.normalize('NFD');
 const DG = '\u05BC',
   SIN = '\u05C2',

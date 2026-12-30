@@ -1,6 +1,6 @@
 /** 🔍 Finding a topic by a few letters: its name, what it practises, its subject, and what its learn cards talk about. */
 import { grOf } from './core.ts';
-import { stripN } from './content/nikud.ts';
+import { plainEnds, stripN } from './content/nikud.ts';
 import { topicsFor } from './grades.ts';
 import { KSKILL, cardsOf } from './content/knowledge.ts';
 import { GL } from './progress.ts';
@@ -28,12 +28,10 @@ const ALSO: Record<string, string> = {
   'math-frac': 'שברים פיצה',
   'math-frac2': 'שברים',
 };
-const FINAL: Record<string, string> = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
 /** Words as they are compared: no nikud, no final letters, no punctuation. */
 const wordsOf = (t: string) =>
-  stripN(t.replace(/[־\-–/]/g, ' '))
+  plainEnds(stripN(t.replace(/[־\-–/]/g, ' ')))
     .toLowerCase()
-    .replace(/[ךםןףץ]/g, (c) => FINAL[c]!)
     .match(/[א-תa-z0-9]+/g) ?? [];
 /** How well a word fits: whole, its beginning, or either after a leading ה/ו/ב/ל/כ/מ/ש. */
 const fits = (word: string, q: string) =>

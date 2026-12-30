@@ -1,5 +1,5 @@
 /** 🚪 An old barn door: the latch, then the hinges. Made from Kenney's "RPG Audio" recordings (CC0). */
-import { play } from '../core.ts';
+import { play } from '../sounds.ts';
 import { keptRecording } from '../device/recordings.ts';
 import file from '../sounds/door-creak.mp3';
 

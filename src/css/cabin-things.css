@@ -1,0 +1,484 @@
+/* What stands and hangs in the cabin: the clock, the note, the great window, the stove and the hero by it. */
+/* the cuckoo clock on the home wall: hands keep the real time, the pendulum swings, the bird pops out to call */
+.cuckoo {
+  --h: 0deg;
+  --m: 0deg;
+  display: block;
+  flex: none;
+  width: 84px;
+  margin-bottom: -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  position: relative;
+}
+.cuckoo svg {
+  display: block;
+  position: relative;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(4px 10px 8px rgba(20, 8, 0, 0.45));
+}
+.cuckoo :is(.cq-h, .cq-m, .cq-bird, .cq-door) {
+  transform-box: view-box;
+}
+.cq-h,
+.cq-m {
+  transform-origin: 60px 113.5px;
+  transition: rotate 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.cq-h {
+  rotate: var(--h);
+}
+.cq-m {
+  rotate: var(--m);
+}
+.cq-pend {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 70.75%; /* 150 of 212 */
+  animation: pend 1s ease-in-out infinite alternate;
+}
+.cq-bird {
+  transform-origin: 60px 80px;
+  scale: 0.2;
+  opacity: 0;
+}
+.cq-door.l {
+  transform-origin: 48px 70px;
+}
+.cq-door.r {
+  transform-origin: 72px 70px;
+}
+.cuckoo.call .cq-door {
+  animation: cqdoor 2.2s ease-in-out;
+}
+.cuckoo.call .cq-bird {
+  animation: cqbird 2.2s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cq-pend {
+    animation: none;
+  }
+}
+/* the note about the coming dictation: a sheet of parchment above the doors */
+.dictn {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 12px;
+  max-width: 420px;
+  margin: 6px auto 18px;
+  padding: 10px 22px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  background: radial-gradient(120% 90% at 50% 40%, #fbf0d4, #e7cf98 70%, #c9a464), var(--grain-h);
+  box-shadow:
+    inset 0 0 0 2px rgba(90, 60, 10, 0.35),
+    0 5px 0 #8a6420,
+    0 9px 16px rgba(0, 0, 0, 0.35);
+}
+.dictn span {
+  grid-row: span 2;
+  font-size: 2.4rem;
+}
+.dictn > span svg {
+  display: block;
+  width: 62px;
+  height: auto;
+  filter: drop-shadow(0 4px 4px rgba(60, 30, 5, 0.45));
+}
+.dictn b {
+  font: 800 1.35rem var(--fun);
+}
+.dictn small {
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.dictn:not(.done) span {
+  animation: bob 2.4s ease-in-out infinite;
+}
+.dictn.done {
+  opacity: 0.85;
+}
+.dictn:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 0 0 2px rgba(90, 60, 10, 0.35),
+    0 2px 0 #8a6420;
+}
+.hearth {
+  position: relative;
+  grid-area: 1 / 2 / 4 / 3;
+  align-self: stretch;
+  pointer-events: none;
+}
+/* the great window behind the clock and the sign */
+.window {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -4px;
+  overflow: clip;
+}
+/* a low window shows the sky and the trees rather than the ground */
+.window .landscape > :is(img, canvas) {
+  object-position: 50% 14%;
+}
+@media (min-width: 700px) {
+  .window .landscape > :is(img, canvas) {
+    object-position: 50% 36%;
+  }
+}
+/* the bars, the shine of the glass, and the shade of the frame on it */
+.window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #3b210d 0 1px, #a56c38 2px 7px, #4a2a12 8px) 33% 0 / 9px 100% no-repeat,
+    linear-gradient(90deg, #3b210d 0 1px, #a56c38 2px 7px, #4a2a12 8px) 67% 0 / 9px 100% no-repeat,
+    linear-gradient(
+      120deg,
+      rgba(255, 255, 255, 0.28) 8%,
+      transparent 24% 60%,
+      rgba(255, 255, 255, 0.14) 66%,
+      transparent 74%
+    );
+  /* the thickness of the wall it is cut into */
+  box-shadow:
+    inset 0 0 0 2px #2a1708,
+    inset 5px 9px 9px rgba(20, 8, 0, 0.75);
+}
+/* butterflies flutter by; leaves come down turning */
+.out {
+  position: absolute;
+  left: -20%;
+  font-size: 1.1rem;
+  line-height: 1;
+  animation: flutter 11s linear infinite;
+}
+.night .out {
+  opacity: 0.4;
+}
+@keyframes flutter {
+  25% {
+    translate: 180% 30%;
+  }
+  50% {
+    translate: 420% -60%;
+    rotate: 14deg;
+  }
+  75% {
+    translate: 640% 50%;
+  }
+  100% {
+    left: 100%;
+    translate: 100% -20%;
+  }
+}
+.autumn .out {
+  animation: leaf 7s linear infinite;
+}
+.autumn .out:nth-of-type(odd) {
+  left: 40%;
+}
+@keyframes leaf {
+  from {
+    top: -20%;
+    transform: rotate3d(1, 1, 0.4, 0deg);
+  }
+  to {
+    top: 105%;
+    translate: 260% 0;
+    transform: rotate3d(1, 1, 0.4, 900deg);
+  }
+}
+/* the stove: cast iron, a pipe up along the wall, and the fire behind its glass */
+.stove {
+  position: absolute;
+  bottom: -34px; /* it stands forward on the floor */
+  left: 0;
+  width: 100%;
+  aspect-ratio: 100 / 310;
+}
+.stove svg,
+.flames {
+  position: absolute;
+}
+.stove svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(8px 10px 7px rgba(20, 8, 0, 0.55));
+}
+.flames {
+  left: 21.5%;
+  top: 72.9%;
+  width: 57%;
+  height: 13.6%;
+  border-radius: 6% / 9%;
+  overflow: hidden;
+}
+/* one round of the fire, 32 pictures one under the other (fire.ts) */
+.flames canvas {
+  display: block;
+  width: 100%;
+  height: 3200%;
+  animation: burn 1.6s steps(32) infinite;
+}
+@keyframes burn {
+  to {
+    transform: translateY(-100%);
+  }
+}
+/* the warm light it throws around */
+.stove.lit::before {
+  content: '';
+  position: absolute;
+  inset: 45% -80% -12%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(255, 150, 40, 0.6), transparent);
+  animation: flicker 2.3s ease-in-out infinite;
+}
+/* in the evening it falls on the gates, the lower ones first, and on the floor */
+:is(.dusk, .night) .doors:has(.stove)::after,
+:is(.dusk, .night) .stove::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  animation: firelight 2.9s ease-in-out infinite;
+}
+:is(.dusk, .night) .doors:has(.stove)::after {
+  inset: 0 0 -39px; /* to the end of the page, and no further: it must not make the page longer */
+  z-index: 4;
+  background: radial-gradient(50% 68% at 50% 94%, rgba(255, 170, 80, 0.8), rgba(255, 140, 50, 0.4) 50%, transparent);
+  mix-blend-mode: overlay;
+}
+:is(.dusk, .night) .stove::after {
+  inset: auto -70% -14px;
+  height: 54px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(255, 170, 70, 0.75), transparent);
+}
+@keyframes firelight {
+  30%,
+  65% {
+    opacity: 0.72;
+  }
+  45%,
+  80% {
+    opacity: 0.94;
+  }
+}
+.cooler {
+  position: absolute;
+  top: 6px;
+  left: -12%;
+  width: 124%;
+  filter: drop-shadow(5px 8px 6px rgba(20, 8, 0, 0.45));
+}
+.breeze {
+  animation: breeze 2.8s ease-in-out infinite;
+}
+@keyframes breeze {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.woodpile {
+  position: absolute;
+  bottom: -52px;
+  left: -46%;
+  width: 62%;
+  filter: drop-shadow(5px 7px 5px rgba(20, 8, 0, 0.5));
+}
+/* the child's hero sits by the fire, lit from its side */
+.warm {
+  position: absolute;
+  bottom: -56px;
+  left: 88%;
+  width: 56%;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(5px 6px 4px rgba(20, 8, 0, 0.5));
+}
+.warm.cool {
+  left: 22%;
+}
+.lit + .warm {
+  filter: drop-shadow(-2px 0 3px rgba(255, 160, 50, 0.75)) drop-shadow(5px 6px 4px rgba(20, 8, 0, 0.5));
+}
+/* frost creeps in from the edges of the glass, and snow lies on the sill */
+/* the light of the hour is on this snow too */
+.window :is(.air, .shine) {
+  z-index: 1;
+}
+.window.winter .landscape::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60px 12px at 12% 100%, #fff 70%, transparent),
+    radial-gradient(90px 17px at 38% 100%, #fff 70%, transparent),
+    radial-gradient(80px 13px at 66% 100%, #fff 70%, transparent),
+    radial-gradient(70px 18px at 92% 100%, #fff 70%, transparent);
+  box-shadow:
+    inset 0 -14px 12px -6px #fff,
+    inset 0 0 46px 6px rgba(240, 248, 255, 0.75);
+}
+/* on the sill, in front of the glass: a thing of the season */
+.sill {
+  position: absolute;
+  z-index: 2;
+  bottom: 3px;
+  right: 6px;
+  width: 78px;
+  filter: drop-shadow(0 3px 3px rgba(20, 8, 0, 0.55));
+}
+.sill img {
+  display: block;
+  width: 100%;
+}
+.sill.hanukkah {
+  width: 96px;
+}
+/* the flame of a candle, its foot on the wick */
+.candle {
+  position: absolute;
+  width: 5px;
+  height: 11px;
+  margin: -10px 0 0 -2.5px;
+  border-radius: 50% 50% 45% 45% / 75% 75% 30% 30%;
+  background: radial-gradient(circle at 50% 75%, #fffbe0 25%, #ffc83d 55%, #ff7a1a);
+  box-shadow: 0 0 9px 3px rgba(255, 180, 60, 0.75);
+  transform-origin: 50% 100%;
+  animation: lick 1.7s ease-in-out infinite;
+}
+/* the tea is hot */
+.steam {
+  position: absolute;
+  right: 6%;
+  bottom: 26%;
+  width: 12px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.85), transparent);
+  animation: steam 3.4s ease-in infinite;
+}
+@keyframes steam {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.6);
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(5px, -20px) scale(1.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .falls,
+  .chimney i,
+  .out,
+  .candle,
+  .steam,
+  .flames canvas,
+  .breeze,
+  .doors::after,
+  .stove::after {
+    animation: none !important;
+  }
+}
+
+/* home: a wooden sign hangs on a rope and greets the child */
+.sign::before {
+  content: '';
+  position: absolute;
+  top: -22px;
+  left: 17%;
+  right: 17%;
+  height: 30px;
+  background: var(--rope) center / 100% 100% no-repeat;
+}
+@media (prefers-reduced-motion: reduce) {
+  .signs {
+    animation: none;
+  }
+}
+@keyframes dpop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.2);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx)), var(--dy)) rotate(var(--r)) scale(1.15);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+@keyframes pend {
+  from {
+    rotate: -14deg;
+  }
+  to {
+    rotate: 14deg;
+  }
+}
+@keyframes cqdoor {
+  10%,
+  85% {
+    scale: 0.1 1;
+  }
+}
+@keyframes cqbird {
+  15% {
+    opacity: 1;
+    scale: 1;
+    translate: 0 -2px;
+  }
+  30%,
+  60% {
+    opacity: 1;
+    scale: 1.15;
+    translate: 0 -6px;
+  }
+  45%,
+  75% {
+    opacity: 1;
+    scale: 1;
+    translate: 0 -2px;
+  }
+  88% {
+    opacity: 1;
+    scale: 0.4;
+    translate: 0;
+  }
+}
+@keyframes sway {
+  0%,
+  100% {
+    rotate: calc(var(--plumb, 0deg) - 6deg);
+  }
+  50% {
+    rotate: calc(var(--plumb, 0deg) + 1deg);
+  }
+}

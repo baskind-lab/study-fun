@@ -1,0 +1,442 @@
+/* The pictures inside questions: puzzles, pictures to count, charts, solids, the map and the ten-frame. */
+/* thinking: sequences, a 4×4 sudoku, picture equations */
+.seq {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  direction: ltr;
+  margin: 10px 0;
+}
+.seq span {
+  min-width: 2.6rem;
+  padding: 6px;
+  font-size: 1.8rem;
+  font-weight: 800;
+  text-align: center;
+  color: var(--ink);
+  border-radius: 7px;
+  background: linear-gradient(180deg, #f6e6c2, #dfc18a);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 3px 0 #8a5a30;
+}
+.seq .qm,
+.sudo .qm {
+  background: #fde68a;
+  animation: qpulse 1.2s infinite;
+}
+.sudo {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: min(260px, 100%);
+  margin: 10px auto;
+  border: 4px solid var(--walnut);
+  border-radius: 14px;
+  overflow: hidden;
+  direction: ltr;
+}
+.sudo span {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-size: 1.7rem;
+  font-weight: 800;
+  background: var(--card);
+  border: 1px solid rgba(120, 80, 40, 0.4);
+}
+.sudo span:nth-child(4n + 2) {
+  border-right: 3px solid var(--walnut);
+}
+.sudo span:nth-child(n + 5):nth-child(-n + 8) {
+  border-bottom: 3px solid var(--walnut);
+}
+.eqs {
+  direction: ltr;
+  display: grid;
+  gap: 6px;
+  justify-content: center;
+  font-size: 1.7rem;
+  font-weight: 800;
+  margin: 10px 0;
+}
+.eqs div {
+  background: var(--slip);
+  border-radius: 14px;
+  padding: 4px 16px;
+}
+.chart {
+  display: grid;
+  gap: 6px;
+  margin: 10px auto;
+  width: fit-content;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 4px 14px #0001;
+}
+.chart > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 2.2rem;
+  border-bottom: 2px dashed var(--paper-d);
+}
+.chart span {
+  font-size: 1.7rem;
+  letter-spacing: 2px;
+  min-width: 2rem;
+}
+.chart b {
+  margin-inline-start: auto;
+  font-size: 1.3rem;
+}
+.blank {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-inline-start: 4px;
+  border-bottom: 3px solid var(--brand);
+  color: transparent;
+}
+.lhead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 14px;
+  padding: 16px 18px;
+}
+.lhead h1 {
+  margin: 0;
+  font-family: var(--fun);
+  font-size: 1.6rem;
+}
+.lhead p {
+  margin: 2px 0 0;
+}
+.learnp {
+  margin-bottom: 90px;
+}
+.lgo {
+  position: sticky; /* at hand at the bottom of the screen until the page ends */
+  display: block;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 30;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 14px 30px;
+  font-size: 1.3rem;
+  animation: lgo 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lgo {
+    animation: none;
+  }
+}
+.tip,
+.story {
+  position: relative;
+}
+/* a brass pin holds each note */
+.tip::before,
+.story::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #c99a3a 45%, #6b4a12);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+/* letters burnt into toy blocks */
+.abc button {
+  font-size: 2rem;
+  font-weight: 800;
+  padding: 8px 0;
+  font-family: var(--nk);
+  color: #4a2a12;
+  text-shadow:
+    0 1px 0 rgba(255, 240, 210, 0.7),
+    0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+.abc button.hit {
+  background: var(--grain-h), linear-gradient(180deg, #e6bf62, #b8862f);
+}
+/* pictures to count: big enough for small fingers and eyes */
+.kpics {
+  font-size: 2.4rem;
+  letter-spacing: 4px;
+  line-height: 1.4;
+}
+.kjoin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+/* a group of its own, on a mat */
+.kset {
+  padding: 4px 6px 4px 10px; /* the spacing of the last picture is at its left */
+  border-radius: 14px;
+  background: var(--slip);
+  box-shadow:
+    inset 0 0 0 2px #c99a5e,
+    0 3px 5px rgba(80, 50, 20, 0.3);
+}
+.kop {
+  margin: 0 2px;
+  color: var(--ink);
+}
+.kgone {
+  opacity: 0.35;
+  text-decoration: line-through 4px #b0262a;
+}
+.kgrp {
+  font-size: 1.6rem;
+  line-height: 1.2;
+  word-break: break-all;
+}
+.kshape {
+  width: 64px;
+  height: 64px;
+}
+/* a fraction: numerator over a bar over the denominator */
+.fr {
+  display: inline-grid;
+  justify-items: center;
+  font: 800 1.5rem var(--fun);
+  line-height: 1.1;
+  vertical-align: middle;
+}
+.fr b {
+  padding: 0 6px;
+  border-bottom: 3px solid currentColor;
+}
+.fbar {
+  width: min(320px, 100%);
+  height: auto;
+}
+.garea {
+  width: auto;
+  max-width: min(320px, 100%);
+  height: min(200px, 26vh);
+  font: 700 14px var(--fun);
+  fill: var(--ink);
+}
+
+/* 👂 listening games, 🖍️ painting, 🎙️ talking and 🃏 memory pairs */
+.kshapebig .kshape {
+  width: 110px;
+  height: 110px;
+}
+.paint {
+  display: block;
+  width: min(250px, 100%);
+  height: auto;
+  margin: 12px auto 16px;
+  background: var(--slip);
+  border-radius: 6px;
+  box-shadow: var(--frame);
+}
+.paint g {
+  transition: fill 0.4s;
+}
+/* painted parts are thick paint; the ones still to paint are only drawn */
+.paint .done {
+  stroke-width: 0.6;
+  filter: url(#slab) drop-shadow(0 1px 1px rgba(50, 25, 5, 0.45));
+}
+.paint .ptarget {
+  stroke-dasharray: 4 3;
+  stroke-width: 2.6;
+  animation: ants 1s linear infinite;
+}
+
+/* 📐 math pictures: solids, angles, symmetry, charts, boxes */
+.solid3d {
+  width: min(200px, 100%);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+}
+.solid3d canvas {
+  touch-action: none;
+  cursor: grab;
+  border-radius: 14px;
+}
+.wcard .solid3d {
+  width: 150px;
+}
+.mpic {
+  display: block;
+  width: min(170px, 100%);
+  height: auto;
+  margin: 4px auto 10px;
+}
+/* a board of pictures to walk on */
+.wgrid {
+  display: grid;
+  direction: ltr;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 4px;
+  width: min(calc(var(--n) * 62px), 100%);
+  margin: 4px auto 10px;
+  padding: 7px;
+  border-radius: 12px;
+  background: var(--walnut-h);
+  box-shadow: 0 6px 10px rgba(50, 25, 5, 0.45);
+}
+.wgrid span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  font-size: 1.7rem;
+  background: var(--grain-h), linear-gradient(180deg, #f6e2b8, #d9b27a);
+  border-radius: 7px;
+  box-shadow: inset 0 2px 5px rgba(80, 45, 10, 0.4);
+}
+
+.mpic.wide {
+  width: min(300px, 100%);
+  max-height: 230px;
+}
+.tri {
+  width: 100%;
+  max-width: 140px;
+  height: 104px;
+}
+.abc .wcard {
+  padding: 6px 0;
+  text-align: center;
+}
+/* the map of Israel */
+.ilmap {
+  display: block;
+  max-width: 100%;
+  height: 46vh;
+  margin: 10px auto;
+  border-radius: 10px;
+  box-shadow: var(--frame);
+  font: 700 6px var(--nk);
+}
+/* with all the names on it: as wide as the page lets it */
+.ilmap.named {
+  width: min(100%, 420px);
+  height: auto;
+}
+.ilmap .sea {
+  fill: #7cc4e4;
+  stroke: #a9dcf0; /* shallow water along the coast */
+  stroke-width: 1.6;
+}
+.ilmap .land {
+  stroke: #8a5a2b;
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+.ilmap .lake {
+  fill: #2f93c9;
+  stroke: #1c6f9c;
+  stroke-width: 0.3;
+}
+.ilmap .river {
+  fill: none;
+  stroke: #2f93c9;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ilmap .near {
+  fill: #d9c8a0;
+}
+.ilmap .sea-t {
+  stroke: none;
+  fill: #0f4a68;
+  font-size: 5px;
+  text-anchor: middle;
+}
+.ilmap .rose path {
+  fill: #b91c1c;
+}
+.ilmap .rose text {
+  text-anchor: middle;
+  font-size: 5px;
+}
+.ilmap circle {
+  fill: #b91c1c;
+  stroke: #fff;
+  stroke-width: 0.8;
+}
+.ilmap text {
+  paint-order: stroke; /* a light edge, so a border under a name does not cut it */
+  stroke: rgba(255, 248, 228, 0.85);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  fill: #3b2414;
+  text-anchor: start; /* a Hebrew name starts at the point, and goes left */
+}
+.ilmap .marks text {
+  font-size: 7px;
+}
+.ilmap .sm {
+  font-size: 5px;
+}
+.ilmap .under {
+  text-anchor: middle;
+}
+.ilmap .east {
+  text-anchor: end;
+}
+/* the ten-frame: two rows of five */
+.tenf {
+  display: inline-grid;
+  grid-template-columns: repeat(5, 44px);
+  gap: 4px;
+  margin: 6px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--walnut-h);
+  box-shadow: 0 6px 10px rgba(50, 25, 5, 0.45);
+}
+.tenf i {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background: #fbeac4;
+  box-shadow: inset 0 3px 5px rgba(80, 40, 10, 0.45);
+  display: grid;
+  place-items: center;
+}
+.tenf i.on::after {
+  content: '';
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  --c: #e8402f;
+  box-shadow: 0 4px 5px -1px rgba(50, 25, 5, 0.5);
+}
+.tenf i.two::after {
+  --c: #6fbcff;
+}
+.eword {
+  font-family: var(--fun);
+  letter-spacing: 0.08em;
+}
+@keyframes qpulse {
+  50% {
+    transform: scale(1.08);
+  }
+}
+@keyframes lgo {
+  50% {
+    translate: 0 -4px;
+  }
+}
+@keyframes ants {
+  to {
+    stroke-dashoffset: -14;
+  }
+}

@@ -3,7 +3,8 @@ import type { Player, Question } from '../types.ts';
 import { SUB } from './subjects.ts';
 import { ask } from './games.ts';
 import { topicsFor } from '../grades.ts';
-import { gx, lvGet, lvPick, save } from '../core.ts';
+import { gx, save } from '../core.ts';
+import { lvGet, lvPick } from '../levels.ts';
 import { one } from '../util.ts';
 
 type Place = 'winter' | 'summer' | 'autumn' | 'spring' | 'night' | 'cave' | 'sea';

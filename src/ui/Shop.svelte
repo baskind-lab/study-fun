@@ -2,7 +2,8 @@
 <script lang="ts">
   import { coinArt } from '../cabin/drawings.ts';
   import { idle, numOpts, shake } from '../util.ts';
-  import { grOf, me, sNo, save, toast, tone } from '../core.ts';
+  import { grOf, me, save, toast } from '../core.ts';
+  import { sNo, tone } from '../sounds.ts';
   import { SQ_SHOP, addCoins, coinsOf, type ShopSquishy } from '../shop.ts';
   import { squish, squishySVG } from '../cabin/squishy.ts';
   import { stickersHTML } from '../stickers.ts';

@@ -1,0 +1,132 @@
+/* The way to the answer, written step by step. */
+/* 💡 the way to the answer, on a school slate: chalk writing in a wooden frame */
+.how {
+  scroll-margin-bottom: 12px;
+  margin-top: 12px;
+  text-align: center;
+}
+.slate {
+  list-style: none;
+  margin: 8px 7px 14px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  text-align: start;
+  font: 600 1.2rem/1.7 var(--fun);
+  color: #f4f1e4;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.35);
+  background:
+    radial-gradient(60% 40% at 25% 20%, rgba(255, 255, 255, 0.07), transparent),
+    radial-gradient(50% 50% at 80% 75%, rgba(255, 255, 255, 0.06), transparent), var(--fibre), #2f4a3c;
+  box-shadow:
+    inset 0 3px 12px rgba(0, 0, 0, 0.55),
+    0 0 0 6px #a8703a,
+    0 0 0 8px #5a3519,
+    0 12px 20px rgba(0, 0, 0, 0.45);
+}
+.slate li {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  padding: 6px 0;
+  animation: chalk 0.5s ease-out;
+}
+.slate li + li {
+  border-top: 1px dashed rgba(244, 241, 228, 0.25);
+}
+.slate li > div {
+  flex: 1;
+  min-width: 0;
+}
+.slate li > button {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+.slate b {
+  color: #ffe08a;
+  font-weight: 700;
+}
+/* a word or a sentence written bit by bit: what is not written yet is a line */
+.slate .nk {
+  font-size: 1.5rem;
+}
+.slate i.blank {
+  display: inline-block;
+  width: 0.8em;
+  margin: 0 3px;
+  border-bottom: 2px solid #f4f1e4;
+}
+.slate q {
+  quotes: none;
+  color: #bfe3ff;
+  font-family: var(--nk);
+}
+.slate b.eq {
+  display: inline-block;
+}
+.dots {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  vertical-align: middle;
+  direction: ltr;
+}
+.dots i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  --c: #ff8a78;
+}
+.dots i.two {
+  --c: #6fbcff;
+}
+.dots i.off {
+  background: none;
+  border: 2px dashed rgba(255, 179, 167, 0.6);
+}
+.dotrows {
+  display: grid;
+  gap: 5px;
+  justify-content: center;
+  margin: 6px 0;
+}
+.slate .col {
+  display: grid;
+  width: max-content;
+  margin: 4px auto;
+  direction: ltr;
+  text-align: right;
+}
+.slate .col b:last-child {
+  border-bottom: 2px solid #f4f1e4;
+}
+.nline {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  margin: 4px auto;
+  fill: none;
+  stroke: #f4f1e4;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.nline text {
+  direction: ltr;
+  font: 700 12px var(--fun);
+  text-anchor: middle;
+  fill: #ffe08a;
+  stroke: none;
+}
+@keyframes chalk {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 0 100%);
+  }
+}
+/* drawings made of real wood stand on the page */
+.mpic.wood {
+  overflow: visible;
+  filter: drop-shadow(0 5px 4px rgba(50, 25, 5, 0.45));
+}

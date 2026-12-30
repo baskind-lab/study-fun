@@ -5,7 +5,8 @@ import type { Player } from '../../src/types.ts';
 
 await import('./quiet-app.ts');
 const { newPlayer, played, saved } = await import('./player.ts');
-const { grade, lvAdj, lvGet, lvPick, lvStep } = await import('../../src/core.ts');
+const { grade } = await import('../../src/core.ts');
+const { lvAdj, lvGet, lvPick, lvStep } = await import('../../src/levels.ts');
 const { setGrade, topicsFor } = await import('../../src/grades.ts');
 const { ask, keyOf } = await import('../../src/content/games.ts');
 const { loadContent } = await import('../../src/content/knowledge.ts');

@@ -4,6 +4,7 @@
 @import './top-bar.css';
 @import './effects.css';
 @import './home.css';
+@import './cabin-things.css';
 @import './subject-board.css';
 @import './players.css';
 @import './shop.css';
@@ -13,6 +14,8 @@
 @import './coding.css';
 @import './games.css';
 @import './learn.css';
+@import './question-pictures.css';
+@import './slate.css';
 @import './stories.css';
 @import './outdoors.css';
 @import './theme.css';

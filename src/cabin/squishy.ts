@@ -1,6 +1,7 @@
 import sack from '../images/textures/hessian.webp'; // hessian (CC0, Poly Haven)
 import { one, rnd } from '../util.ts';
-import { me, save, toast, tone } from '../core.ts';
+import { me, save, toast } from '../core.ts';
+import { tone } from '../sounds.ts';
 import { burst } from './effects.ts';
 import { KINDS, LOOKS } from './squishy-kinds.ts';
 

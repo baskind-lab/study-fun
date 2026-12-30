@@ -16,6 +16,8 @@ export function ago(days: number) {
 /** A local date as YYYY-MM-DD (daily rewards change at the child's midnight, not UTC's). */
 export const today = (daysAgo = 0): string => ago(daysAgo).toLocaleDateString('sv');
 
+/** `v`, but not under `min` nor over `max`. */
+export const clamp = (min: number, v: number, max: number): number => Math.max(min, Math.min(max, v));
 /** Random integer in [a, b]. */
 export const rnd = (a: number, b: number): number => a + Math.floor(Math.random() * (b - a + 1));
 

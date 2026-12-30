@@ -1,7 +1,7 @@
 /** The cuckoo clock's drawing and call (the clock is ui/CuckooClock.svelte), and the break it calls for after 20 minutes. */
 import clock from '../images/wood/cuckoo-clock.webp';
 import { outside } from './weather.svelte.ts';
-import { tone } from '../core.ts';
+import { tone } from '../sounds.ts';
 
 /** The hour (1–12) and minute now. */
 export const now = () => {

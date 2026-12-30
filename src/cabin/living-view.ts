@@ -30,7 +30,12 @@ export async function live(img: HTMLImageElement, map: string, gone: AbortSignal
   await Promise.all([img.decode(), depth.decode()]);
   if (gone.aborted) return;
   const canvas = document.createElement('canvas'),
-    gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
+    gl = canvas.getContext('webgl', {
+      alpha: false,
+      antialias: false,
+      powerPreference: 'low-power',
+      failIfMajorPerformanceCaveat: true, // without a graphics chip the processor would paint it, all the time
+    });
   if (!gl) return;
   // phones allow only a few of these: it is given back at once
   const stop = () => {

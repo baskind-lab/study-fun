@@ -1,6 +1,7 @@
 <!-- For parents: the level of each topic of a subject, with a step down and a step up (behind the parents' lock). -->
 <script lang="ts">
-  import { MAX_LV, lvGet, lvStep, me } from '../core.ts';
+  import { me } from '../core.ts';
+  import { MAX_LV, lvGet, lvStep } from '../levels.ts';
   import { topicsFor } from '../grades.ts';
   import type { Subject } from '../types.ts';
 

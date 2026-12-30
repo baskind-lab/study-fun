@@ -1,7 +1,7 @@
 <!-- Paying the exact price: tap coins and notes to put them on the counter, tap one there to take it back. -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { tone } from '../core.ts';
+  import { tone } from '../sounds.ts';
   import { moneyClass, moneyFace } from '../content/money.ts';
   import { G, correct, miss } from '../round.ts';
   import type { Question } from '../types.ts';

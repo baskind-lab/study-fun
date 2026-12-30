@@ -53,7 +53,7 @@
 /* in a subject's room (rooms.ts): the room itself, out of focus */
 .inroom #bg {
   background:
-    linear-gradient(transparent 60%, rgba(20, 8, 0, 0.6)),
+    linear-gradient(transparent 60%, rgba(20, 8, 0, 0.45)),
     var(--behind) center / cover #5a361b;
   background-blend-mode: normal;
 }
@@ -154,7 +154,7 @@
   mix-blend-mode: normal;
   background:
     radial-gradient(55% 45% at 50% 0%, rgba(255, 170, 70, 0.3), transparent 75%),
-    radial-gradient(70% 50% at 85% 0%, rgba(150, 175, 255, 0.22), transparent 60%), rgba(8, 10, 30, 0.5);
+    radial-gradient(70% 50% at 85% 0%, rgba(150, 175, 255, 0.26), transparent 60%), rgba(14, 14, 44, 0.38);
   animation: flicker 5s ease-in-out infinite;
 }
 /* no wall, no window: neither its light nor its dust */

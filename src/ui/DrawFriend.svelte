@@ -2,7 +2,8 @@
 <script lang="ts">
   import { SIZE, pose } from '../cabin/living-drawing.ts';
   import { go } from '../app.ts';
-  import { confetti, me, sWin, save, still, toast, tone } from '../core.ts';
+  import { confetti, me, save, still, toast } from '../core.ts';
+  import { sWin, tone } from '../sounds.ts';
   import TopBar from './TopBar.svelte';
 
   const PAINTS = ['#2b1a10', '#e23b3b', '#ff8a1f', '#ffd02b', '#38a84a', '#2f86e0', '#8a4fd0', '#ff7fb5'],

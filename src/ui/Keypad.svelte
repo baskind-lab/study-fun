@@ -1,6 +1,6 @@
 <!-- A 4-digit secret code: a hole for each digit, which its brass peg fills, and the keys. full() runs once the 4th digit is in. -->
 <script lang="ts">
-  import { tone } from '../core.ts';
+  import { tone } from '../sounds.ts';
 
   let { code = $bindable(''), full = () => {} }: { code?: string; full?: () => void } = $props();
 

@@ -1,5 +1,6 @@
 /** 🃏 Memory pairs, offered on topics with `pairs` (the game is ui/Memory.svelte). */
-import { me, sWin, save, tone } from './core.ts';
+import { me, save } from './core.ts';
+import { sWin, tone } from './sounds.ts';
 import { go } from './app.ts';
 import { ARC } from './arcade.ts';
 import { taskDone } from './shop.ts';

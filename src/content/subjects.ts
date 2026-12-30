@@ -7,6 +7,7 @@ import { PART_OF } from '../cabin/rooms.ts';
 import type { Subject, Topic, TopicsBy } from '../types.ts';
 import { G_, TOPICS as base } from './games.ts';
 import { grade2 } from './grade2.ts';
+import { grade2Language } from './grade2-language.ts';
 import { kTopic } from './knowledge.ts';
 import { SCIENCE } from './science.ts';
 import { HOMELAND } from './homeland.ts';
@@ -25,6 +26,7 @@ import { TOPICS as money } from './money.ts';
 import { TOPICS as mathPlus } from './shapes-numbers-math.ts';
 import { TOPICS as math34 } from './grades34-math.ts';
 import { TOPICS as upper } from './grades34.ts';
+import { TOPICS as upperLanguage } from './grades34-language.ts';
 import { TOPICS as ilmap } from './israel-map.ts';
 import { TOPICS as engWords } from './english-words.ts';
 import { TOPICS as torah } from './torah.ts';
@@ -67,6 +69,7 @@ const POOL: TopicsBy[] = [
   base,
   spelling,
   grade2(G_),
+  grade2Language(G_),
   { sci: SCIENCE.map((k) => kTopic('sci', k, G_)), mol: HOMELAND.map((k) => kTopic('mol', k, G_)) },
   { logic: logicTopics(G_) },
   young,
@@ -79,6 +82,7 @@ const POOL: TopicsBy[] = [
   mathPlus,
   math34,
   upper,
+  upperLanguage,
   ilmap,
   engWords,
   torah,

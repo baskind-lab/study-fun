@@ -5,7 +5,8 @@
   import { DOORS, doorPic } from '../cabin/home-doors.ts';
   import { hearNature, heardAt } from '../cabin/nature-sounds.ts';
   import { outside, sky } from '../cabin/weather.svelte.ts';
-  import { me, sNo, still, tone } from '../core.ts';
+  import { me, still } from '../core.ts';
+  import { sNo, tone } from '../sounds.ts';
   import { SUB } from '../content/subjects.ts';
   import { speak } from '../device/voice.ts';
   import { topicsFor } from '../grades.ts';
