@@ -70,7 +70,7 @@
 #app:has(.doors) {
   display: flex;
   flex-direction: column;
-  min-height: calc(100svh - 36px);
+  min-height: calc(100svh - 51px);
   padding-bottom: 8px;
 }
 /* the wall: windows and doors on both sides, and the stove between them */
@@ -85,15 +85,15 @@
   width: 100%;
   max-width: clamp(320px, 48vh, 640px);
   margin: 14px auto 0;
-  padding-bottom: 62px;
+  padding-bottom: 53px;
 }
 /* the floor, from side to side */
 .doors::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: auto calc(50% - 50vw) -39px; /* to the end of the page */
-  height: 109px;
+  inset: auto calc(50% - 50vw) -50px; /* to the end of the page */
+  height: 111px;
   background:
     linear-gradient(rgba(0, 0, 0, 0.55), transparent 40%, rgba(0, 0, 0, 0.35)),
     var(--walnut-h) 0 0 / 420px 55px;

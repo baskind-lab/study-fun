@@ -136,7 +136,7 @@
   position: relative;
   container-type: size;
   overflow: hidden;
-  margin: -12px calc(50% - 50vw) -75px; /* from wall to wall, and behind the foot of the page */
+  margin: -12px calc(50% - 50vw) -90px; /* from wall to wall, and behind the foot of the page */
   height: max(340px, calc(100svh - 84px));
 }
 .vista {
@@ -339,12 +339,12 @@
 .journey {
   display: flex;
   flex-direction: column;
-  --rest: 152px; /* the top bar and the foot of the page */
+  --rest: 167px; /* the top bar and the foot of the page */
   min-height: calc(100svh - var(--rest));
 }
 @media (min-width: 521px) {
   .journey {
-    --rest: 168px;
+    --rest: 183px;
   }
 }
 .site {
