@@ -1,6 +1,16 @@
 <!-- The menu of the site itself, the same on every screen, with the flag for whatever is wrong there. -->
 <script lang="ts">
-  import { bellArt, bookArt, flagArt, infoArt, menuArt, pencilArt, searchArt } from '../cabin/drawings.ts';
+  import {
+    accessArt,
+    bellArt,
+    bookArt,
+    flagArt,
+    infoArt,
+    lockArt,
+    menuArt,
+    pencilArt,
+    searchArt,
+  } from '../cabin/drawings.ts';
   import { S, me, save } from '../core.ts';
   import { reportMistake } from '../feedback.ts';
   import Genie from './Genie.svelte';
@@ -25,7 +35,7 @@
 </script>
 
 {#snippet face()}{@html menuArt}{/snippet}
-<Menu id="menu" row={me() ? 4 : 3} {face} label="תפריט האתר">
+<Menu id="menu" row={3} {face} label="תפריט האתר">
   {#if me()}
     <a href="#search">{@html searchArt}<span>חיפוש</span></a>
   {/if}
@@ -34,6 +44,8 @@
     {@html infoArt}<span>עזרה</span>
   </button>
   <button data-flag onclick={reportMistake}>{@html flagArt}<span>מצאתי טעות</span></button>
+  <a href="#a11y">{@html accessArt}<span>נגישות</span></a>
+  <a href="#privacy">{@html lockArt}<span>פרטיות ותנאי שימוש</span></a>
   <Genie id="howto">
     <h2>איך זה עובד?</h2>
     <ul>

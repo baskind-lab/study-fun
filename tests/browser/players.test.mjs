@@ -155,7 +155,7 @@ test.describe('before anyone signs up', () => {
   test.use({ child: null });
   test('the pages on privacy and accessibility are open, and lead back to signing up', async ({ page, site }) => {
     for (const [name, title] of [
-      ['privacy', 'פרטיות'],
+      ['privacy', 'פרטיות ותנאים'],
       ['a11y', 'נגישות'],
     ]) {
       await page.locator(`.foot a[href="#${name}"]`).click();

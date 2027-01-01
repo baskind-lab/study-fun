@@ -4,7 +4,7 @@
   import TopBar from './TopBar.svelte';
 </script>
 
-<TopBar back="" title="פרטיות" />
+<TopBar back="" title="פרטיות ותנאים" />
 <article class="panel statement">
   <h2>🔒 בקצרה</h2>
   <p>

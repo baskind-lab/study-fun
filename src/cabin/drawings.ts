@@ -67,12 +67,6 @@ export const keyArt = craft(
   '0 0 72 64',
   `<g transform="rotate(-38 36 32)"><path d="M33 28h33v7h-5v8h-6v-8h-5v6h-6v-6H33z" fill="url(#paint-lamp-brass)" stroke="#4a2a06" stroke-width="1.4"/><path d="M20 17a14.500 14.500 0 1 0 .1 0zM20 25a6.500 6.500 0 1 1-.1 0z" fill="url(#paint-lamp-brass)" fill-rule="evenodd" stroke="#4a2a06" stroke-width="1.4"/><path d="M36 30h28M9 27q3-7 11-7" fill="none" stroke="#fff3bd" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g>`,
 );
-/** Small signs burnt into the buttons of the top bar. */
-const burnt = (d: string) =>
-  `<svg class="burnt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-export const flagArt = burnt(
-  '<path d="M6 21.500V3"/><path d="M6 4c4-2 7 2 12 0v9c-5 2-8-2-12 0z" fill="#a8442f" stroke="#6e2a1c"/>',
-);
 /** The genie's old oil lamp: an iron cage around a glass with soot on it. */
 export const lampArt = craft(
   '0 0 60 92',
@@ -95,7 +89,7 @@ const carved = (d: string) =>
 export const menuArt = carved('M6 9h28M6 20h28M6 31h28');
 export const homeArt = carved('M4 21L20 7l16 14M9 19v15h22V19M20 34v-8');
 export const backArt = carved('M6 20h27M22 8l12 12-12 12');
-/** What stands on the menu's shelf: a brass bell, a clipboard and the accessibility plate. */
+/** What stands on the menus' shelves, all of one height. */
 export const bellArt = (muted: boolean) =>
   craft(
     '0 0 48 60',
@@ -108,6 +102,21 @@ export const reportArt = craft(
 export const infoArt = craft(
   '0 0 48 60',
   `<circle cx="24" cy="36" r="21" fill="url(#paint-gold)" stroke="#6b4a10"/><circle cx="24" cy="36" r="17.5" fill="none" stroke="#6b4a10" stroke-opacity=".5"/><circle cx="24" cy="26" r="3" fill="#3a2414"/><path d="M20 33h5v13M19 47h11" fill="none" stroke="#3a2414" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+);
+/** A little flag on a wooden stand: a mistake was found. */
+export const flagArt = craft(
+  '0 0 48 60',
+  `<path d="M12 54V6" stroke="#2e1a0b" stroke-width="5.5" stroke-linecap="round"/><path d="M12 54V6" stroke="#b97a3c" stroke-width="3" stroke-linecap="round"/><path d="M14 8q8-4 15 0t15 0v22q-8 4-15 0t-15 0z" fill="#b8432c" stroke="#6e2a1c" stroke-width="1.5"/><path d="M15 12q7-3 14 0t14 0" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><path d="M4 52h22l3 6H1z" fill="url(#paint-wood)" stroke="#2e1a0b"/>`,
+);
+/** A brass plate with a figure, arms open: accessibility. */
+export const accessArt = craft(
+  '0 0 48 60',
+  `<circle cx="24" cy="36" r="21" fill="url(#paint-gold)" stroke="#6b4a10"/><circle cx="24" cy="36" r="17.5" fill="none" stroke="#6b4a10" stroke-opacity=".5"/><circle cx="24" cy="25" r="3.2" fill="#3a2414"/><path d="M14 31l7 2h6l7-2M21 33v7l-3 9M27 33v7l3 9M21 40h6" fill="none" stroke="#3a2414" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+);
+/** A brass padlock, for privacy and the terms of use. */
+export const lockArt = craft(
+  '0 0 48 60',
+  `<path d="M14 31V20a10 10 0 0 1 20 0v11" fill="none" stroke="#3a3a42" stroke-width="7"/><path d="M13 30V20a11 11 0 0 1 11-11" fill="none" stroke="#b9b9c2" stroke-width="2"/><rect x="6" y="29" width="36" height="28" rx="5" fill="url(#paint-gold)" stroke="#6b4a10"/><path d="M11 34h26" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="41" r="4" fill="#3a2414"/><path d="M22.5 42h3l1.5 9h-6z" fill="#3a2414"/>`,
 );
 /** An open door with an arrow out of it: signing out. */
 export const exitArt = craft(

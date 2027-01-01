@@ -199,9 +199,3 @@ small {
 .memc .mf {
   filter: var(--stand);
 }
-.burnt {
-  display: block;
-  width: 24px;
-  height: 24px;
-  filter: drop-shadow(0 1px 0 rgba(255, 240, 210, 0.7));
-}
