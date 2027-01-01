@@ -190,32 +190,58 @@
   white-space: nowrap;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
-/* what is there, on a button that is seen to be one: each in its turn calls to be pressed */
+/* what is there: a small board of light wood that hangs on chains from the big sign; each in its turn swings and calls to be pressed */
 .goto {
+  --chain: 13px;
   position: absolute;
   z-index: 2;
-  left: 50%;
-  bottom: 5%;
+  left: 40.5%;
+  top: 39%;
   translate: -50% 0;
   width: max-content;
-  max-width: 38cqw; /* large text goes down a line */
-  padding: 9px 16px;
-  border-radius: 14px;
-  background: linear-gradient(#ffd766, #f5b02e);
-  color: #3b2414;
-  font-size: 1.1rem;
+  max-width: 48cqw; /* large text goes down a line */
+  margin-top: calc(var(--chain) - 3px);
+  padding: 6px 14px 7px;
+  border-radius: 5px;
+  background: linear-gradient(rgba(120, 66, 20, 0.16), rgba(90, 44, 12, 0.34)), var(--pine);
+  color: #35190a;
+  font-size: clamp(1.05rem, 2.6cqh, 1.6rem);
   font-weight: 800;
   line-height: 1.2;
   text-align: center;
+  text-shadow: 0 1px 0 rgba(255, 236, 196, 0.6);
   box-shadow:
-    0 4px 0 #a8661a,
-    0 8px 14px rgba(0, 0, 0, 0.4);
+    inset 0 1px 0 rgba(255, 240, 205, 0.7),
+    inset 0 -2px 2px rgba(60, 28, 8, 0.45),
+    0 3px 0 #6b3f1c,
+    0 8px 10px rgba(0, 0, 0, 0.45);
+  transform-origin: 50% calc(-1 * var(--chain));
   animation: calls 4s ease-in-out infinite;
 }
+/* the two chains */
+.goto::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--chain)) 16px auto;
+  height: calc(var(--chain) + 4px);
+  background: repeating-linear-gradient(#26211f 0 3px, #8b8178 3px 5px);
+  clip-path: polygon(0 0, 3px 0, 3px 100%, calc(100% - 3px) 100%, calc(100% - 3px) 0, 100% 0, 100% 100%, 0 100%);
+}
 .way:not(.in) .goto {
-  bottom: auto;
-  top: 48%;
+  left: 62.5%;
+  top: 42.5%;
   animation-delay: 2s;
+}
+.wide .goto {
+  left: 45.4%;
+  top: 37.5%;
+}
+.wide .way:not(.in) .goto {
+  left: 61%;
+  top: 40.5%;
+}
+.night .goto {
+  filter: brightness(0.82);
 }
 .way:active .goto {
   transform: translateY(3px);
@@ -227,12 +253,16 @@
 }
 @keyframes calls {
   0%,
-  30%,
+  32%,
   100% {
-    scale: 1;
+    rotate: 0deg;
   }
-  15% {
-    scale: 1.08;
+  8%,
+  24% {
+    rotate: -3.5deg;
+  }
+  16% {
+    rotate: 3.5deg;
   }
 }
 
