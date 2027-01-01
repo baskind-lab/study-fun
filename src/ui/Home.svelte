@@ -10,7 +10,6 @@
   import { TONES } from '../cabin/drawings.ts';
   import { DOORS, FLOOR_DOORS, POP, doorPic } from '../cabin/home-doors.ts';
   import { roomBehind } from '../cabin/rooms.ts';
-  import { outside } from '../cabin/weather.svelte.ts';
   import TopBar from './TopBar.svelte';
   import CuckooClock from './CuckooClock.svelte';
   import Search from './Search.svelte';
@@ -18,7 +17,6 @@
   import SeasonWindow from './SeasonWindow.svelte';
   import Pal from './Pal.svelte';
   import Stove from './Stove.svelte';
-  import AirConditioner from './AirConditioner.svelte';
 
   /** `seek`: the search is open. */
   let { seek = false }: { seek?: boolean } = $props();
@@ -133,6 +131,6 @@
       </a>
     {/each}
     {#each p.pals as d (d.src)}<Pal {d} />{/each}
-    {#if outside().hot}<AirConditioner degrees={outside().hot!} />{:else}<Stove />{/if}
+    <Stove />
   </nav>
 {/if}

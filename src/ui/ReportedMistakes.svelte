@@ -31,7 +31,7 @@
       {/each}
     </ul>
     <div class="center">
-      <button class="btn2" onclick={() => sendReports(loadReports())}>📤 שליחה לצוות האתר</button>
+      <button class="btn2" onclick={() => sendReports(loadReports())}>📤 שליחת הדיווחים</button>
       <button class="btn2 alt" onclick={clear}>🗑️ ניקוי</button>
     </div>
   </div>

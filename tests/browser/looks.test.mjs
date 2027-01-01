@@ -29,17 +29,15 @@ const LUCK = () => {
 };
 test.use({ deviceScaleFactor: 0.5, reducedMotion: 'reduce', timezoneId: 'Asia/Jerusalem', child: null });
 
-for (const [device, { weather, only = Object.keys(SCREENS), viewport }] of Object.entries({
+for (const [device, { viewport }] of Object.entries({
   phone: devices['Pixel 5'],
   computer: { viewport: { width: 1366, height: 768 } },
-  'hot-phone': { ...devices['Pixel 5'], weather: { t: 31, code: 0 }, only: ['home'] },
 }))
   test.describe(`on a ${device}`, () => {
     test.use({ viewport });
-    for (const name of only)
+    for (const name of Object.keys(SCREENS))
       test(`${name} looks as it did`, async ({ page, site }) => {
         await page.clock.setFixedTime(NOW);
-        if (weather) await page.route('**/weather.json', (r) => r.fulfill({ json: { ...weather, at: +NOW } }));
         await page.addInitScript(LUCK);
         await page.reload();
         await signUp(page, { sex: 'f' });

@@ -25,7 +25,7 @@
   import Walker from './Walker.svelte';
 
   const wide = new MediaQuery(WIDE),
-    { looks, hot, rain } = $derived(outside()),
+    { looks, rain } = $derived(outside()),
     scene = $derived(cabinScene(wide.current)),
     view = $derived(viewOf<CabinView>(looks, scene));
   $effect(() => goOut(pictureOf(looks, scene)!, blurOf(looks, scene)));
@@ -55,11 +55,9 @@
   <h1 class="where">לְאָן הוֹלְכִים?</h1>
   <div class={['vista', { wide: wide.current }]}>
     <Landscape season={looks} {scene}>
-      {#if !hot}
-        <span class="chimney" style="left:{view.smoke[0]}%;top:{view.smoke[1]}%">
-          {#each { length: 7 } as _, i (i)}<i style:animation-delay="{-i * 1.3}s"></i>{/each}
-        </span>
-      {/if}
+      <span class="chimney" style="left:{view.smoke[0]}%;top:{view.smoke[1]}%">
+        {#each { length: 7 } as _, i (i)}<i style:animation-delay="{-i * 1.3}s"></i>{/each}
+      </span>
       <Walker at={view[to ?? 'hero']} shadow={view.shadow} toRight={wide.current} snow={looks === 'winter'} />
     </Landscape>
     <a

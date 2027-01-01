@@ -1,7 +1,9 @@
 import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
 import subsetFont from 'subset-font';
+import { appendFile, readFile } from 'node:fs/promises';
 import { COUNTER } from './src/visit-counter.ts';
+import { dependencies } from './package.json' with { type: 'json' };
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 
 // Strict Content-Security-Policy for the built site: only our own scripts run (no inline JS,
@@ -73,6 +75,15 @@ export default defineConfig({
       },
     },
     {
+      name: 'more-licenses', // of what is not code: the pictures, the voice, the sounds and the fonts
+      apply: 'build',
+      async closeBundle() {
+        const fonts = Object.keys(dependencies).filter((d) => d.startsWith('@fontsource')),
+          files = ['tools/more-licenses.txt', ...fonts.map((f) => `node_modules/${f}/LICENSE`)];
+        for (const f of files) await appendFile('dist/licenses.txt', `${await readFile(f, 'utf8')}\n`);
+      },
+    },
+    {
       name: 'small-fonts',
       apply: 'build',
       async generateBundle(_, bundle) {
@@ -133,7 +144,7 @@ export default defineConfig({
               (await caches.match('index.html', { ignoreSearch: true })) ?? fetch(url.pathname, { cache: 'no-cache' }),
           },
           {
-            urlPattern: ({ url }) => /\/(words|weather)\.json$/.test(url.pathname),
+            urlPattern: ({ url }) => /\/words\.json$/.test(url.pathname),
             handler: 'NetworkFirst',
             options: { cacheName: 'words' },
           },

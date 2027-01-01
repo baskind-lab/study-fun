@@ -1,6 +1,5 @@
 <!-- Privacy: what the site keeps, where, and when something leaves the device. A change in one of these belongs here, too. -->
 <script lang="ts">
-  import { ISSUES } from '../feedback.ts';
   import { COUNTER } from '../visit-counter.ts';
   import TopBar from './TopBar.svelte';
 </script>
@@ -41,8 +40,7 @@
       <b>כשמקריאים.</b> חלק מהמשפטים נקראים בקול של המכשיר, ויש מכשירים שעושים זאת דרך האינטרנט.
     </li>
     <li>
-      <b>כשאתם שולחים.</b> דוח בוואטסאפ, תזכורת ביומן של גוגל או דיווח על טעות יוצאים רק אם לחצתם ושלחתם. במחשב הדיווח נפתח
-      כפנייה ב־GitHub, וכל אחד יכול לקרוא אותה.
+      <b>כשאתם שולחים.</b> דוח בוואטסאפ, תזכורת ביומן של גוגל או דיווח על טעות יוצאים רק אם לחצתם ושלחתם.
     </li>
     {#if COUNTER}
       <li>
@@ -63,22 +61,14 @@
     <li>האתר נועד לתרגול ולהנאה, ואינו מחליף מורה, בית ספר או ייעוץ מקצועי.</li>
     <li>השימוש של ילדים הוא בהשגחת ההורים ובאחריותם.</li>
     <li>ככל שהדין מתיר, יוצר האתר אינו אחראי לנזק שנגרם מהשימוש בו.</li>
-    <li>מצאתם טעות או תוכן שפוגע בזכויות? כתבו לנו ונטפל בזה.</li>
+    <li>מצאתם טעות או תוכן שפוגע בזכויות? ספרו לנו ונטפל בזה.</li>
   </ul>
   <h2>שאלות?</h2>
-  <p>
-    אפשר לכתוב לנו <a href={ISSUES} target="_blank" rel="noopener">ב־GitHub</a>. הפנייה גלויה לכולם, אז אל תכתבו בה
-    פרטים על ילדים.
-  </p>
+  <p>אפשר לפנות אל מי ששיתף אתכם בקישור לאתר.</p>
   <p class="hint">עודכן: ינואר 2027</p>
-  <h2>תודות ורישיונות</h2>
-  <ul>
-    <li>מזג האוויר בחלון: <bdi>Open-Meteo.com (CC BY 4.0)</bdi></li>
-    <li>הקול המוקלט: <bdi>BlueTTS (MIT), LibriTTS-R (CC BY 4.0)</bdi></li>
-    <li>ציורי האימוג׳י: <bdi>Microsoft Fluent Emoji (MIT)</bdi></li>
-    <li>הגופנים: <bdi>Rubik, Fredoka, Noto Sans Hebrew, Gveret Levin (OFL)</bdi></li>
-    <li>צילומים וחומרים: <bdi>Poly Haven (CC0)</bdi></li>
-    <li>צלילים: <bdi>Freesound, Kenney (CC0)</bdi></li>
-    <li><a href="licenses.txt" target="_blank" rel="noopener">הקוד הפתוח שהאתר בנוי ממנו</a></li>
-  </ul>
+  <p class="hint">
+    הקול המוקלט: <bdi>BlueTTS, LibriTTS-R</bdi>
+    (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener"><bdi>CC BY 4.0</bdi></a>) ·
+    <a href="licenses.txt" target="_blank" rel="noopener">כל הרישיונות</a>
+  </p>
 </article>

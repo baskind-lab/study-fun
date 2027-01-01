@@ -1,6 +1,6 @@
 /** Visual effects: night, particle bursts and the hero "buddy" that cheers in games. */
 import { lightAt, one, rnd } from '../util.ts';
-import { lookOutside, outside, sky } from './weather.svelte.ts';
+import { outside, sky } from './weather.svelte.ts';
 import { me, still } from '../core.ts';
 import { setFx } from '../sounds.ts';
 import { heroPic } from './heroes.ts';
@@ -24,8 +24,6 @@ const light = () => {
 };
 light();
 setInterval(light, 60_000);
-void lookOutside().then(light);
-setInterval(() => void lookOutside(), 60 * 60_000);
 
 /* ---------------- what flies over the page ---------------- */
 const COLORS = ['#ffc933', '#ff6fae', '#3fa7ff', '#2fc47a', '#a855f7', '#ff8a3d', '#ffffff'];

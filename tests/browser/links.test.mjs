@@ -13,10 +13,7 @@ for (const gr of [0, 1, 2, 3, 4, 5])
     test('every link opens a screen as it should be', async ({ page, site }) => {
       const found = new Set(),
         seen = new Set(['#']);
-      page.on(
-        'response',
-        (r) => r.status() >= 400 && !r.url().endsWith('/weather.json') && found.add(`${r.status()} ${r.url()}`),
-      ); // the weather is put there by GitHub
+      page.on('response', (r) => r.status() >= 400 && found.add(`${r.status()} ${r.url()}`));
       await page.evaluate(() => loadContent());
       for (const hash of seen) {
         await site.go(hash, 200); // a link found on the way joins the end of the line

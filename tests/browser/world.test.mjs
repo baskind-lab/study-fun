@@ -2,12 +2,12 @@
 import { expect, signIn, test } from './site.mjs';
 
 const WEATHERS = {
-  'a snowy night': { hour: 21, month: 1, t: -3, code: 73, is: ['winter', 'night', 'snow'] },
-  'a rainy morning in autumn': { hour: 7, month: 10, t: 9, code: 61, is: ['autumn', 'dawn', 'rain'] },
-  'a clear day in spring': { hour: 12, month: 4, t: 14, code: 0, is: ['spring', 'day', ''] },
-  'a hot evening': { hour: 17, month: 7, t: 28, code: 1, is: ['summer', 'dusk', ''] },
-  'a clear night in summer': { hour: 23, month: 7, t: 21, code: 0, is: ['summer', 'night', ''] },
-  'a clear night in autumn': { hour: 22, month: 10, t: 11, code: 0, is: ['autumn', 'night', ''] },
+  'a snowy night': { hour: 21, month: 1, day: 14, is: ['winter', 'night', 'snow'] },
+  'a rainy morning in autumn': { hour: 7, month: 10, day: 15, is: ['autumn', 'dawn', 'rain'] },
+  'a clear day in spring': { hour: 12, month: 4, day: 14, is: ['spring', 'day', ''] },
+  'an evening in summer': { hour: 17, month: 7, day: 14, is: ['summer', 'dusk', ''] },
+  'a clear night in summer': { hour: 23, month: 7, day: 14, is: ['summer', 'night', ''] },
+  'a clear night in autumn': { hour: 22, month: 10, day: 14, is: ['autumn', 'night', ''] },
 };
 /** The season of the picture, the light on it, what falls, and that every picture is there. */
 const seen = (page) =>
@@ -27,12 +27,10 @@ const seen = (page) =>
     };
   });
 
-for (const [name, { hour, month, t, code, is }] of Object.entries(WEATHERS))
+for (const [name, { hour, month, day, is }] of Object.entries(WEATHERS))
   test(`${name} is the same through the window, outside and on the journey`, async ({ page, site }) => {
-    const now = new Date(2026, month - 1, 14, hour);
+    const now = new Date(2026, month - 1, day, hour);
     await page.clock.setFixedTime(now);
-    await page.route('**/weather.json', (r) => r.fulfill({ json: { t, code, at: +now } }));
-    await page.evaluate(() => localStorage.removeItem('weather'));
     await page.reload();
     if (await page.locator('.pcard').count()) await signIn(page);
     await site.go('', 600);

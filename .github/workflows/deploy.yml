@@ -40,14 +40,10 @@ jobs:
         if: failure()
         with:
           name: ${{ matrix.part }}
-      - run: node tools/weather.mjs
-        if: matrix.part == 'site'
-        continue-on-error: true # without it the window follows the calendar
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && matrix.part == 'site'
         with:
           path: dist
-          retention-days: 30 # weather.yml puts new weather beside it
 
   deploy:
     if: github.ref == 'refs/heads/main'

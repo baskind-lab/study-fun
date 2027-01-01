@@ -35,7 +35,7 @@
     const id = setTimeout((to: number) => (ready = to), BUILDING, n);
     return () => clearTimeout(id);
   });
-  /** News of the weather waits for the next visit: the view never changes before the child's eyes. */
+  /** A new season waits for the next visit: the view never changes before the child's eyes. */
   const season = $derived.by(() => {
       const now = trip;
       return untrack(() => seasonOf(now));

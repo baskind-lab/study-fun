@@ -87,7 +87,7 @@ to the hard, `asks` and then `deep`: each level asks from its own part of them (
 `python tools/outdoors.py <folder> <season> <scene>` for each season (minutes each). The place is a real photograph taken all around, and what is built stands in
 its light; the depth of each view, saved with it, lets it move with the phone and the wind (`cabin/living-view.ts`). The photographs, trees and materials are from
 [Poly Haven](https://polyhaven.com/), CC0. `ui/Landscape.svelte`
-shows them wherever the outside is seen, with the season, the hour and the weather of now.
+shows them wherever the outside is seen, with the season and the hour of now.
 
 **A friend from the woods.** A name in `cabin/heroes.ts` and a model in `tools/friends.ts` (soft lumps of clay, `tools/clay.ts`). Then `node tools/films.ts <folder>/films`
 and `python tools/friends.py <folder> <id>` give it fur and film it in Blender: at rest, cheering, sad and walking (`cabin/films.ts` plays them). The
@@ -100,8 +100,9 @@ picture. It appears in the shop and as a prize by itself.
 
 **Something on the window sill.** A model in `tools/window-sill.mjs`, which takes its picture, and for a holiday a line in `cabin/window-sill.ts`.
 
-**The weather in the window** is the real one in Chamonix (`cabin/weather.svelte.ts`), from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). GitHub asks for it
-every three hours (`tools/weather.mjs`, `.github/workflows/weather.yml`); the phone asks only this site. In the heat an air conditioner takes the stove's place.
+**The weather in the window** follows the calendar (`cabin/weather.svelte.ts`): snow in winter, and rain on some days of autumn.
+
+**The licences** of what is not code are in `tools/more-licenses.txt`; the build adds them, and those of the fonts, to `licenses.txt`.
 
 **Something read aloud.** What the site reads again and again is recorded (`public/voice`): `node tools/spoken-texts.mjs > texts.json`
 collects the sentences and `tools/voice.py` records the new ones, said by their nikud (`tools/nikud_sounds.py`). The device's own voice reads the rest. The voice is Noa of

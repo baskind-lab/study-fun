@@ -272,29 +272,6 @@
     opacity: 0.94;
   }
 }
-.cooler {
-  position: absolute;
-  top: 6px;
-  left: -12%;
-  width: 124%;
-  filter: drop-shadow(5px 8px 6px rgba(20, 8, 0, 0.45));
-}
-.breeze {
-  animation: breeze 2.8s ease-in-out infinite;
-}
-@keyframes breeze {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  50% {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
 .woodpile {
   position: absolute;
   bottom: -52px;

@@ -2,7 +2,7 @@
 import { chromium, expect, test } from '@playwright/test';
 import lighthouse from 'lighthouse';
 
-// A busy computer measures slower; and the weather is there only on the real site, so here its request fails.
+// A busy computer measures slower.
 const LEAST = { performance: 0.6, accessibility: 1, 'best-practices': 0.95 },
   PORT = 9223;
 

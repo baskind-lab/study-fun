@@ -17,15 +17,13 @@ interface Report {
   seen: string;
 }
 const KEY = 'reports';
-/** Where whoever has a question or found a mistake writes to us. */
-export const ISSUES = 'https://github.com/gulliver-studio/study-fun/issues/new';
 const KINDS = ['❌ התשובה לא נכונה', '✏️ שגיאת כתיב או ניקוד', '🤔 משהו אחר'];
 
 export const loadReports = (): Report[] => load(KEY, []);
 
 /** A child or a parent says that something on this screen is wrong. */
 export function reportMistake() {
-  // Only the question of a game: other screens may show the child's name and progress, and a report can end up public.
+  // Only the question of a game: other screens may show the child's name and progress, and a report is sent on.
   const inGame = /^#(game|balloons|speed)$/.test(location.hash),
     box = inGame ? (document.querySelector('#qp') ?? document.querySelector('#app')!) : document.createElement('div');
   const parts: string[] = [];
@@ -64,7 +62,7 @@ const asText = (r: Report) =>
   `${r.kind}\nמסך: ${r.where} (${r.at})\n${r.note ? `הערה: ${r.note}\n` : ''}${r.seen ? `על המסך: ${r.seen}\n` : ''}(${new Date(r.t).toLocaleString('he-IL')})`;
 
 export const clearReports = () => localStorage.removeItem(KEY);
-/** Send the reports on: the share sheet on phones (WhatsApp, mail…), elsewhere a ready-made GitHub issue. */
+/** Send the reports on: the share sheet on phones (WhatsApp, mail…), elsewhere they are copied, to paste in a message. */
 export async function sendReports(rs: Report[]) {
   const text = rs.map(asText).join('\n\n---\n\n');
   if (navigator.share) {
@@ -73,6 +71,10 @@ export async function sendReports(rs: Report[]) {
     } catch {}
     return;
   }
-  const url = `${ISSUES}?${new URLSearchParams({ title: `דיווח על ${rs.length} טעויות בתוכן`, body: text, labels: 'content' })}`;
-  open(url.slice(0, 7800), '_blank', 'noopener');
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('הדיווח הועתק. אפשר להדביק אותו בהודעה');
+  } catch {
+    toast('לא הצלחנו להעתיק את הדיווח');
+  }
 }

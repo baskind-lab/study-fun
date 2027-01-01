@@ -137,19 +137,17 @@ describe('a mistake that was found', () => {
     expect(feedback.loadReports()).toEqual([]);
     expect(seen().queryAllByRole('listitem')).toHaveLength(0);
   });
-  it('they are sent by the phone’s own sheet, or as an issue that is ready to post', async () => {
+  it('they are sent by the phone’s own sheet, or copied to paste in a message', async () => {
     const share = vi.fn<(what: { text: string }) => Promise<void>>(async () => {}),
-      open = vi.fn();
-    vi.stubGlobal('open', open);
+      copy = vi.fn<(text: string) => Promise<void>>(async () => {});
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: copy }, configurable: true });
     Object.defineProperty(navigator, 'share', { value: share, configurable: true });
     await feedback.sendReports(two);
     expect(share.mock.calls[0]![0].text).toMatch(/מסך: חיבור \(#math-addsub\)\nהערה: הערה\nעל המסך: 2 \+ 2/);
-    expect(open).not.toHaveBeenCalled();
+    expect(copy).not.toHaveBeenCalled();
     Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
     await feedback.sendReports(two);
-    const url = new URL(open.mock.calls[0]![0]);
-    expect(url.origin + url.pathname).toBe(feedback.ISSUES);
-    expect(url.searchParams.get('title')).toContain('2');
+    expect(copy.mock.calls[0]![0]).toBe(share.mock.calls[0]![0].text);
   });
 });
 
